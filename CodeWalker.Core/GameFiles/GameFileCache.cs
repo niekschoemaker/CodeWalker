@@ -23,12 +23,21 @@ namespace CodeWalker.GameFiles;
 
 public sealed partial class GameFileCache
 {
-    public RpfManager? RpfMan;
+    /// <summary>
+    /// The RPF manager, which only exists once <see cref="Init()"/> has started. Throws when read before that.
+    /// </summary>
+    public RpfManager RpfMan
+    {
+        get => rpfMan ?? throw new InvalidOperationException($"{nameof(GameFileCache)} has no {nameof(RpfManager)} yet, call {nameof(Init)} first.");
+        private set => rpfMan = value;
+    }
+    private RpfManager? rpfMan;
+
     /// <summary>
     /// Reports loading progress, for the code loading this cache (and the world data that uses it) to show.
     /// </summary>
     public Action<string> UpdateStatus { get; }
-    public int MaxItemsPerLoop = 10; //to keep things flowing...
+    public const int MaxItemsPerLoop = 10; //to keep things flowing...
 
     private ConcurrentQueue<GameFile> requestQueue = new ConcurrentQueue<GameFile>();
 
@@ -160,7 +169,10 @@ public sealed partial class GameFileCache
     {
         IsInited = false;
 
-        mainCache.Clear();
+        lock (requestSyncRoot)
+        {
+            mainCache.Clear();
+        }
 
         textureLookup.Clear();
 
@@ -176,7 +188,7 @@ public sealed partial class GameFileCache
         Clear();
 
 
-        if (RpfMan is null)
+        if (rpfMan is null)
         {
             //EnableDlc = !string.IsNullOrEmpty(SelectedDlc);
 
@@ -2054,7 +2066,10 @@ public sealed partial class GameFileCache
                     EnableMods = enable;
                     RpfMan.EnableMods = enable;
 
-                    mainCache.Clear();
+                    lock (requestSyncRoot)
+                    {
+                        mainCache.Clear();
+                    }
 
                     InitGlobal();
                     InitDlc();
@@ -2070,10 +2085,13 @@ public sealed partial class GameFileCache
     {
         if (AllYmapsDict != null)
         {
-            foreach (var ymap in AllYmapsDict.Values)
+            lock (requestSyncRoot)
             {
-                GameFileCacheKey k = new GameFileCacheKey(ymap.ShortNameHash, GameFileType.Ymap);
-                mainCache.Remove(k);
+                foreach (var ymap in AllYmapsDict.Values)
+                {
+                    GameFileCacheKey k = new GameFileCacheKey(ymap.ShortNameHash, GameFileType.Ymap);
+                    mainCache.Remove(k);
+                }
             }
         }
     }
@@ -2146,10 +2164,10 @@ public sealed partial class GameFileCache
 
     public void TryLoadEnqueue(GameFile gf)
     {
-        if (!gf.Loaded && requestQueue.Count < 20)// && (!gf.LoadQueued)
+        if (!gf.Loaded && !gf.LoadQueued && requestQueue.Count < 20)
         {
+            gf.LoadQueued = true; //before queueing it, as the content thread resets this when it's done
             requestQueue.Enqueue(gf);
-            gf.LoadQueued = true;
             waitHandle.Set();
         }
     }
@@ -2609,10 +2627,20 @@ public sealed partial class GameFileCache
         }
     }
 
+    /// <summary>Keeps a file cached that is used this frame without requesting it again, see <see cref="Cache{TKey, TVal}.Touch"/>.</summary>
+    public void Touch(GameFile file)
+    {
+        if (file.LastUseTime == mainCache.CurrentTime) return; //already marked this frame, no need to wait for the lock
+        lock (requestSyncRoot)
+        {
+            mainCache.Touch(file);
+        }
+    }
+
 
     public bool ContentThreadProc()
     {
-        using var _lock = updateSyncRoot.EnterScope();
+        using var lockScope = updateSyncRoot.EnterScope();
 
         //bool loadedsomething = false;
 
@@ -2622,17 +2650,15 @@ public sealed partial class GameFileCache
         {
             //process content requests.
             if (req.Loaded)
+            {
+                req.LoadQueued = false;
                 continue; //it's already loaded... (somehow)
-
-            if ((req.LastUseTime - DateTime.Now).TotalSeconds > 0.5)
-                continue; //hasn't been requested lately..! ignore, will try again later if necessary
+            }
 
             itemcount++;
 
-#if !DEBUG
             try
             {
-#endif
                 switch (req.Type)
                 {
                     case GameFileType.Ydr:
@@ -2678,18 +2704,18 @@ public sealed partial class GameFileCache
                 {
                     Trace.TraceError($"Error loading {req}");
                 }
-#if !DEBUG
             }
+#if !DEBUG //debug builds let it through to the debugger
             catch (Exception ex)
             {
                 Trace.TraceError($"Failed to load file {req.Name}: {ex.Message}");
                 //TODO: try to stop subsequent attempts to load this!
             }
+#endif
             finally
             {
-                req.LoadQueued = false;
+                req.LoadQueued = false; //so it can be queued again if it didn't load
             }
-#endif
 
             //loadedsomething = true;
         }
