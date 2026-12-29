@@ -885,11 +885,12 @@ public sealed class Scenarios
             foreach (var edge in edges)
             {
                 //paths.RemoveEdge(edge); //removing nodes also removes edges!
-                paths.RemoveNode(edge.NodeFrom);
-                paths.RemoveNode(edge.NodeTo);
-
-                ndict[edge.NodeFrom] = 1;
-                ndict[edge.NodeTo] = 1;
+                foreach (var node in new[] { edge.NodeFrom, edge.NodeTo })
+                {
+                    if (node == null) continue;
+                    paths.RemoveNode(node);
+                    ndict[node] = 1;
+                }
             }
         }
 
@@ -1502,11 +1503,59 @@ public sealed class Scenarios
     }
     public void RebuildChains()
     {
-        if (Region == null) return;
+        var paths = Region?.Paths;
+        if (paths == null) return;
 
-        //update chain nodes array, update from/to indexes
-        //currently not necessary - editor updates indexes and arrays already.
+        var nodes = Array.FindAll(paths.Nodes ?? [], n => n != null);
+        var chains = Array.FindAll(paths.Chains ?? [], c => c != null);
 
+        //the edges are only linked to nodes and chains after loading, don't throw them away if that didn't happen
+        if (Array.Exists(chains, c => (c.Edges == null) && (c.EdgeIds?.Length > 0))) return;
+
+        //the indexes that are saved are made from the links between the objects, because the editor only updates some
+        //of them. Edges that lost a node, and chains that lost all their edges, would make the file invalid.
+        var nodeset = new HashSet<MCScenarioChainingNode>(nodes);
+        var edges = Array.FindAll(paths.Edges ?? [], e => (e?.NodeFrom != null) && (e.NodeTo != null) && nodeset.Contains(e.NodeFrom) && nodeset.Contains(e.NodeTo));
+        var edgeset = new HashSet<MCScenarioChainingEdge>(edges);
+        foreach (var chain in chains)
+        {
+            chain.Edges = Array.FindAll(chain.Edges ?? [], edgeset.Contains);
+        }
+        chains = Array.FindAll(chains, c => c.Edges.Length > 0);
+        var chained = new HashSet<MCScenarioChainingEdge>(chains.SelectMany(c => c.Edges));
+        edges = Array.FindAll(edges, chained.Contains);
+
+        for (int i = 0; i < nodes.Length; i++)
+        {
+            nodes[i].NodeIndex = i;
+            nodes[i].Chain = null;
+            nodes[i].HasIncomingEdges = false;
+            nodes[i].HasOutgoingEdges = false;
+        }
+        for (int i = 0; i < edges.Length; i++)
+        {
+            var edge = edges[i];
+            edge.EdgeIndex = i;
+            edge.NodeIndexFrom = (ushort)edge.NodeFrom.NodeIndex;
+            edge.NodeIndexTo = (ushort)edge.NodeTo.NodeIndex;
+            edge.NodeFrom.HasOutgoingEdges = true;
+            edge.NodeTo.HasIncomingEdges = true;
+        }
+        for (int i = 0; i < chains.Length; i++)
+        {
+            var chain = chains[i];
+            chain.ChainIndex = i;
+            chain.EdgeIds = Array.ConvertAll(chain.Edges, e => (ushort)e.EdgeIndex);
+            foreach (var edge in chain.Edges)
+            {
+                edge.NodeFrom.Chain = chain;
+                edge.NodeTo.Chain = chain;
+            }
+        }
+
+        paths.Nodes = nodes;
+        paths.Edges = edges;
+        paths.Chains = chains;
     }
 
 

@@ -113,6 +113,7 @@ This is a table i made a while ago for the pso types btw
 
 
 using System;
+using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
@@ -280,17 +281,17 @@ public static class PsoDataTypes
         var ms = new MemoryStream();
         Save(ms);
 
-        var buf = new byte[ms.Length];
-        ms.Position = 0;
-        ms.Read(buf, 0, buf.Length);
-
+        var buf = ms.ToArray();
+        if (CHKSSection != null)
+        {
+            CHKSSection.Update(buf);
+        }
         return buf;
     }
 
     public void Save(string fileName)
     {
-        using (var stream = new FileStream(fileName, FileMode.Create))
-            Save(stream);
+        File.WriteAllBytes(fileName, Save());
     }
 
     public virtual void Save(Stream stream)
@@ -299,10 +300,10 @@ public static class PsoDataTypes
         if (DataSection != null) DataSection.Write(writer);
         if (DataMapSection != null) DataMapSection.Write(writer);
         if (SchemaSection != null) SchemaSection.Write(writer);
+        if (PSIGSection != null) PSIGSection.Write(writer);
         if (STRFSection != null) STRFSection.Write(writer);
         if (STRSSection != null) STRSSection.Write(writer);
         if (STRESection != null) STRESection.Write(writer);
-        if (PSIGSection != null) PSIGSection.Write(writer);
         if (CHKSSection != null) CHKSSection.Write(writer);
     }
 
@@ -1157,6 +1158,32 @@ public sealed class PsoSTRFSection
         writer.Write(FileSize);
         writer.Write(Checksum);
         writer.Write(Unk0);
+    }
+
+    /// <summary>
+    /// Fills in the size and checksum of a saved file that ends with this section. The checksum is a joaat hash of the
+    /// whole file with those two fields zeroed.
+    /// </summary>
+    public void Update(Span<byte> file)
+    {
+        var section = file[^Length..];
+        section.Slice(8, 8).Clear();
+
+        uint h = 0x3FAC7125;
+        foreach (var b in file)
+        {
+            h += (uint)(sbyte)b;
+            h += h << 10;
+            h ^= h >> 6;
+        }
+        h += h << 3;
+        h ^= h >> 11;
+        h += h << 15;
+
+        FileSize = (uint)file.Length;
+        Checksum = h;
+        BinaryPrimitives.WriteUInt32BigEndian(section[8..], FileSize);
+        BinaryPrimitives.WriteUInt32BigEndian(section[12..], Checksum);
     }
 
     public override string ToString()

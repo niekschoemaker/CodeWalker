@@ -180,6 +180,16 @@ public static class DDSIO
             case DXGI_FORMAT.DXGI_FORMAT_R8_UNORM:       // TextureFormat.D3DFMT_L8
                 px = ConvertR8ToRGBA8(imgdata, w, h);
                 break;
+            case DXGI_FORMAT.DXGI_FORMAT_R16_UNORM:      // TextureFormat.D3DFMT_L16
+                px = new byte[w * h * 4];
+                for (int i = 0; i < w * h; i++)
+                {
+                    var v = imgdata[i * 2 + 1]; //the high byte is enough for a preview
+                    px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = v;
+                    px[i * 4 + 3] = 255;
+                }
+                swaprb = false;
+                break;
             case DXGI_FORMAT.DXGI_FORMAT_B8G8R8A8_UNORM: // TextureFormat.D3DFMT_A8R8G8B8
                 px = imgdata;
                 swaprb = false;
@@ -493,6 +503,7 @@ public static class DDSIO
             case DXGI_FORMAT.DXGI_FORMAT_A8_UNORM: format = TextureFormat.D3DFMT_A8; break;
             case DXGI_FORMAT.DXGI_FORMAT_R8G8B8A8_UNORM: format = TextureFormat.D3DFMT_A8B8G8R8; break;
             case DXGI_FORMAT.DXGI_FORMAT_R8_UNORM: format = TextureFormat.D3DFMT_L8; break;
+            case DXGI_FORMAT.DXGI_FORMAT_R16_UNORM: format = TextureFormat.D3DFMT_L16; break;
             case DXGI_FORMAT.DXGI_FORMAT_B8G8R8A8_UNORM: format = TextureFormat.D3DFMT_A8R8G8B8; break;
             case DXGI_FORMAT.DXGI_FORMAT_B8G8R8X8_UNORM: format = TextureFormat.D3DFMT_X8R8G8B8; break;
         }
@@ -517,6 +528,7 @@ public static class DDSIO
             case TextureFormat.D3DFMT_A8: format = DXGI_FORMAT.DXGI_FORMAT_A8_UNORM; break;
             case TextureFormat.D3DFMT_A8B8G8R8: format = DXGI_FORMAT.DXGI_FORMAT_R8G8B8A8_UNORM; break;
             case TextureFormat.D3DFMT_L8: format = DXGI_FORMAT.DXGI_FORMAT_R8_UNORM; break;
+            case TextureFormat.D3DFMT_L16: format = DXGI_FORMAT.DXGI_FORMAT_R16_UNORM; break;
             case TextureFormat.D3DFMT_A8R8G8B8: format = DXGI_FORMAT.DXGI_FORMAT_B8G8R8A8_UNORM; break;
             case TextureFormat.D3DFMT_X8R8G8B8: format = DXGI_FORMAT.DXGI_FORMAT_B8G8R8X8_UNORM; break;
         }

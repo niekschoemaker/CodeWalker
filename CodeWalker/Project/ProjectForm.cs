@@ -3502,12 +3502,11 @@ namespace CodeWalker.Project
         }
         public YmapEntityDef NewMloEntity(YmapEntityDef copy = null, bool copyTransform = false, bool selectNew = true)
         {
-            if ((CurrentArchetype == null) || !(CurrentArchetype is MloArchetype mloArch))
-            {
-                mloArch = (CurrentEntity?.MloParent.Archetype as MloArchetype) ?? CurrentMloRoom?.OwnerMlo ?? CurrentMloPortal?.OwnerMlo ?? CurrentMloEntitySet?.OwnerMlo;
-                if (mloArch == null) return null;
-                CurrentArchetype = mloArch;
-            }
+            //the current archetype can still be the one of another MLO, so that comes last
+            var mloArch = CurrentMloRoom?.OwnerMlo ?? CurrentMloPortal?.OwnerMlo ?? CurrentMloEntitySet?.OwnerMlo
+                ?? (CurrentEntity?.MloParent?.Archetype as MloArchetype) ?? (CurrentArchetype as MloArchetype);
+            if (mloArch == null) return null;
+            CurrentArchetype = mloArch;
 
             var mloInstance = TryGetMloInstance(mloArch);
             if (mloInstance == null)

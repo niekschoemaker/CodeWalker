@@ -1376,7 +1376,7 @@ namespace CodeWalker.GameFiles;
     }
     public void WriteXml(StringBuilder sb, int indent)
     {
-        YptXml.StringTag(sb, indent, "EffectRule", EffectRule?.Name?.Value ?? "");
+        YptXml.StringTag(sb, indent, "EffectRule", EffectRule?.Name?.Value ?? EffectRuleName?.Value ?? ""); //the rule can be in another file
         YptXml.ValueTag(sb, indent, "DurationScalarMin", FloatUtil.ToString(DurationScalarMin));
         YptXml.ValueTag(sb, indent, "PlaybackRateScalarMin", FloatUtil.ToString(PlaybackRateScalarMin));
         YptXml.ValueTag(sb, indent, "ColourTintScalarMin", YptXml.UintString(ColourTintScalarMin));

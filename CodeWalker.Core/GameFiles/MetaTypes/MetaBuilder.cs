@@ -322,6 +322,32 @@ public sealed class MetaBuilder
 
 
 
+    Meta? Source;
+
+    /// <summary>Uses the structures and enums of an existing file, which can differ from the ones in <see cref="MetaTypes"/>.</summary>
+    public void UseSource(Meta source)
+    {
+        Source = source;
+    }
+
+    public MetaStructureInfo? GetStructureInfo(MetaName name)
+    {
+        foreach (var info in Source?.StructureInfos ?? Enumerable.Empty<MetaStructureInfo>())
+        {
+            if (info.StructureNameHash == name) return info;
+        }
+        return MetaTypes.GetStructureInfo(name);
+    }
+
+    public MetaEnumInfo? GetEnumInfo(MetaName name)
+    {
+        foreach (var info in Source?.EnumInfos ?? Enumerable.Empty<MetaEnumInfo>())
+        {
+            if (info.EnumNameHash == name) return info;
+        }
+        return MetaTypes.GetEnumInfo(name);
+    }
+
     Dictionary<MetaName, MetaStructureInfo> StructureInfos = new Dictionary<MetaName, MetaStructureInfo>();
     Dictionary<MetaName, MetaEnumInfo> EnumInfos = new Dictionary<MetaName, MetaEnumInfo>();
 
@@ -329,7 +355,7 @@ public sealed class MetaBuilder
     {
         if (!StructureInfos.ContainsKey(name))
         {
-            MetaStructureInfo si = MetaTypes.GetStructureInfo(name);
+            MetaStructureInfo? si = GetStructureInfo(name);
             if (si is not null)
             {
                 StructureInfos[name] = si;
@@ -341,7 +367,7 @@ public sealed class MetaBuilder
     {
         if (!EnumInfos.ContainsKey(name))
         {
-            MetaEnumInfo? ei = MetaTypes.GetEnumInfo(name);
+            MetaEnumInfo? ei = GetEnumInfo(name);
             if (ei is not null)
             {
                 EnumInfos[name] = ei;

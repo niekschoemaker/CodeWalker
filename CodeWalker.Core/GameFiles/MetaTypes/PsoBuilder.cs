@@ -2,6 +2,7 @@ using CodeWalker.Mathematics;
 using System.Numerics;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -20,6 +21,45 @@ public sealed class PsoBuilder
 
     Dictionary<MetaName, PsoStructureInfo> StructureInfos = new Dictionary<MetaName, PsoStructureInfo>();
     Dictionary<MetaName, PsoEnumInfo> EnumInfos = new Dictionary<MetaName, PsoEnumInfo>();
+
+
+    PsoFile? Source;
+
+    /// <summary>
+    /// Uses the structures and enums of an existing file, which can differ from the ones in <see cref="PsoTypes"/>, and
+    /// keeps its sections that can't be built.
+    /// </summary>
+    /// <param name="usedBlocks">The structures that need a block, to put those in the same order as in the source.</param>
+    public void UseSource(PsoFile source, IReadOnlySet<MetaName>? usedBlocks = null)
+    {
+        Source = source;
+        if (usedBlocks == null) return;
+        foreach (var entry in source.DataMapSection?.Entries ?? [])
+        {
+            if (usedBlocks.Contains(entry.NameHash)) EnsureBlock(entry.NameHash);
+        }
+    }
+
+    public IReadOnlySet<MetaName> UsedBlocks => Blocks.Select(b => b.StructureNameHash).ToHashSet();
+
+    public PsoStructureInfo? GetStructureInfo(MetaName name)
+    {
+        return FindSourceInfo<PsoStructureInfo>(name) ?? PsoTypes.GetStructureInfo(name);
+    }
+
+    public PsoEnumInfo? GetEnumInfo(MetaName name)
+    {
+        return FindSourceInfo<PsoEnumInfo>(name) ?? PsoTypes.GetEnumInfo(name);
+    }
+
+    private T? FindSourceInfo<T>(MetaName name) where T : PsoElementInfo
+    {
+        foreach (var info in Source?.SchemaSection?.Entries ?? [])
+        {
+            if (info is T t && t.IndexInfo.NameHash == name) return t;
+        }
+        return null;
+    }
 
 
     List<PsoBuilderBlock> Blocks = new List<PsoBuilderBlock>();
@@ -161,7 +201,7 @@ public sealed class PsoBuilder
     public PsoBuilderPointer AddString(string str)
     {
         PsoBuilderBlock block = EnsureBlock((MetaName)1); //PsoSTRING seems to be 1 
-        byte[] data = Encoding.ASCII.GetBytes(str + (char)0);
+        byte[] data = Encoding.Latin1.GetBytes(str + (char)0);
         int datalen = data.Length;
         int newlen = datalen;
         //int lenrem = newlen % 16;
@@ -235,7 +275,7 @@ public sealed class PsoBuilder
 
     public void AddStringToSTRF(string str)
     {
-        STRFStrings.Add(str);
+        if (!STRFStrings.Contains(str)) STRFStrings.Add(str);
     }
     public void AddStringToSTRS(string str)
     {
@@ -249,7 +289,7 @@ public sealed class PsoBuilder
     {
         if (!StructureInfos.ContainsKey(name))
         {
-            PsoStructureInfo si = PsoTypes.GetStructureInfo(name);
+            PsoStructureInfo? si = GetStructureInfo(name);
             if (si != null)
             {
                 StructureInfos[name] = si;
@@ -260,7 +300,7 @@ public sealed class PsoBuilder
     {
         if (!EnumInfos.ContainsKey(name))
         {
-            PsoEnumInfo ei = PsoTypes.GetEnumInfo(name);
+            PsoEnumInfo? ei = GetEnumInfo(name);
             if (ei != null)
             {
                 EnumInfos[name] = ei;
@@ -271,47 +311,40 @@ public sealed class PsoBuilder
 
     public PsoStructureInfo AddMapNodeStructureInfo(MetaName valType)
     {
-        PsoStructureInfo inf = null;
-
-        if (valType == 0)
+        //these are named after a counter that starts at ARRAYINFO, so the same name is something else in each file
+        PsoStructureInfo? FindMapNode(Func<PsoStructureInfo, bool> match)
         {
-            inf = PsoTypes.GetStructureInfo((MetaName)MetaTypeName.ARRAYINFO); //default ARRAYINFO with pointer
-            if (!StructureInfos.ContainsKey(inf.IndexInfo.NameHash))
+            foreach (var info in (Source?.SchemaSection?.Entries ?? []).Concat(StructureInfos.Values))
             {
-                StructureInfos[inf.IndexInfo.NameHash] = inf;
+                if (info is PsoStructureInfo si && (uint)si.IndexInfo.NameHash is >= (uint)MetaTypeName.ARRAYINFO and < 0x1000 && match(si)) return si;
             }
-            return inf;
+            return null;
         }
 
-        var structInfo = PsoTypes.GetStructureInfo(valType);
-        if (structInfo == null)
-        { }//error?
-
-        MetaName xName = (MetaName)MetaTypeName.ARRAYINFO + 1; //257
-        bool nameOk = !StructureInfos.ContainsKey(xName);
-        while (!nameOk)
+        var inf = FindMapNode(si => si.FindEntry(MetaName.Item) is { Type: PsoDataType.Structure } item && (MetaName)item.ReferenceKey == valType);
+        if (inf == null)
         {
-            var exInfo = StructureInfos[xName];
-            var exInfoItem = exInfo.FindEntry(MetaName.Item);
-            if (((MetaName)(exInfoItem?.ReferenceKey ?? 0) == valType))
+            var xName = valType == 0 ? (MetaName)MetaTypeName.ARRAYINFO : (MetaName)MetaTypeName.ARRAYINFO + 1;
+            while (FindMapNode(si => si.IndexInfo.NameHash == xName) != null)
             {
-                return exInfo; //this one already exists.. use it!
+                xName++;
             }
-            xName++;
-            nameOk = !StructureInfos.ContainsKey(xName);
+
+            if (valType == 0)
+            {
+                var pointerInfo = PsoTypes.GetStructureInfo((MetaName)MetaTypeName.ARRAYINFO); //default ARRAYINFO with pointer
+                inf = new PsoStructureInfo(xName, pointerInfo.Type, pointerInfo.Unk, pointerInfo.StructureLength, pointerInfo.Entries);
+            }
+            else
+            {
+                var structInfo = GetStructureInfo(valType) ?? throw new InvalidDataException($"Unknown structure {valType} in a map.");
+                inf = new PsoStructureInfo(xName, 0, 2, 8 + structInfo.StructureLength,
+                    new PsoStructureEntryInfo(MetaName.Key, PsoDataType.String, 0, 7, 0),
+                    new PsoStructureEntryInfo(MetaName.Item, PsoDataType.Structure, 8, 0, valType)
+                );
+            }
         }
-
-            
-
-        inf = new PsoStructureInfo(xName, 0, 2, 8 + structInfo.StructureLength,
-            new PsoStructureEntryInfo(MetaName.Key, PsoDataType.String, 0, 7, 0),
-            new PsoStructureEntryInfo(MetaName.Item, PsoDataType.Structure, 8, 0, valType)
-        );
-
-        if (!StructureInfos.ContainsKey(xName))
-        {
-            StructureInfos[xName] = inf;
-        }
+        StructureInfos[inf.IndexInfo.NameHash] = inf;
 
         return inf;
 
@@ -350,18 +383,22 @@ public sealed class PsoBuilder
 
 
 
+    private static int AlignBlock(int offset) => (offset + 15) & ~15;
+
     public byte[] GetData()
     {
         int totlen = 16;
         for (int i = 0; i < Blocks.Count; i++)
         {
-            totlen += Blocks[i].TotalSize;
+            totlen = AlignBlock(totlen) + Blocks[i].TotalSize;
         }
         byte[] data = new byte[totlen];
+        Array.Fill(data, (byte)0x70); //what the game's files have between the blocks
         int offset = 16; //reserved space for headers
         for (int i = 0; i < Blocks.Count; i++)
         {
             var block = Blocks[i];
+            offset = AlignBlock(offset);
             for (int j = 0; j < block.Items.Count; j++)
             {
                 var bdata = block.Items[j];
@@ -384,14 +421,15 @@ public sealed class PsoBuilder
         PsoFile pso = new PsoFile();
         pso.SchemaSection = new PsoSchemaSection();
 
-        var schEntries = new List<PsoElementInfo>();
+        //keep the whole schema of the source, also what isn't used, since the signature belongs to it
+        var schEntries = new List<PsoElementInfo>(Source?.SchemaSection?.Entries ?? []);
         foreach (var structInfo in StructureInfos.Values)
         {
-            schEntries.Add(structInfo);
+            if (!schEntries.Contains(structInfo)) schEntries.Add(structInfo);
         }
         foreach (var enumInfo in EnumInfos.Values)
         {
-            schEntries.Add(enumInfo);
+            if (!schEntries.Contains(enumInfo)) schEntries.Add(enumInfo);
         }
         pso.SchemaSection.Entries = schEntries.ToArray();
         pso.SchemaSection.EntriesIdx = new PsoElementIndexInfo[schEntries.Count];
@@ -426,9 +464,17 @@ public sealed class PsoBuilder
             var e = new PsoDataMappingEntry();
             e.NameHash = b.StructureNameHash;
             e.Length = b.TotalSize;
+            offset = AlignBlock(offset);
             e.Offset = offset;
             offset += b.TotalSize;
             pso.DataMapSection.Entries[i] = e;
+        }
+
+        if (Source != null)
+        {
+            pso.PSIGSection = Source.PSIGSection;
+            pso.STRESection = Source.STRESection;
+            if (Source.CHKSSection != null) pso.CHKSSection = new PsoCHKSSection(); //filled in when saving
         }
 
 

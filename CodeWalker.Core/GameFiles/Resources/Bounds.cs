@@ -3254,6 +3254,11 @@ public enum BoundsType : byte
             if (!(Owner is FragPhysicsLOD) && !(Owner is FragPhysArchetype) && !(Owner is VerletCloth))
             { }
         }
+        if (Owner is FragPhysicsLOD { ArticulatedBodyType: not null } or FragPhysArchetype { Owner.ArticulatedBodyType: not null })
+        {
+            BVH = null; //peds and other articulated bodies never have one in the game's files
+            return;
+        }
         if (Owner is FragPhysArchetype fpa)
         {
             if (fpa == fpa.Owner?.Archetype2) //for destroyed yft archetype, don't use a BVH.

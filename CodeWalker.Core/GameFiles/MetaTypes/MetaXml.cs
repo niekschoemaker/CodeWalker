@@ -4,6 +4,7 @@ using System;
 using System.Buffers;
 using System.Collections.Generic;
 using System.IO;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -981,16 +982,11 @@ public sealed class PsoXml : MetaXmlBase
                             break;
                         case 0: //int enum
                             var intEVal = MetaTypes.SwapBytes(BitConverter.ToInt32(data, eoffset));
-                            var intE = enumInfo.FindEntry(intEVal);
-                            var intH = HashString(intE?.EntryNameHash ?? 0);
-                            if (string.IsNullOrEmpty(intH))
-                            { }
-                            StringTag(sb, cind, ename, intH);
+                            StringTag(sb, cind, ename, EnumString(enumInfo, intEVal));
                             break;
                         case 2: //byte enum
                             var byteEVal = data[eoffset];
-                            var byteE = enumInfo.FindEntry(byteEVal);
-                            StringTag(sb, cind, ename, HashString(byteE?.EntryNameHash ?? 0));
+                            StringTag(sb, cind, ename, EnumString(enumInfo, byteEVal));
                             break;
                     }
                     break;
@@ -1485,6 +1481,13 @@ public sealed class PsoXml : MetaXmlBase
                 break;
         }
 
+    }
+
+    private static string EnumString(PsoEnumInfo enumInfo, int value)
+    {
+        var entry = enumInfo?.FindEntry(value);
+        if (entry != null) return HashString(entry.EntryNameHash);
+        return value == -1 ? "" : value.ToString(CultureInfo.InvariantCulture); //some files have values without a name
     }
 
     private static void WriteMapNode(StringBuilder sb, int indent, PsoCont cont, int eoffset, PsoStructureEntryInfo entry, PsoStructureInfo structInfo, string ename)
@@ -2178,7 +2181,7 @@ public class MetaXmlBase
             for (int i = 0; i < itemCount; i++)
             {
                 var iname = HashString(arr[i]);
-                StringTag(sb, cind, "Item", iname);
+                StringTag(sb, cind, "Item", XmlEscape(iname));
             }
             CloseTag(sb, ind, name);
         }
@@ -2199,7 +2202,7 @@ public class MetaXmlBase
             {
                 Indent(sb, aind);
                 sb.Append("<Item>");
-                sb.Append(arr[n]);//TODO: escape this??!
+                sb.Append(XmlEscape(arr[n]));
                 sb.AppendLine("</Item>");
             }
             CloseTag(sb, ind, name);
@@ -2334,9 +2337,19 @@ public class MetaXmlBase
 
 
 
+    private static bool NeedsXmlEscape(string str)
+    {
+        foreach (var c in str)
+        {
+            if (c < ' ' || c >= 0xD800 || c is '&' or '<' or '>' or '"') return true;
+        }
+        return false;
+    }
+
     public static string XmlEscape(string unescaped)
     {
         if (unescaped == null) return null;
+        if (!NeedsXmlEscape(unescaped)) return unescaped;
         XmlDocument doc = new XmlDocument();
         XmlNode node = doc.CreateElement("root");
         node.InnerText = unescaped;

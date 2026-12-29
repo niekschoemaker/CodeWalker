@@ -16127,7 +16127,7 @@ public static class PsoTypes
 
         var doffset = block.Offset + offset;
 
-        string s = Encoding.ASCII.GetString(data, doffset, length);
+        string s = Encoding.Latin1.GetString(data, doffset, length);
 
         //if (meta.Strings == null) return null;
         //if (offset < 0) return null;
@@ -16159,7 +16159,7 @@ public static class PsoTypes
 
         //var doffset = block.Offset + offset;
 
-        //string s = Encoding.ASCII.GetString(data, doffset, length);
+        //string s = Encoding.Latin1.GetString(data, doffset, length);
 
         StringBuilder sb = new StringBuilder();
         var o = block.Offset + offset;
@@ -16212,7 +16212,7 @@ public struct PsoChar64
             b50, b51, b52, b53, b54, b55, b56, b57, b58, b59,
             b60, b61, b62, b63
         };
-        return Encoding.ASCII.GetString(bytes).Replace("\0", string.Empty);
+        return Encoding.Latin1.GetString(bytes).Replace("\0", string.Empty);
     }
 }
 public struct PsoChar32
@@ -16267,7 +16267,7 @@ public struct PsoChar32
             b20, b21, b22, b23, b24, b25, b26, b27, b28, b29,
             b30, b31
         };
-        return Encoding.ASCII.GetString(bytes).Replace("\0", string.Empty);
+        return Encoding.Latin1.GetString(bytes).Replace("\0", string.Empty);
     }
 }
 

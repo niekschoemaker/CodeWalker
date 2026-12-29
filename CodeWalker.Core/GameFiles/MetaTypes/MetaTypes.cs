@@ -1540,21 +1540,19 @@ public static class MetaTypes
         } //no block or wrong block? shouldn't happen!
 
         int byteoffset = (int)ptroffset;// (ptroffset * 16 + ptrunkval);
-        int itemoffset = byteoffset / itemsize;
 
         int curi = 0;
         while (itemsleft > 0)
         {
-            int blockcount = ptrblock.DataLength / itemsize;
-            int itemcount = blockcount - itemoffset;
+            int itemcount = (ptrblock.DataLength - byteoffset) / itemsize; //the array doesn't have to start at a multiple of the item size
             if (itemcount > itemsleft)
             { itemcount = itemsleft; } //don't try to read too many items..
             if (itemcount > 0) //can be negative when the offset is past the end of the first block
             {
-                var src = ptrblock.Data.AsSpan(itemoffset * itemsize, itemcount * itemsize);
+                var src = ptrblock.Data.AsSpan(byteoffset, itemcount * itemsize);
                 MemoryMarshal.Cast<byte, T>(src).CopyTo(items.AsSpan(curi, itemcount));
             }
-            itemoffset = 0; //start at beginning of next block..
+            byteoffset = 0; //start at beginning of next block..
             curi += itemcount;
             itemsleft -= itemcount;
             if (itemsleft <= 0)
@@ -5092,10 +5090,10 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
             {
                 Nodes = newnodes.ToArray();
 
-                foreach (var e in Edges)
+                foreach (var e in Edges ?? [])
                 {
-                    e.NodeIndexFrom = (ushort)e.NodeFrom.NodeIndex;
-                    e.NodeIndexTo = (ushort)e.NodeTo.NodeIndex;
+                    if (e.NodeFrom != null) e.NodeIndexFrom = (ushort)e.NodeFrom.NodeIndex;
+                    if (e.NodeTo != null) e.NodeIndexTo = (ushort)e.NodeTo.NodeIndex;
                 }
 
             }
@@ -5125,7 +5123,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
                 Edges = newedges.ToArray();
 
                 var remchains = new List<MCScenarioChain>();
-                foreach (var c in Chains)
+                foreach (var c in Chains ?? [])
                 {
                     if (c == null) continue;
                     if (c.RemoveEdge(e))

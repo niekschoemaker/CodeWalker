@@ -1505,10 +1505,10 @@ namespace CodeWalker
                         if (fnode != null)
                         {
                             vpoint = fnode.MyPoint ?? fnode.ClusterMyPoint;
-                            vhash = vpoint.ModelSet?.NameHash ?? 493038497;//"none"
+                            vhash = vpoint?.ModelSet?.NameHash ?? 493038497;//"none"
                             if ((vhash == 0) || (vhash == 493038497))
                             {
-                                vhash = vpoint.Type?.VehicleModelSetHash ?? 0;
+                                vhash = vpoint?.Type?.VehicleModelSetHash ?? 0;
                             }
                         }
                     }

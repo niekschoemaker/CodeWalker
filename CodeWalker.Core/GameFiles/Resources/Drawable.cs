@@ -5332,8 +5332,20 @@ public sealed class VertexDeclaration : ResourceSystemBlock
                 break;
         }
 
+        //the formats say what each component really is, eg. Half2 texcoords that the given types have as Float2
+        var types = (ulong)vdtypes;
+        for (int i = 0; i < g9types.Length; i++)
+        {
+            if (g9types[i] == 0) continue;
+            var lci = GetLegacyComponentIndex(i, vdtypes);
+            if (lci < 0) continue;
+            var type = GetLegacyComponentType((VertexDeclarationG9ElementFormat)g9types[i], lci);
+            if (type == VertexComponentType.Nothing) continue;
+            types = (types & ~(0xFUL << (lci * 4))) | ((ulong)type << (lci * 4));
+        }
+
         var vd = new VertexDeclaration();
-        vd.Types = vdtypes;
+        vd.Types = (VertexDeclarationTypes)types;
         vd.Flags = vdflags;
         vd.UpdateCountAndStride();
         if (vd.Count != g9cnt)
@@ -5394,6 +5406,16 @@ public sealed class VertexDeclaration : ResourceSystemBlock
             default: return VertexComponentType.Float4;
         }
     }
+    /// <summary>The inverse of GetGen9ComponentType. Nothing if the format isn't known.</summary>
+    private static VertexComponentType GetLegacyComponentType(VertexDeclarationG9ElementFormat f, int lci) => f switch
+    {
+        VertexDeclarationG9ElementFormat.R16G16_FLOAT => VertexComponentType.Half2,
+        VertexDeclarationG9ElementFormat.R16G16B16A16_FLOAT => VertexComponentType.Half4,
+        VertexDeclarationG9ElementFormat.R8G8B8A8_UINT => (lci == 2) ? VertexComponentType.Colour : VertexComponentType.UByte4, //2=bone indices
+        VertexDeclarationG9ElementFormat.R32G32B32_FLOAT or VertexDeclarationG9ElementFormat.R32G32B32A32_FLOAT
+            or VertexDeclarationG9ElementFormat.R8G8B8A8_UNORM or VertexDeclarationG9ElementFormat.R32G32_TYPELESS => GetLegacyComponentType(f),
+        _ => VertexComponentType.Nothing,
+    };
     public static int GetLegacyComponentIndex(int i, VertexDeclarationTypes vdtypes)
     {
         if (vdtypes != VertexDeclarationTypes.GTAV1)

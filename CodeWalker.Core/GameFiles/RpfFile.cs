@@ -51,6 +51,9 @@ public sealed class RpfFile
     public uint Version { get; set; }
     public uint EntryCount { get; set; }
     public uint NamesLength { get; set; }
+    /// <summary>File entries only have 16 bits for their name offset, so in a big names table they count in steps of 1 &lt;&lt; NameShift bytes.</summary>
+    public int NameShift { get; private set; }
+    private bool PlatformBit;
     public RpfEncryption Encryption { get; set; }
 
     //object linkage
@@ -156,8 +159,11 @@ public sealed class RpfFile
         Version = br.ReadUInt32(); //RPF Version - GTAV should be 0x52504637 (1380992567)
         var entryCount = br.ReadUInt32(); //Number of Entries
         EntryCount = entryCount;
-        var namesLength = br.ReadUInt32();
+        var namesHeader = br.ReadUInt32(); //28 bits length, 3 bits name shift, 1 bit platform
+        var namesLength = namesHeader & MaxNamesLength;
         NamesLength = namesLength;
+        NameShift = (int)(namesHeader >> 28) & 7;
+        PlatformBit = (namesHeader >> 31) != 0;
         Encryption = (RpfEncryption)br.ReadUInt32(); //0x04E45504F (1313165391): none;  0x0ffffff9 (268435449): AES
 
         if (Version != 0x52504637)
@@ -254,7 +260,7 @@ public sealed class RpfFile
 
             e.Read(entriesrdr);
 
-            e.Name = ReadName(names, e.NameOffset);
+            e.Name = ReadName(names, (ulong)e.NameOffset << NameShift);
             if (e.Name.Length > 256)
             {
                 // long names can freeze the RPFExplorer
@@ -305,9 +311,9 @@ public sealed class RpfFile
     }
 
     // The null-terminated name at offset in the names block. Throws like DataReader.ReadString when it isn't terminated.
-    private static string ReadName(ReadOnlySpan<byte> names, uint offset)
+    private static string ReadName(ReadOnlySpan<byte> names, ulong offset)
     {
-        if (offset > (uint)names.Length)
+        if (offset > (ulong)names.Length)
             throw new EndOfStreamException();
         var name = names[(int)offset..];
         var length = name.IndexOf((byte)0);
@@ -1045,7 +1051,7 @@ public sealed class RpfFile
 
         bw.Write(Version);
         bw.Write(EntryCount);
-        bw.Write(NamesLength);
+        bw.Write(NamesLength | ((uint)NameShift << 28) | (PlatformBit ? 0x80000000 : 0));
         bw.Write((uint)Encryption);
         bw.Write(entriesdata);
         bw.Write(namesdata);
@@ -1115,30 +1121,49 @@ public sealed class RpfFile
         EntryCount = (uint)AllEntries.Count;
 
     }
+    private const uint MaxNamesLength = 0x0FFFFFFF;
+
     private byte[] GetHeaderNamesData()
+    {
+        for (int shift = 0; shift <= 7; shift++)
+        {
+            var data = TryGetHeaderNamesData(shift);
+            if (data != null)
+            {
+                NameShift = shift;
+                return data;
+            }
+        }
+        throw new InvalidDataException($"The names of the files in {Name} don't fit in an RPF archive.");
+    }
+
+    /// <summary>Returns null when the offsets don't fit in 16 bits with this shift.</summary>
+    private byte[]? TryGetHeaderNamesData(int shift)
     {
         MemoryStream namesstream = new MemoryStream();
         DataWriter nameswriter = new DataWriter(namesstream);
         var namedict = new Dictionary<string, uint>();
+        long alignment = 1L << shift;
         foreach (var entry in AllEntries)
         {
             uint nameoffset;
             string name = entry.Name ?? "";
-            if (namedict.TryGetValue(name, out nameoffset))
+            if (!namedict.TryGetValue(name, out nameoffset))
             {
-                entry.NameOffset = nameoffset;
-            }
-            else
-            {
-                entry.NameOffset = (uint)namesstream.Length;
-                namedict.Add(name, entry.NameOffset);
+                while ((namesstream.Length & (alignment - 1)) != 0)
+                {
+                    nameswriter.Write((byte)0);
+                }
+                var offset = namesstream.Length >> shift;
+                if (offset > ushort.MaxValue) return null;
+                nameoffset = (uint)offset;
+                namedict.Add(name, nameoffset);
                 nameswriter.Write(name);
             }
+            entry.NameOffset = nameoffset;
         }
-        var buf = new byte[namesstream.Length];
-        namesstream.Position = 0;
-        namesstream.Read(buf, 0, buf.Length);
-        return PadBuffer(buf, 16);
+        var buf = PadBuffer(namesstream.ToArray(), 16);
+        return buf.Length <= MaxNamesLength ? buf : null;
     }
     private byte[] GetHeaderEntriesData()
     {
@@ -1231,7 +1256,7 @@ public sealed class RpfFile
             uint e2cnt = GetBlockCount(e2.GetFileSize());
             uint e2beg = e2.FileOffset;
             e1end = e1next;
-            e1next = e2.FileOffset + e2cnt;
+            e1next = Math.Max(e1next, e2.FileOffset + e2cnt); //empty files can be inside the space of another file
             if ((e2beg > ignorestart) && (e1end < ignoreend))
             {
                 continue; //this space is in the ignore area.

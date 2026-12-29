@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
@@ -17,6 +18,28 @@ public sealed partial class XmlMeta
 {
 
 
+    /// <summary>
+    /// Like <see cref="GetData(XmlDocument, MetaFormat, string)"/>, for XML that replaces an existing file. RSC and PSO
+    /// metas have their own schema, so that's taken from the existing file.
+    /// </summary>
+    public static byte[] GetData(XmlDocument doc, MetaFormat mformat, string fpathin, RpfFileEntry? original)
+    {
+        if (original?.File != null && mformat is MetaFormat.PSO or MetaFormat.RSC)
+        {
+            var data = original?.File?.ExtractFile(original);
+            if (data != null && mformat == MetaFormat.PSO && data.Length > 4 && PsoFile.IsPSO(new MemoryStream(data)))
+            {
+                var pso = new PsoFile();
+                pso.Load(data);
+                return GetPSOData(doc, pso);
+            }
+            if (data != null && mformat == MetaFormat.RSC && original is RpfResourceFileEntry resource)
+            {
+                return GetRSCData(doc, new ResourceDataReader(resource, data).ReadBlock<Meta>());
+            }
+        }
+        return GetData(doc, mformat, fpathin);
+    }
     public static byte[] GetData(XmlDocument doc, MetaFormat mformat, string fpathin)
     {
         switch (mformat)
@@ -72,15 +95,15 @@ public sealed partial class XmlMeta
         }
         return null;
     }
-    public static byte[] GetRSCData(XmlDocument doc)
+    public static byte[] GetRSCData(XmlDocument doc, Meta? source = null)
     {
-        var meta = GetMeta(doc);
+        var meta = GetMeta(doc, source);
         if ((meta.DataBlocks == null) || (meta.DataBlocks.Count == 0)) return null;
         return ResourceBuilder.Build(meta, 2); //meta is RSC V:2
     }
-    public static byte[] GetPSOData(XmlDocument doc)
+    public static byte[] GetPSOData(XmlDocument doc, PsoFile? source = null)
     {
-        var pso = XmlPso.GetPso(doc);
+        var pso = XmlPso.GetPso(doc, source);
         if ((pso.DataSection == null) || (pso.DataMapSection == null) || (pso.SchemaSection == null)) return null;
         return pso.Save();
     }
@@ -357,9 +380,11 @@ public sealed partial class XmlMeta
 
 
 
-    public static Meta GetMeta(XmlDocument doc)
+    /// <param name="source">The file the XML was made from, if there is one, to use its schema.</param>
+    public static Meta GetMeta(XmlDocument doc, Meta? source = null)
     {
         MetaBuilder mb = new MetaBuilder();
+        if (source != null) mb.UseSource(source);
 
         Traverse(doc.DocumentElement, mb, 0, true);
 
@@ -378,7 +403,7 @@ public sealed partial class XmlMeta
             type = (MetaName)(uint)GetHash(node.Name);
         }
 
-        var infos = MetaTypes.GetStructureInfo(type);
+        var infos = mb.GetStructureInfo(type);
 
         if (infos != null)
         {
@@ -549,11 +574,11 @@ public sealed partial class XmlMeta
                     {
                         if (entry.ReferenceKey != 0)
                         {
-                            var _infos = MetaTypes.GetEnumInfo(entry.ReferenceKey);
+                            var _infos = mb.GetEnumInfo(entry.ReferenceKey) ?? throw new InvalidDataException($"Unknown enum in {cnode.Name}.");
                             mb.AddEnumInfo(_infos.EnumNameHash);
                         }
 
-                        int val = GetEnumInt(entry.ReferenceKey, cnode.InnerText, entry.DataType);
+                        int val = GetEnumInt(entry.ReferenceKey, cnode.InnerText, entry.DataType, mb);
                         Write(val, data, entry.DataOffset);
                         break;
                     }
@@ -562,11 +587,11 @@ public sealed partial class XmlMeta
                     {
                         if (entry.ReferenceKey != 0)
                         {
-                            var _infos = MetaTypes.GetEnumInfo(entry.ReferenceKey);
+                            var _infos = mb.GetEnumInfo(entry.ReferenceKey) ?? throw new InvalidDataException($"Unknown enum in {cnode.Name}.");
                             mb.AddEnumInfo(_infos.EnumNameHash);
                         }
 
-                        int val = GetEnumInt(entry.ReferenceKey, cnode.InnerText, entry.DataType);
+                        int val = GetEnumInt(entry.ReferenceKey, cnode.InnerText, entry.DataType, mb);
                         Write((short)val, data, entry.DataOffset);
                         break;
                     }
@@ -1110,7 +1135,7 @@ public sealed partial class XmlMeta
         return chunks.ToArray();
     }
 
-    private static int GetEnumInt(MetaName type, string enumString, MetaStructureEntryDataType dataType)
+    private static int GetEnumInt(MetaName type, string enumString, MetaStructureEntryDataType dataType, MetaBuilder mb)
     {
         var intval = 0;
         if (int.TryParse(enumString, out intval))
@@ -1118,7 +1143,7 @@ public sealed partial class XmlMeta
             return intval; //it's already an int.... maybe enum not found or has no entries... or original value didn't match anything
         }
 
-        var infos = MetaTypes.GetEnumInfo(type);
+        var infos = mb.GetEnumInfo(type);
         if (infos == null)
         {
             return 0;

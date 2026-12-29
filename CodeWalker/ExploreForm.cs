@@ -2562,6 +2562,7 @@ namespace CodeWalker
 
                 StringBuilder errors = new StringBuilder();
                 var errorAction = new Action<string>((msg) => errors.AppendLine(msg));
+                var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
                 for (int i = 0; i < MainListView.SelectedIndices.Count; i++)
                 {
@@ -2570,10 +2571,21 @@ namespace CodeWalker
                     var file = CurrentFiles[idx];
                     if (file.Folder == null)
                     {
-                        var xml = GetFileXml(file, out var newfn, folderpath, errorAction);
+                        //search results can have files with the same name, from different archives. Those go in their own
+                        //folder, since importing the XML and its textures depends on the name.
+                        var outputpath = folderpath;
+                        var number = 1;
+                        while (!names.Add(outputpath + file.Name))
+                        {
+                            number++;
+                            outputpath = Path.Combine(folderpath, file.Name + " (" + number.ToString() + ")") + Path.DirectorySeparatorChar;
+                        }
+                        if (number > 1) Directory.CreateDirectory(outputpath);
+
+                        var xml = GetFileXml(file, out var newfn, outputpath, errorAction);
                         if (string.IsNullOrEmpty(xml)) continue;
 
-                        var path = folderpath + newfn;
+                        var path = outputpath + newfn;
                         try
                         {
                             File.WriteAllText(path, xml);
@@ -3153,7 +3165,15 @@ namespace CodeWalker
                             doc.LoadXml(text);
                         }
 
-                        data = XmlMeta.GetData(doc, mformat, fpathin);
+                        RpfFileEntry original = null;
+                        if (CurrentFolder.RpfFolder != null)
+                        {
+                            var originalfldr = CurrentFolder.RpfFolder;
+                            if ((dirdict != null) && dirdict.ContainsKey(fpath)) originalfldr = dirdict[fpath];
+                            original = originalfldr.Files?.Find(f => f.NameLower == fnamel);
+                        }
+
+                        data = XmlMeta.GetData(doc, mformat, fpathin, original);
 
                     }
 

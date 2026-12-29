@@ -2,6 +2,8 @@ using CodeWalker.Mathematics;
 using System.Numerics;
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Globalization;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -14,9 +16,19 @@ namespace CodeWalker.GameFiles;
 public sealed class XmlPso
 {
 
-    public static PsoFile GetPso(XmlDocument doc)
+    /// <param name="source">The file the XML was made from, if there is one, to use its schema.</param>
+    public static PsoFile GetPso(XmlDocument doc, PsoFile? source = null)
     {
         PsoBuilder pb = new PsoBuilder();
+        if (source != null)
+        {
+            //only after building it once it's known which blocks there are
+            pb.UseSource(source);
+            Traverse(doc.DocumentElement, pb, 0, true);
+            var usedBlocks = pb.UsedBlocks;
+            pb = new PsoBuilder();
+            pb.UseSource(source, usedBlocks);
+        }
 
         Traverse(doc.DocumentElement, pb, 0, true);
 
@@ -34,7 +46,7 @@ public sealed class XmlPso
             type = (MetaName)(uint)GetHash(node.Name);
         }
 
-        var infos = PsoTypes.GetStructureInfo(type);
+        var infos = pb.GetStructureInfo(type);
         if (infos != null)
         {
             byte[] data = new byte[infos.StructureLength];
@@ -246,15 +258,15 @@ public sealed class XmlPso
                                 //ErrorXml(sb, cind, ename + ": Unexpected Enum subtype: " + entry.Unk_5h.ToString());
                                 break;
                             case 0: //int enum
-                                int ival = GetEnumInt((MetaName)entry.ReferenceKey, cnode.InnerText, entry.Type);
+                                int ival = GetEnumInt((MetaName)entry.ReferenceKey, cnode.InnerText, entry.Type, pb);
                                 Write(ival, data, entry.DataOffset);
                                 break;
                             case 1: //short enum?
-                                short sval = (short)GetEnumInt((MetaName)entry.ReferenceKey, cnode.InnerText, entry.Type);
+                                short sval = (short)GetEnumInt((MetaName)entry.ReferenceKey, cnode.InnerText, entry.Type, pb);
                                 Write(sval, data, entry.DataOffset);
                                 break;
                             case 2: //byte enum
-                                byte bval = (byte)GetEnumInt((MetaName)entry.ReferenceKey, cnode.InnerText, entry.Type);
+                                byte bval = (byte)GetEnumInt((MetaName)entry.ReferenceKey, cnode.InnerText, entry.Type, pb);
                                 data[entry.DataOffset] = bval;
                                 break;
                         }
@@ -269,7 +281,7 @@ public sealed class XmlPso
                         MetaName fEnum = (MetaName)(fEnt?.ReferenceKey ?? 0);
                         if ((fEnt != null) && (fEnt.EntryNameHash == (MetaName)MetaTypeName.ARRAYINFO))
                         {
-                            flagsInfo = PsoTypes.GetEnumInfo(fEnum);
+                            flagsInfo = pb.GetEnumInfo(fEnum);
                         }
                         if (flagsInfo == null)
                         {
@@ -290,15 +302,15 @@ public sealed class XmlPso
                                 //ErrorXml(sb, cind, ename + ": Unexpected Flags subtype: " + entry.Unk_5h.ToString());
                                 break;
                             case 0: //int flags
-                                int ival = GetEnumInt(fEnum, cnode.InnerText, entry.Type);
+                                int ival = GetEnumInt(fEnum, cnode.InnerText, entry.Type, pb);
                                 Write(ival, data, entry.DataOffset);
                                 break;
                             case 1: //short flags
-                                short sval = (short)GetEnumInt(fEnum, cnode.InnerText, entry.Type);
+                                short sval = (short)GetEnumInt(fEnum, cnode.InnerText, entry.Type, pb);
                                 Write(sval, data, entry.DataOffset);
                                 break;
                             case 2: //byte flags
-                                byte bval = (byte)GetEnumInt(fEnum, cnode.InnerText, entry.Type);
+                                byte bval = (byte)GetEnumInt(fEnum, cnode.InnerText, entry.Type, pb);
                                 data[entry.DataOffset] = bval;
                                 break;
                         }
@@ -402,7 +414,7 @@ public sealed class XmlPso
 
             TraverseStringRaw(kattr, pb, kEntry, nodeBytes); //write the key
 
-            if (xName != (MetaName)MetaTypeName.ARRAYINFO)// (mapreftype2.ReferenceKey != 0)
+            if (iEntry.ReferenceKey != 0)
             {
                 //value struct embedded in ARRAYINFO node
                 Buffer.BlockCopy(strucBytes, 0, nodeBytes, iEntry.DataOffset, strucBytes.Length);
@@ -659,8 +671,7 @@ public sealed class XmlPso
                             var str = strs2[i];
                             if (string.IsNullOrEmpty(str)) continue;
                             var bptr = pb.AddString(str);
-                            var ptr = new CharPointer(bptr.Pointer, str.Length);
-                            ptr.Count1 += 1;
+                            var ptr = new CharPointer(bptr.Pointer, str.Length) { Count2 = (ushort)bptr.Length };
                             ptr.SwapEnd();
                             ptrs2[i] = ptr;
                         }
@@ -680,7 +691,7 @@ public sealed class XmlPso
 
                 if (arrEntry.ReferenceKey != 0)
                 {
-                    var _infos = PsoTypes.GetEnumInfo((MetaName)arrEntry.ReferenceKey);
+                    var _infos = pb.GetEnumInfo((MetaName)arrEntry.ReferenceKey) ?? throw new InvalidDataException($"Unknown enum in {node.Name}.");
                     pb.AddEnumInfo(_infos.IndexInfo.NameHash);
 
                     var values = new uint[hashes.Length];
@@ -776,10 +787,9 @@ public sealed class XmlPso
                 var str0len = (int)((entry.ReferenceKey >> 16) & 0xFFFF);
                 if (!string.IsNullOrEmpty(str))
                 {
-                    byte[] strdata = Encoding.ASCII.GetBytes(str);
+                    byte[] strdata = Encoding.Latin1.GetBytes(str);
+                    if (strdata.Length > str0len) throw new InvalidDataException($"\"{str}\" is too long, at most {str0len} characters fit.");
                     Buffer.BlockCopy(strdata, 0, data, entry.DataOffset, strdata.Length);
-                    if (strdata.Length > str0len)
-                    { }
                 }
                 break;
             case 1:
@@ -797,7 +807,7 @@ public sealed class XmlPso
                 if (!string.IsNullOrEmpty(str))
                 {
                     var bptr = pb.AddString(str);
-                    var ptr = new CharPointer(bptr.Pointer, str.Length);
+                    var ptr = new CharPointer(bptr.Pointer, str.Length) { Count2 = (ushort)bptr.Length }; //including the terminator
                     ptr.SwapEnd();
                     var val = MetaTypes.ConvertToBytes(ptr);
                     Buffer.BlockCopy(val, 0, data, entry.DataOffset, val.Length);
@@ -1162,9 +1172,14 @@ public sealed class XmlPso
     }
 
 
-    private static int GetEnumInt(MetaName type, string enumString, PsoDataType dataType)
+    private static int GetEnumInt(MetaName type, string enumString, PsoDataType dataType, PsoBuilder pb)
     {
-        var infos = PsoTypes.GetEnumInfo(type);
+        if (int.TryParse(enumString, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var number))
+        {
+            return number; //the value has no name
+        }
+
+        var infos = pb.GetEnumInfo(type);
 
         if (infos == null)
         {

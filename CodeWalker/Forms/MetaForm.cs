@@ -425,7 +425,7 @@ namespace CodeWalker.Forms
 #endif
             {
 
-                data = XmlMeta.GetData(doc, metaFormat, string.Empty);
+                data = XmlMeta.GetData(doc, metaFormat, string.Empty, rpfFileEntry);
 
                 if (data == null)
                 {
