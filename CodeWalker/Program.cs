@@ -89,6 +89,8 @@ internal static class Program
         Application.EnableVisualStyles();
 
 
+        if (mode == ApplicationMode.Explorer) GTAFolder.EnableRpf9();
+
         // Always check the GTA folder first thing
         bool gtaFolderOk;
         using (StartupTrace.Phase("Program: GTAFolder.UpdateGTAFolder")) gtaFolderOk = GTAFolder.UpdateGTAFolder(Properties.Settings.Default.RememberGTAFolder);

@@ -427,6 +427,10 @@ public class Renderer
 
 
 
+    public void Invalidate(DrawableBase drawable)
+    {
+        _renderableCache.Invalidate(drawable);
+    }
     public void Invalidate(Bounds bounds)
     {
         _renderableCache.Invalidate(bounds);

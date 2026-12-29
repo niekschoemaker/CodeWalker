@@ -75,6 +75,8 @@ namespace CodeWalker.Rendering
         public float wetnessMultiplier;
         public uint SpecOnly;
         public Vector4 TextureAlphaMask;
+        public uint Diffuse2Clamp; //1 = diffuse2 only where texcoord1 is in [0,1] (RPF9 liveries)
+        public Vector3 PSGeomPad;
     }
     public struct BasicShaderInstGlobalMatrix
     {
@@ -609,6 +611,7 @@ namespace CodeWalker.Rendering
             RenderableTexture spectex = null;
             RenderableTexture detltex = null;
             bool isdistmap = false;
+            bool clamp2 = false;
 
             float tntpalind = 0.0f;
             if ((geom.RenderableTextures != null) && (geom.RenderableTextures.Length > 0))
@@ -676,7 +679,10 @@ namespace CodeWalker.Rendering
                                 if (texture == null) texture = itex;
                                 break;
                             default:
-                                if (texture == null) texture = itex;
+                                // RPF9 vehicle livery: sampled at uv2 (texcoord1), only inside [0,1] like the game's shader
+                                if ((uint)ihash == Rpf9TextureStore.LiverySlotName) { texture2 = itex; clamp2 = true; break; }
+                                // RPF9 textures listed only for the Materials tab (no known sampler) are never the diffuse
+                                if (texture == null && !Rpf9TextureStore.IsExtraSlotName((uint)ihash)) texture = itex;
                                 break;
                         }
                     }
@@ -784,6 +790,7 @@ namespace CodeWalker.Rendering
             PSGeomVars.Vars.wetnessMultiplier = geom.wetnessMultiplier;
             PSGeomVars.Vars.SpecOnly = geom.SpecOnly ? 1u : 0u;
             PSGeomVars.Vars.TextureAlphaMask = textureAlphaMask;
+            PSGeomVars.Vars.Diffuse2Clamp = clamp2 ? 1u : 0u;
             PSGeomVars.Update(context);
             PSGeomVars.SetPSCBuffer(context, 2);
 

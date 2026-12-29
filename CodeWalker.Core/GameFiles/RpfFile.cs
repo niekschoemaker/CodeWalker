@@ -64,6 +64,10 @@ public sealed class RpfFile
 
     public BinaryReader? CurrentFileReader { get; set; } //for temporary use while reading header
 
+    /// <summary>A RPF9 archive. They can only be read, see <see cref="Rpf9Archive"/>.</summary>
+    public bool IsRpf9 { get; set; }
+    public string? Rpf9DataPath { get; set; } //decompressed copy of a nested RPF9 in the cache folder
+
 
 
     public uint TotalFileCount { get; set; }
@@ -342,6 +346,17 @@ public sealed class RpfFile
     }
     private void ScanStructure(BinaryReader br)
     {
+        if (Parent == null && br.BaseStream.Length >= 4)
+        {
+            var magic = br.ReadUInt32();
+            br.BaseStream.Position = 0;
+            if (Rpf9Archive.IsRpf9(magic))
+            {
+                Rpf9Archive.Scan(this);
+                return;
+            }
+        }
+
         ReadHeader(br);
 
         GrandTotalRpfCount = 1; //count this file..
@@ -528,6 +543,11 @@ public sealed class RpfFile
     {
         try
         {
+            if (entry is Rpf9FileEntry rpf9FileEntry)
+            {
+                return Rpf9Archive.ExtractFile(rpf9FileEntry);
+            }
+
             using var br = new BinaryReader(File.OpenRead(GetPhysicalFilePath()));
             if (entry is RpfBinaryFileEntry binaryFileEntry)
             {
@@ -1574,6 +1594,11 @@ public sealed class RpfFile
 
 
 
+    private static void CheckCanWrite(RpfFile file)
+    {
+        if (file.IsRpf9) throw new NotSupportedException("RPF9 archives can only be read.");
+    }
+
     public static RpfFile CreateNew(string gtafolder, string relpath, RpfEncryption encryption = RpfEncryption.OPEN)
     {
         //create a new, empty RPF file in the filesystem
@@ -1602,6 +1627,7 @@ public sealed class RpfFile
     public static RpfFile CreateNew(RpfDirectoryEntry dir, string name, RpfEncryption encryption = RpfEncryption.OPEN)
     {
         //create a new empty RPF inside the given parent RPF directory.
+        CheckCanWrite(dir.File);
 
         string namel = name.ToLowerInvariant();
         RpfFile parent = dir.File;
@@ -1654,6 +1680,7 @@ public sealed class RpfFile
     public static RpfDirectoryEntry CreateDirectory(RpfDirectoryEntry dir, string name)
     {
         //create a new directory inside the given parent dir
+        CheckCanWrite(dir.File);
 
         RpfFile parent = dir.File;
         string namel = name.ToLowerInvariant();
@@ -1697,6 +1724,7 @@ public sealed class RpfFile
 
     public static RpfFileEntry CreateFile(RpfDirectoryEntry dir, string name, byte[] data, bool overwrite = true)
     {
+        CheckCanWrite(dir.File);
         string namel = name.ToLowerInvariant();
         if (overwrite)
         {
@@ -1861,6 +1889,7 @@ public sealed class RpfFile
     {
         //rename the entry in the RPF header... 
         //also make sure any relevant child paths are updated...
+        CheckCanWrite(entry.File);
 
         string dirpath = GetParentPath(entry.Path);
 
@@ -1899,6 +1928,7 @@ public sealed class RpfFile
         //delete this entry from the RPF header.
         //also remove any references to this item in its parent directory...
         //if this is a directory entry, this will delete the contents first
+        CheckCanWrite(entry.File);
 
         RpfFile parent = entry.File;
         string fpath = parent.GetPhysicalFilePath();
@@ -2055,6 +2085,7 @@ public sealed class RpfFile
 
     public static void SetEncryptionType(RpfFile file, RpfEncryption encryption)
     {
+        CheckCanWrite(file);
         file.Encryption = encryption;
         string fpath = file.GetPhysicalFilePath();
         using (var fstream = File.Open(fpath, FileMode.Open, FileAccess.ReadWrite))
@@ -2070,6 +2101,7 @@ public sealed class RpfFile
     public static void Defragment(RpfFile file, Action<string, float> progress = null, bool recursive = true)
     {
         if (file?.AllEntries == null) return;
+        CheckCanWrite(file);
 
         if (recursive)
         {
@@ -2335,7 +2367,7 @@ public abstract class RpfFileEntry : RpfEntry
 }
 
 [TypeConverter(typeof(ExpandableObjectConverter))]
-public sealed class RpfBinaryFileEntry : RpfFileEntry
+public class RpfBinaryFileEntry : RpfFileEntry
 {
     public uint FileUncompressedSize { get; set; }
     public uint EncryptionType { get; set; }

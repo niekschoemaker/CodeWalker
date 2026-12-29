@@ -2764,7 +2764,7 @@ public sealed partial class GameFileCache
     public YtdFile TryGetParentYtd(uint hash)
     {
         MetaHash phash;
-        if (textureParents.TryGetValue(hash, out phash))
+        if ((textureParents != null) && textureParents.TryGetValue(hash, out phash)) //null when the cache isn't inited, eg. for RPF9
         {
             return GetYtd(phash);
         }
@@ -2773,7 +2773,7 @@ public sealed partial class GameFileCache
     public uint TryGetParentYtdHash(uint hash)
     {
         MetaHash phash = 0;
-        textureParents.TryGetValue(hash, out phash);
+        textureParents?.TryGetValue(hash, out phash);
         return phash;
     }
     public uint TryGetHDTextureHash(uint txdhash)

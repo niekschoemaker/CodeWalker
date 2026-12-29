@@ -254,3 +254,6 @@ BenchmarkDotNet.Artifacts/
 # MSBuild solution metaprojects (written when MSBUILDEMITSOLUTION is set)
 *.metaproj
 *.metaproj.tmp
+
+# Local list of RPF9 names
+strings_rpf9.txt*

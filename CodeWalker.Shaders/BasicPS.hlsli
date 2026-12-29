@@ -39,6 +39,8 @@ cbuffer PSGeomVars : register(b2)
     float wetnessMultiplier;
     uint SpecOnly;
 	float4 TextureAlphaMask;
+    uint Diffuse2Clamp;//1 = draw diffuse2 only where Texcoord1 is in [0,1] (RPF9 vehicle liveries, sampled at uv2)
+    float3 PSGeomPad;
 }
 
 

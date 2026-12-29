@@ -17,6 +17,87 @@ namespace CodeWalker
         public static string CurrentGTAFolder { get; private set; } = Settings.Default.GTAFolder;
         public static bool IsGen9 { get; private set; } = Settings.Default.GTAGen9;
 
+        /// <summary>
+        /// RPF9 archives are being viewed. Only the RPF Explorer can do that, so other programs keep using
+        /// the GTA V folder, which is saved separately.
+        /// </summary>
+        public static bool IsRpf9 { get; private set; }
+        public static bool AllowRpf9 { get; private set; }
+
+        /// <summary>Lets the user choose a RPF9 folder, and goes back to it if that was used the last time.</summary>
+        public static void EnableRpf9()
+        {
+            AllowRpf9 = true;
+            var folder = Settings.Default.Rpf9Folder;
+            if (Settings.Default.UseRpf9 && ValidateRpf9Folder(folder, out _))
+            {
+                CurrentGTAFolder = folder;
+                IsGen9 = false;
+                IsRpf9 = true;
+            }
+        }
+
+        public static bool ValidateRpf9Folder(string folder, out string failReason)
+        {
+            failReason = "";
+            if (string.IsNullOrWhiteSpace(folder))
+            {
+                failReason = "No folder specified";
+                return false;
+            }
+            if (!Directory.Exists(folder))
+            {
+                failReason = $"Folder \"{folder}\" does not exist";
+                return false;
+            }
+            try
+            {
+                Span<byte> magic = stackalloc byte[4];
+                foreach (var file in Directory.EnumerateFiles(folder, "*.rpf"))
+                {
+                    using var fs = File.OpenRead(file);
+                    if (fs.ReadAtLeast(magic, 4, false) == 4 && Rpf9Archive.IsRpf9(BitConverter.ToUInt32(magic))) return true;
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                failReason = ex.Message;
+                return false;
+            }
+            failReason = $"No RPF9 .rpf archives in folder \"{folder}\"";
+            return false;
+        }
+
+        /// <summary>A file with the keys of RPF9 (starts with G6KY), instead of an exe to find them in.</summary>
+        public static bool IsRpf9KeyFile(string path)
+        {
+            using var fs = File.OpenRead(path);
+            Span<byte> magic = stackalloc byte[4];
+            return fs.ReadAtLeast(magic, 4, false) == 4 && magic.SequenceEqual("G6KY"u8);
+        }
+
+        /// <summary>
+        /// Where to get the keys of RPF9 from: the file that was chosen, a key file next to the program, or the exe
+        /// in the game folder. Null if there is none.
+        /// </summary>
+        public static string FindRpf9Keys()
+        {
+            string[] files =
+            [
+                Settings.Default.Rpf9Keys,
+                Path.Combine(AppContext.BaseDirectory, Rpf9Keys.KeyFileName),
+                Path.Combine(CurrentGTAFolder, "eboot.bin"),
+                Path.Combine(CurrentGTAFolder, "game_scarlett_master.exe"),
+            ];
+            return files.FirstOrDefault(File.Exists);
+        }
+
+        public static void SetRpf9Keys(string path)
+        {
+            Settings.Default.Rpf9Keys = path;
+            Settings.Default.Save();
+        }
+
         public static bool IsGen9Folder(string folder)
         {
             return File.Exists(folder + @"\gta5_enhanced.exe");
@@ -60,7 +141,7 @@ namespace CodeWalker
 
         public static bool ValidateGTAFolder(string folder, bool gen9) => ValidateGTAFolder(folder, gen9, out string reason);
 
-        public static bool IsCurrentGTAFolderValid() => ValidateGTAFolder(CurrentGTAFolder, IsGen9);
+        public static bool IsCurrentGTAFolderValid() => IsRpf9 ? ValidateRpf9Folder(CurrentGTAFolder, out _) : ValidateGTAFolder(CurrentGTAFolder, IsGen9);
 
         public static bool UpdateGTAFolder(bool useCurrentIfValid = false, bool autoDetect = true)
         {
@@ -70,6 +151,7 @@ namespace CodeWalker
             }
 
             var gen9 = IsGen9;
+            var rpf9 = IsRpf9;
             string origFolder = CurrentGTAFolder;
             string folder = CurrentGTAFolder;
             SelectFolderForm f = new SelectFolderForm();
@@ -81,6 +163,7 @@ namespace CodeWalker
                 {
                     f.SelectedFolder = autoFolder;
                     f.IsGen9 = IsGen9Folder(autoFolder);
+                    f.IsRpf9 = false;
                 }
             }
 
@@ -93,12 +176,15 @@ namespace CodeWalker
             {
                 folder = f.SelectedFolder;
                 gen9 = f.IsGen9;
+                rpf9 = f.IsRpf9;
+                if (rpf9) Settings.Default.Rpf9Keys = f.Rpf9Keys;
             }
 
             string failReason;
-            if (ValidateGTAFolder(folder, gen9, out failReason))
+            if (rpf9 ? ValidateRpf9Folder(folder, out failReason) : ValidateGTAFolder(folder, gen9, out failReason))
             {
-                SetGTAFolder(folder, gen9);
+                if (rpf9) SetRpf9Folder(folder);
+                else SetGTAFolder(folder, gen9);
                 if (folder != origFolder)
                 {
                     MessageBox.Show($"Successfully changed GTA Folder to \"{folder}\"", "Set GTA Folder", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -119,12 +205,24 @@ namespace CodeWalker
             }
         }
 
+        private static void SetRpf9Folder(string folder)
+        {
+            CurrentGTAFolder = folder;
+            IsGen9 = false;
+            IsRpf9 = true;
+            Settings.Default.Rpf9Folder = folder;
+            Settings.Default.UseRpf9 = true;
+            Settings.Default.Save();
+        }
+
         public static bool SetGTAFolder(string folder, bool gen9)
         {
             if(ValidateGTAFolder(folder, gen9))
             {
                 CurrentGTAFolder = folder;
                 IsGen9 = gen9;
+                IsRpf9 = false;
+                if (AllowRpf9) Settings.Default.UseRpf9 = false;
                 Settings.Default.GTAFolder = folder;
                 Settings.Default.GTAGen9 = gen9;
                 Settings.Default.Save();
@@ -204,7 +302,8 @@ namespace CodeWalker
         }
         public static void UpdateEnhancedFormTitle(Form form)
         {
-            if (IsGen9) form.Text = GetEnhancedFormTitle(form.Text);
+            if (IsRpf9) form.Text += " (RPF9)";
+            else if (IsGen9) form.Text = GetEnhancedFormTitle(form.Text);
         }
     }
 }

@@ -27,6 +27,7 @@ namespace CodeWalker.RPFExplorer
             Application.SetCompatibleTextRenderingDefault(false);
             Application.SetColorMode(SystemColorMode.System);
             Application.EnableVisualStyles();
+            GTAFolder.EnableRpf9();
             var form = new ExploreForm();
             UpdateChecker.CheckWhenShown(form);
             Application.Run(form);

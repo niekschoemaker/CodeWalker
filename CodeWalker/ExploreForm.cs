@@ -173,6 +173,12 @@ namespace CodeWalker
                 return;
             }
 
+            if (GTAFolder.IsRpf9)
+            {
+                InitRpf9();
+                return;
+            }
+
             Task.Run(async () =>
             {
                 try
@@ -220,6 +226,7 @@ namespace CodeWalker
 
         private void InitFileCache()
         {
+            if (GTAFolder.IsRpf9) return; //it only knows GTA V
             Task.Run(() =>
             {
                 lock (FileCacheSyncRoot)
@@ -712,6 +719,7 @@ namespace CodeWalker
                 });
                 Ready = false;
                 AllRpfs = null;
+                ResetRpf9();
 
                 UpdateStatus("Scanning...");
 
@@ -720,7 +728,7 @@ namespace CodeWalker
                 var root = new MainTreeFolder();
                 root.FullPath = GTAFolder.GetCurrentGTAFolderWithTrailingSlash();
                 root.Path = "";
-                root.Name = "GTA V";
+                root.Name = GTAFolder.IsRpf9 ? "RPF9" : "GTA V";
                 RootFolder = root;
 
 
@@ -798,7 +806,10 @@ namespace CodeWalker
             var subPath = f.Path;
             
             var directory = new DirectoryInfo(fullPath);
-            var allpaths = directory.EnumerateFileSystemInfos("*", SearchOption.AllDirectories).ToArray();
+            //a RPF9 folder can be the root of a drive, which has system folders that can't be read
+            var allpaths = (GTAFolder.IsRpf9
+                ? directory.EnumerateFileSystemInfos("*", new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.System })
+                : directory.EnumerateFileSystemInfos("*", SearchOption.AllDirectories)).ToArray();
             var nodes = new Dictionary<string, MainTreeFolder>();
 
             //reading and decrypting the RPF headers is most of the scan, and each RPF is independent
@@ -1627,6 +1638,33 @@ namespace CodeWalker
             }
 
             var fentry = file?.File;
+            if (fentry is Rpf9FileEntry f9)
+            {
+                //RPF9 audio (ADAT): the sounds go into <folder>\<name>\, the "xml" is the stream index
+                if (Rpf9Awc.IsAwc(data))
+                {
+                    if (string.IsNullOrEmpty(outputFolder)) { errorAction("Audio export needs a folder: " + file.Path); return null; }
+                    try
+                    {
+                        var stem = Path.GetFileNameWithoutExtension(f9.Name);
+                        newfn = stem + "_index.tsv";
+                        return Rpf9Awc.Export(data, Path.Combine(outputFolder, stem));
+                    }
+                    catch (Exception ex) { errorAction("Unable to export audio: " + file.Path + " (" + ex.Message + ")"); return null; }
+                }
+                //RPF9: PSIN / PRD0 metadata, or a plain text XML file
+                if (!Rpf9Psin.IsMetadata(data, f9) && IsTextXml(data))
+                {
+                    newfn = f9.Name;
+                    return Encoding.UTF8.GetString(data).TrimStart('﻿');
+                }
+                string x9 = null;
+                try { x9 = Rpf9Psin.ToXml(data, f9); }
+                catch (Exception ex) { errorAction("Unable to convert file to XML: " + file.Path + " (" + ex.Message + ")"); return null; }
+                if (x9 == null) { errorAction("Not RPF9 metadata (PSIN/PSO/RBF0/PRD0): " + file.Path); return null; }
+                newfn = f9.Name + ".xml";
+                return x9;
+            }
             if (fentry == null)
             {
                 //this should only happen when opening a file from filesystem...
@@ -1688,6 +1726,8 @@ namespace CodeWalker
         {
             if (item.FileType == null)
                 return false;
+            //unnamed files of RPF9 are <hash>.bin: they may be audio (ADAT) or metadata, decided on export
+            if (item.File is Rpf9FileEntry f9 && f9.NameLower.EndsWith(".bin")) return true;
             return item.FileType.XmlConvertible;
         }
 
@@ -1702,6 +1742,12 @@ namespace CodeWalker
                 if (exform != null)
                 {
                     exform.Focus();
+                    return;
+                }
+
+                if (item.File == null && (item.FullPath?.EndsWith(".ttpf", StringComparison.OrdinalIgnoreCase) ?? false))
+                {
+                    ViewTtdb(item.FullPath); //RPF9 texture packs are GBs: list them without reading the whole file
                     return;
                 }
 
@@ -1732,6 +1778,26 @@ namespace CodeWalker
                 { 
                     //this should only happen when opening a file from filesystem...
                     fe = CreateFileEntry(name, path, ref data);
+                }
+
+                if (fe is Rpf9FileEntry fe9)
+                {
+                    if (Rpf9Awc.IsAwc(data)) { ViewRpf9Awc(name, path, data); return; }
+                    if (Rpf9Rel.IsRel(data, fe9.NameLower)) { ViewRpf9Rel(name, path, data, fe9); return; }
+                    if ((fe9.NameLower ?? "").EndsWith(".zad") && ViewRpf9Zad(name, path, data, fe9)) return;
+                    if ((fe9.NameLower ?? "").EndsWith(".zscript") && ViewRpf9Script(name, path, data, fe9)) return;
+                    if (Rpf9Zdatb.IsZdatb(data, fe9.NameLower) && ViewRpf9Zdatb(name, path, data, fe9)) return;
+                    if ((fe9.NameLower ?? "").EndsWith(".zkit") && ViewRpf9Kit(name, path, data, fe9)) return;
+                    if (ViewRpf9Meta(name, path, data, fe9)) return;
+                    if (ViewRpf9SecMotion(name, path, data, fe9)) return;
+                    if ((ft.DefaultAction == FileTypeAction.ViewHex) && IsPlainText(data)) //unnamed .bin that is really text
+                    {
+                        if (IsTextXml(data)) ViewXml(name, path, data, null);
+                        else ViewText(name, path, data, null);
+                        return;
+                    }
+                    if (ft.DefaultAction == FileTypeAction.ViewXml && !IsTextXml(data)) { ViewRpf9Info(name, path, data, fe9); return; } //binary metadata that didn't decode
+                    if (ft.DefaultAction == FileTypeAction.ViewHex) { ViewRpf9Info(name, path, data, fe9); return; } //no viewer: text summary
                 }
 
                 switch (ft.DefaultAction)
@@ -1903,6 +1969,11 @@ namespace CodeWalker
         }
         private void ViewYtd(string name, string path, byte[] data, RpfFileEntry e)
         {
+            if (e is Rpf9FileEntry e9)
+            {
+                ViewRpf9Ytd(name, path, data, e9);
+                return;
+            }
             var ytd = RpfFile.GetFile<YtdFile>(e, data);
             YtdForm f = new YtdForm(this);
             f.Show();
@@ -1945,6 +2016,11 @@ namespace CodeWalker
         }
         private void ViewModel(string name, string path, byte[] data, RpfFileEntry e)
         {
+            if (e is Rpf9FileEntry e9)
+            {
+                ViewRpf9Model(name, path, data, e9);
+                return;
+            }
             var nl = e?.NameLower ?? "";
 
             //load it before showing the form, so there's no empty one left when that fails
@@ -2044,6 +2120,19 @@ namespace CodeWalker
         }
         private void ViewYcd(string name, string path, byte[] data, RpfFileEntry e)
         {
+            if (e is Rpf9FileEntry e9)
+            {
+                //RPF9 clip dictionary: text summary (clips play in the model viewer, on a drawable with a skeleton)
+                string txt;
+                Cursor = Cursors.WaitCursor;
+                try { txt = Rpf9Anim.Summary(Rpf9Anim.Read(data, e9.VirtualSize)); }
+                catch (Exception ex) { txt = "Not a clip dictionary this version understands: " + ex.Message; }
+                finally { Cursor = Cursors.Default; }
+                TextForm tf = new TextForm(this);
+                tf.Show();
+                tf.LoadReadOnlyText(name + ".txt", path, txt);
+                return;
+            }
             var ycd = RpfFile.GetFile<YcdFile>(e, data);
             YcdForm f = new YcdForm();
             f.Show();
@@ -2260,6 +2349,13 @@ namespace CodeWalker
         {
             if (EditMode == enable)
             {
+                return;
+            }
+
+            if (enable && GTAFolder.IsRpf9)
+            {
+                EditModeButton.Checked = false;
+                if (warn) MessageBox.Show(this, "RPF9 archives can only be read.", "Edit mode");
                 return;
             }
 
@@ -2522,7 +2618,8 @@ namespace CodeWalker
                                  nl.EndsWith(".yft", StringComparison.OrdinalIgnoreCase) ||
                                  nl.EndsWith(".ypt", StringComparison.OrdinalIgnoreCase) ||
                                  nl.EndsWith(".awc", StringComparison.OrdinalIgnoreCase) ||
-                                 nl.EndsWith(".fxc", StringComparison.OrdinalIgnoreCase);
+                                 nl.EndsWith(".fxc", StringComparison.OrdinalIgnoreCase) ||
+                                 (file.File is Rpf9FileEntry && nl.EndsWith(".bin")); //may be RPF9 audio (ADAT)
                 }
             }
 

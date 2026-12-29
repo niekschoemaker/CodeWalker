@@ -27,7 +27,31 @@ namespace CodeWalker.Utils
             public IXAudio2SourceVoice sourceVoice;
             public float[] outputMatrix = new[] { 1.0f, 1.0f }; //left/right channel output levels
             public float trackLength;
+            public object key; //what is loaded: the AwcStream, or the key given to LoadPcmStream
+            public PcmFeed feed; //streamed sound (LoadPcmStream): played from here instead of audioBuffer
         }
+
+
+        /// <summary>PCM decoded on a background thread for a streamed sound; pieces are appended as they come.</summary>
+        public class PcmFeed
+        {
+            public object Key;
+            public int Rate, Channels;
+            public readonly List<byte[]> Pieces = new List<byte[]>();
+            public long Bytes;
+            public volatile bool Done, Cancel;
+            public volatile string Error;
+            public double Seconds { get { lock (Pieces) return Bytes / (2.0 * Channels * Rate); } }
+        }
+        private PcmFeed feed;
+        private int feedGen;
+        private readonly object feedLock = new object();
+
+        /// <summary>Error from the background decoder of the loaded streamed sound, if any.</summary>
+        public string FeedError => feed?.Error;
+        /// <summary>A streamed sound is still being decoded.</summary>
+        public bool FeedDecoding => (feed != null) && !feed.Done;
+
         private AudioVoice[] voices = new AudioVoice[0];
 
         public enum PlayerState { Stopped, Playing, Paused };
@@ -78,9 +102,11 @@ namespace CodeWalker.Utils
             {
                 var voice = voices[i];
                 var audio = audios[i];
-                if (audio != voice.audio)
+                if ((audio != voice.audio) || (voice.key != (object)audio))
                 {
+                    voice.feed = null;
                     voice.audio = audio;
+                    voice.key = audio;
                     voice.trackLength = audio.Length;
                     trackLength = Math.Max(trackLength, voice.trackLength);
                     var wavStream = audio.GetWavStream();
@@ -97,12 +123,147 @@ namespace CodeWalker.Utils
 
         }
 
+        /// <summary>Load a sound that is decoded on a background thread while it plays: decode yields 16-bit
+        /// interleaved PCM pieces. Decoding starts only when key isn't the sound loaded now, and the decoded PCM is
+        /// kept, so replaying and seeking don't decode again.</summary>
+        public void LoadPcmStream(object key, int rate, int channels, float length, Func<IEnumerable<byte[]>> decode)
+        {
+            if (xAudio2 == null)
+            {
+                xAudio2 = XAudio2.XAudio2Create();
+                masteringVoice = xAudio2.CreateMasteringVoice();
+            }
+            if ((voices == null) || (voices.Length != 1))
+            {
+                voices = new[] { new AudioVoice() };
+            }
+            if ((feed == null) || (feed.Key != key))
+            {
+                if (feed != null) feed.Cancel = true;
+                var f = new PcmFeed { Key = key, Rate = rate, Channels = channels };
+                feed = f;
+                var t = new System.Threading.Thread(() =>
+                {
+                    try
+                    {
+                        foreach (var b in decode())
+                        {
+                            if (f.Cancel) return;
+                            lock (f.Pieces) { f.Pieces.Add(b); f.Bytes += b.Length; }
+                        }
+                    }
+                    catch (Exception ex) { f.Error = ex.Message; }
+                    finally { f.Done = true; }
+                });
+                t.IsBackground = true;
+                t.Name = "AWC decode";
+                t.Start();
+            }
+            var voice = voices[0];
+            if (voice.feed != feed)
+            {
+                voice.audioBuffer?.Dispose();
+                voice.audioBuffer = null;
+                voice.soundStream = null;
+                voice.audio = null;
+            }
+            voice.key = key;
+            voice.feed = feed;
+            voice.trackLength = length;
+            voice.outputMatrix = new[] { 1.0f, 1.0f };
+            trackLength = length;
+        }
+
+        /// <summary>Feeds a streamed voice from byte position pos: keeps a few buffers queued as the decoder
+        /// produces them, and marks the track finished once everything decoded has played.</summary>
+        private void StartFeeder(AudioVoice voice, long pos)
+        {
+            int gen = feedGen;
+            var sv = voice.sourceVoice;
+            var f = voice.feed;
+            var t = new System.Threading.Thread(() =>
+            {
+                var held = new Queue<AudioBuffer>();
+                int idx = 0; long at = 0;
+                while (true)
+                {
+                    bool finished = false;
+                    lock (feedLock)
+                    {
+                        if (gen != feedGen) break; //voice destroyed: its buffers are free
+                        int queued = (int)sv.State.BuffersQueued;
+                        while (held.Count > queued) held.Dequeue().Dispose();
+                        while (queued < 6)
+                        {
+                            byte[] piece = null;
+                            lock (f.Pieces)
+                            {
+                                while ((idx < f.Pieces.Count) && (at + f.Pieces[idx].Length <= pos)) { at += f.Pieces[idx].Length; idx++; }
+                                if (idx < f.Pieces.Count)
+                                {
+                                    var p = f.Pieces[idx];
+                                    int off = (int)(pos - at);
+                                    if (off == 0) piece = p;
+                                    else { piece = new byte[p.Length - off]; Buffer.BlockCopy(p, off, piece, 0, piece.Length); }
+                                    pos = at + p.Length;
+                                }
+                            }
+                            if (piece == null) break;
+                            var buffer = new AudioBuffer(piece);
+                            held.Enqueue(buffer);
+                            sv.SubmitSourceBuffer(buffer);
+                            queued++;
+                        }
+                        if (f.Done && (queued == 0))
+                        {
+                            bool all;
+                            lock (f.Pieces) all = pos >= f.Bytes;
+                            finished = all;
+                        }
+                    }
+                    if (finished) { trackFinished = true; break; }
+                    System.Threading.Thread.Sleep(15);
+                }
+                //either the voice is destroyed, or it finished with nothing queued: no buffer is in use
+                lock (feedLock)
+                {
+                    while (held.Count > 0) held.Dequeue().Dispose();
+                }
+            });
+            t.IsBackground = true;
+            t.Name = "AWC feed";
+            t.Start();
+        }
+
+        private static int VoiceChannels(AudioVoice voice)
+        {
+            return (voice.feed != null) ? voice.feed.Channels : voice.soundStream.Format.Channels;
+        }
+
+        private void ApplyOutputMatrix(AudioVoice voice)
+        {
+            if (VoiceChannels(voice) == 2)
+            {
+                voice.sourceVoice.SetOutputMatrix(2, 2, new[] { 1.0f, 0.0f, 0.0f, 1.0f });
+            }
+            else
+            {
+                voice.sourceVoice.SetOutputMatrix(1, 2, voice.outputMatrix);
+            }
+        }
+
         private void CreateSourceVoices(float playBegin = 0)
         {
+            foreach (var voice in voices)
+            {
+                var f = voice.feed;
+                if ((f != null) && !f.Done) playBegin = Math.Min(playBegin, (float)f.Seconds); //can't seek past what's decoded yet
+            }
             if (playBegin > 0)
             {
                 foreach (var voice in voices)
                 {
+                    if (voice.feed != null) continue;
                     voice.audioBuffer.PlayBegin = (uint)((int)(voice.soundStream.Format.SampleRate * playBegin) / 128 * 128);
                 }
                 if (playtimer.IsRunning)
@@ -123,12 +284,21 @@ namespace CodeWalker.Utils
             trackFinished = false;
             foreach (var voice in voices)
             {
+                var f = voice.feed;
+                if (f != null)
+                {
+                    voice.sourceVoice = xAudio2.CreateSourceVoice(new WaveFormat(f.Rate, 16, f.Channels), true);
+                    voice.sourceVoice.SetVolume(volume);
+                    ApplyOutputMatrix(voice);
+                    StartFeeder(voice, (long)(playBegin * f.Rate) * 2 * f.Channels);
+                    continue;
+                }
                 var sourceVoice = xAudio2.CreateSourceVoice(voice.soundStream.Format, true);
                 sourceVoice.SubmitSourceBuffer(voice.audioBuffer, voice.soundStream.DecodedPacketsInfo);
                 sourceVoice.BufferEnd += (context) => trackFinished = true;
                 sourceVoice.SetVolume(volume);
-                sourceVoice.SetOutputMatrix(1, 2, voice.outputMatrix);
                 voice.sourceVoice = sourceVoice;
+                ApplyOutputMatrix(voice);
             }
         }
 
@@ -176,12 +346,13 @@ namespace CodeWalker.Utils
             voice.outputMatrix[1] = r;
             if (State == PlayerState.Playing)
             {
-                voice.sourceVoice.SetOutputMatrix(1, 2, voice.outputMatrix);
+                ApplyOutputMatrix(voice);
             }
         }
 
         public void DisposeAudio()
         {
+            if (feed != null) feed.Cancel = true;
             if (xAudio2 != null)
             {
                 masteringVoice.Dispose();
@@ -198,10 +369,14 @@ namespace CodeWalker.Utils
         {
             if (State != PlayerState.Stopped)
             {
-                foreach (var voice in voices)
+                lock (feedLock) //a feeder thread may be submitting buffers to these voices
                 {
-                    voice.sourceVoice.DestroyVoice();
-                    voice.sourceVoice.Dispose();
+                    feedGen++;
+                    foreach (var voice in voices)
+                    {
+                        voice.sourceVoice.DestroyVoice();
+                        voice.sourceVoice.Dispose();
+                    }
                 }
                 SetPlayerState(PlayerState.Stopped);
             }

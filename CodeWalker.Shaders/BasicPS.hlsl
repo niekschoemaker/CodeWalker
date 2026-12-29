@@ -19,6 +19,7 @@ float4 main(VS_OUTPUT input) : SV_TARGET
         if (EnableTexture > 1) //2+ enables diffuse2
         {
             float4 c2 = Colourmap2.Sample(TextureSS, input.Texcoord1);
+            if ((Diffuse2Clamp == 1) && (any(input.Texcoord1 < 0) || any(input.Texcoord1 > 1))) c2 = 0;
             c = c2.a * c2 + (1 - c2.a) * c;
         }
         if (EnableTint == 2)
