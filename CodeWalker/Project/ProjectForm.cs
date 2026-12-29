@@ -5112,6 +5112,26 @@ namespace CodeWalker.Project
                 ProjectExplorer?.TrySelectNavPolyTreeNode(CurrentNavPoly);
             }
         }
+        /// <summary>Adds nav meshes that are saved already. They replace the ones in the project for the same areas.</summary>
+        public void AddSavedYnvsToProject(List<YnvFile> ynvs)
+        {
+            if (CurrentProjectFile == null) return;
+            lock (projectsyncroot)
+            {
+                foreach (var ynv in ynvs)
+                {
+                    foreach (var old in CurrentProjectFile.YnvFiles.Where(y => y.Loaded && y.AreaID == ynv.AreaID).ToList())
+                    {
+                        CurrentProjectFile.RemoveYnvFile(old);
+                    }
+                    CurrentProjectFile.AddYnvFile(ynv);
+                }
+            }
+            CurrentYnvFile = ynvs.FirstOrDefault();
+            SetProjectHasChanged(true);
+            LoadProjectTree();
+            RefreshUI();
+        }
         public void RemoveYnvFromProject()
         {
             if (CurrentYnvFile == null) return;

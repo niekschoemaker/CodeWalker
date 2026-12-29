@@ -379,30 +379,66 @@ public sealed class YnvBuilder
             var ynv = cell.Ynv;
             if (ynv == null)
             {
-                ynv = new YnvFile();
-                ynv.Name = "navmesh[" + cell.FileX.ToString() + "][" + cell.FileY.ToString() + "]";
-                ynv.Nav = new NavMesh();
-                ynv.Nav.SetDefaults(false);
-                ynv.Nav.AABBSize = new Vector3(NavGrid.CellSize, NavGrid.CellSize, 0.0f);
-                ynv.Nav.SectorTree = new NavMeshSector();
-                ynv.Nav.SectorTree.AABBMin = new Vector4(NavGrid.GetCellMin(cell), 0.0f);
-                ynv.Nav.SectorTree.AABBMax = new Vector4(NavGrid.GetCellMax(cell), 0.0f);
-                ynv.AreaID = cell.X + cell.Y * 100;
-                ynv.Polys = new List<YnvPoly>();
-                ynv.HasChanged = true;//mark it for the project window
-                ynv.RpfFileEntry = new RpfResourceFileEntry();
-                ynv.RpfFileEntry.Name = ynv.Name + ".ynv";
-                ynv.RpfFileEntry.Path = string.Empty;
+                ynv = CreateYnv(cell);
                 cell.Ynv = ynv;
-                YnvFiles.Add(ynv);
             }
 
-            poly.AreaID = (ushort)ynv.AreaID;
-            poly.Index = ynv.Polys.Count;
-            poly.Ynv = ynv;
-            ynv.Polys.Add(poly);
+            AddPolyToYnv(poly, ynv);
 
         }
+    }
+
+    private YnvFile CreateYnv(SpaceNavGridCell cell)
+    {
+        var ynv = new YnvFile();
+        ynv.Name = "navmesh[" + cell.FileX.ToString() + "][" + cell.FileY.ToString() + "]";
+        ynv.Nav = new NavMesh();
+        ynv.Nav.SetDefaults(false);
+        ynv.Nav.AABBSize = new Vector3(NavGrid.CellSize, NavGrid.CellSize, 0.0f);
+        ynv.Nav.SectorTree = new NavMeshSector();
+        ynv.Nav.SectorTree.AABBMin = new Vector4(NavGrid.GetCellMin(cell), 0.0f);
+        ynv.Nav.SectorTree.AABBMax = new Vector4(NavGrid.GetCellMax(cell), 0.0f);
+        ynv.AreaID = cell.X + cell.Y * 100;
+        ynv.Polys = new List<YnvPoly>();
+        ynv.HasChanged = true;//mark it for the project window
+        ynv.RpfFileEntry = new RpfResourceFileEntry();
+        ynv.RpfFileEntry.Name = ynv.Name + ".ynv";
+        ynv.RpfFileEntry.Path = string.Empty;
+        YnvFiles.Add(ynv);
+        return ynv;
+    }
+
+    private static void AddPolyToYnv(YnvPoly poly, YnvFile ynv)
+    {
+        poly.AreaID = (ushort)ynv.AreaID;
+        poly.Index = ynv.Polys.Count;
+        poly.Ynv = ynv;
+        ynv.Polys.Add(poly);
+    }
+
+    /// <summary>
+    /// Adds the .ynv for one nav mesh area, for polygons that don't cross the borders of the area. Edges can join polygons
+    /// of other cells. Call <see cref="FinishCells"/> after the last one.
+    /// </summary>
+    public YnvFile AddCell(SpaceNavGridCell cell, List<YnvPoly> polys)
+    {
+        NavGrid ??= new SpaceNavGrid();
+        YnvFiles ??= new List<YnvFile>();
+        var ynv = CreateYnv(cell);
+        foreach (var poly in polys)
+        {
+            poly.CalculatePosition();
+            AddPolyToYnv(poly, ynv);
+        }
+        return ynv;
+    }
+
+    /// <summary>Finishes and returns the .ynv files that were made with <see cref="AddCell"/>.</summary>
+    public List<YnvFile> FinishCells()
+    {
+        var ynvs = YnvFiles ?? new List<YnvFile>();
+        FinalizeYnvs(ynvs, false);
+        return ynvs;
     }
 
     private void AddVehiclePolys(List<YnvPoly> polys)

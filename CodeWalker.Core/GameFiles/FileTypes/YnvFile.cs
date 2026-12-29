@@ -223,7 +223,7 @@ namespace CodeWalker.GameFiles;
     }
 
 
-    private void BuildStructs()
+    internal void BuildStructs()
     {
         Vector3 posoffset = Nav.SectorTree?.AABBMin.XYZ() ?? Vector3.Zero;
         Vector3 aabbsize = Nav.AABBSize;

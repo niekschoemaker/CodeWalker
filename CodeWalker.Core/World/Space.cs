@@ -1723,8 +1723,10 @@ public sealed class Space
         return res;
     }
 
-    private bool EntityCollisionsEnabled(YmapEntityDef ent)
+    internal static bool EntityCollisionsEnabled(YmapEntityDef ent)
     {
+        if (ent == null)
+        { return false; }
         if ((ent._CEntityDef.lodLevel != rage__eLodType.LODTYPES_DEPTH_ORPHANHD) && (ent._CEntityDef.lodLevel != rage__eLodType.LODTYPES_DEPTH_HD))
         { return false; } //only test HD entities
 

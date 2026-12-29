@@ -50,6 +50,7 @@ namespace CodeWalker
         AudioZones audiozones = new AudioZones();
 
         public Space Space { get { return space; } }
+        public Water Water { get { return water; } }
 
         bool MouseLButtonDown = false;
         bool MouseRButtonDown = false;
