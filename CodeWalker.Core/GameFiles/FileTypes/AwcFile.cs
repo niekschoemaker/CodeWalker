@@ -1,4 +1,5 @@
 using System;
+using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
@@ -35,7 +36,8 @@ public sealed class AwcFile : PackedFile
         set => Flags = (ushort)((Flags & 0xFFFE) + (value ? 1 : 0));
     }
 
-    public bool SingleChannelEncryptFlag
+    /// <summary>The chunks follow each other without alignment. The game only has this in files with encrypted data.</summary>
+    public bool ContiguousPackingFlag
     {
         get => ((Flags & 2) == 2);
         set => Flags = (ushort)((Flags & 0xFFFD) + (value ? 2 : 0));
@@ -47,7 +49,9 @@ public sealed class AwcFile : PackedFile
         set => Flags = (ushort)((Flags & 0xFFFB) + (value ? 4 : 0));
     }
 
-    public bool MultiChannelEncryptFlag {
+    /// <summary>The audio data is encrypted: the whole file, every multichannel block, or every data chunk.</summary>
+    public bool DataEncryptedFlag
+    {
         get => ((Flags & 8) == 8);
         set => Flags = (ushort)((Flags & 0xFFF7) + (value ? 8 : 0));
     }
@@ -401,7 +405,7 @@ public sealed class AwcFile : PackedFile
         foreach (var chunk in GetChunksByOffset())
         {
             var info = chunk.ChunkInfo;
-            if ((info == null) || (info.Size != chunk.ChunkSize) || (info.Offset < position))
+            if ((info == null) || (info.Size != GetStoredSize(chunk)) || (info.Offset < position))
             {
                 return false;
             }
@@ -422,7 +426,7 @@ public sealed class AwcFile : PackedFile
         }
         if (MultiChannelFlag)
         {
-            if (!MultiChannelEncryptFlag)
+            if (!DataEncryptedFlag)
             {
                 return data;
             }
@@ -437,18 +441,28 @@ public sealed class AwcFile : PackedFile
             }
             return encrypted;
         }
-        if (!SingleChannelEncryptFlag)
+        if (!DataEncryptedFlag)
         {
             return data;
         }
-        if (data.Length % 4 != 0)
+        if (data.Length == 0)
         {
-            throw new Exception($"Unable to encrypt data chunk of length {data.Length}: Data to encrypt must be a multiple of 4 bytes long.\nEnsure that PCM streams have an even number of samples, and ADPCM streams have a multiple of 8 samples.");
+            return data;
         }
-        var copy = (byte[])data.Clone();
+        var copy = new byte[GetStoredSize(data.Length)];
+        data.CopyTo(copy, 0);
         Encrypt_RSXXTEA(copy);
         return copy;
     }
+
+    /// <summary>The size of a data chunk in the file. The cipher needs whole blocks of 4 bytes, so encrypted data is zero padded.</summary>
+    private int GetStoredSize(int size)
+    {
+        var padded = DataEncryptedFlag && !WholeFileEncrypted && !MultiChannelFlag;
+        return padded ? (size + 3) & ~3 : size;
+    }
+
+    private int GetStoredSize(AwcChunk chunk) => (chunk is AwcDataChunk) ? GetStoredSize(chunk.ChunkSize) : chunk.ChunkSize;
 
 
 
@@ -459,7 +473,8 @@ public sealed class AwcFile : PackedFile
         {
             MetaXmlBase.ValueTag(sb, indent, "ChunkIndices", true.ToString());
         }
-        if (SingleChannelEncryptFlag)
+        // The names in the XML are older than what is known about these flags. Other CodeWalker versions need them.
+        if (ContiguousPackingFlag)
         {
             MetaXmlBase.ValueTag(sb, indent, "SingleChannelEncrypt", true.ToString());
         }
@@ -467,7 +482,7 @@ public sealed class AwcFile : PackedFile
         {
             MetaXmlBase.ValueTag(sb, indent, "MultiChannel", true.ToString());
         }
-        if (MultiChannelEncryptFlag)
+        if (DataEncryptedFlag)
         {
             MetaXmlBase.ValueTag(sb, indent, "MultiChannelEncrypt", true.ToString());
         }
@@ -494,9 +509,9 @@ public sealed class AwcFile : PackedFile
     {
         Version = (ushort)Xml.GetChildUIntAttribute(node, "Version");
         ChunkIndicesFlag = Xml.GetChildBoolAttribute(node, "ChunkIndices");
-        SingleChannelEncryptFlag = Xml.GetChildBoolAttribute(node, "SingleChannelEncrypt");
+        ContiguousPackingFlag = Xml.GetChildBoolAttribute(node, "SingleChannelEncrypt") || Xml.GetChildBoolAttribute(node, "ContiguousPacking");
         MultiChannelFlag = Xml.GetChildBoolAttribute(node, "MultiChannel");
-        MultiChannelEncryptFlag = Xml.GetChildBoolAttribute(node, "MultiChannelEncrypt");
+        DataEncryptedFlag = Xml.GetChildBoolAttribute(node, "MultiChannelEncrypt") || Xml.GetChildBoolAttribute(node, "DataEncrypted");
         WholeFileEncrypted = Xml.GetChildBoolAttribute(node, "WholeFileEncrypt");
 
         var snode = node.SelectSingleNodeFast("Streams");
@@ -558,7 +573,7 @@ public sealed class AwcFile : PackedFile
             }
         }
 
-        var issorted = MultiChannelFlag || !SingleChannelEncryptFlag;
+        var issorted = MultiChannelFlag || !ContiguousPackingFlag;
         if (issorted)
         {
             chunks.Sort((a, b) => b.ChunkInfo?.SortOrder.CompareTo(a.ChunkInfo?.SortOrder ?? 0) ?? -1);
@@ -573,7 +588,7 @@ public sealed class AwcFile : PackedFile
         if (Streams == null) return;
         if (StreamInfos == null) return;
 
-        var issorted = MultiChannelFlag || !SingleChannelEncryptFlag;
+        var issorted = MultiChannelFlag || !ContiguousPackingFlag;
 
         var chunklist = ChunkInfos.ToList();
         chunklist.Sort((a, b) => a.Offset.CompareTo(b.Offset));
@@ -834,7 +849,7 @@ public sealed class AwcFile : PackedFile
             foreach (var chunk in chunks)
             {
                 var chunkinfo = chunk.ChunkInfo;
-                var size = chunk.ChunkSize;
+                var size = GetStoredSize(chunk);
                 var align = chunkinfo.Align;
                 if (align > 0)
                 {
@@ -1355,7 +1370,7 @@ public sealed class AwcStream
                     int mcsoff = (b < ocount) ? (int)SeekTableChunk.SeekTable[b] : 0;
                     int blen = Math.Max(Math.Min(bsize, DataChunk.Data.Length - srcoff), 0);
                     var bdat = new ArraySegment<byte>(DataChunk.Data, srcoff, blen);
-                    if (Awc.MultiChannelEncryptFlag && !Awc.WholeFileEncrypted)
+                    if (Awc.DataEncryptedFlag && !Awc.WholeFileEncrypted)
                     {
                         // In place, so the chunk's data is kept decrypted too (as for single channel data), since Save() encrypts it.
                         AwcFile.Decrypt_RSXXTEA(bdat);
@@ -1367,7 +1382,7 @@ public sealed class AwcStream
             }
             else
             {
-                if (Awc.SingleChannelEncryptFlag && !Awc.WholeFileEncrypted)
+                if (Awc.DataEncryptedFlag && !Awc.WholeFileEncrypted)
                 {
                     AwcFile.Decrypt_RSXXTEA(DataChunk.Data);
                 }
@@ -1480,7 +1495,6 @@ public sealed class AwcStream
                     chan.SampleOffsets = chansmpoffs.ToArray();
                     chan.SampleCount = Math.Min(smpcnt, samplesrem);
                     chan.BlockCount = blkcnt;
-                    chan.StartBlock = (c * smblockcount);
 
                     blk.Channels[c] = chan;
                     chansmpoffs.Clear();
@@ -1489,6 +1503,19 @@ public sealed class AwcStream
 
             }
 
+        }
+
+        //channels that end earlier still need a header in the other blocks, and the data of the channels is stored
+        //without gaps, so where each one starts depends on the sizes of those before it
+        foreach (var block in streamblocks)
+        {
+            var startblock = 0;
+            for (int c = 0; c < chancount; c++)
+            {
+                var channel = block.Channels[c] ??= new AwcStreamDataChannel() { SampleOffsets = [], Data = [] };
+                channel.StartBlock = startblock;
+                startblock += channel.BlockCount;
+            }
         }
 
         StreamBlocks = [.. streamblocks];
@@ -1601,6 +1628,10 @@ public sealed class AwcStream
         {
             data = ADPCMCodec.DecodeADPCM(data, SampleCount);
         }
+        else if ((SampleCount > 0) && (data.Length - (SampleCount * 2) is > 0 and < 4))
+        {
+            data = data[..(SampleCount * 2)]; //without the padding for the encryption
+        }
 
         return data;
     }
@@ -1675,47 +1706,69 @@ public sealed class AwcStream
 
     public void ParseWavFile(byte[] wav)
     {
-        var ms = new MemoryStream(wav);
-        var r = new DataReader(ms);
-
-        var RIFF = r.ReadUInt32(); // 0x46464952
-        var wavLength = r.ReadInt32();
-        var WAVE = r.ReadUInt32(); // 0x45564157
-        var fmt_ = r.ReadUInt32(); // 0x20746D66
-        var fmtLength = r.ReadInt32();
-        var formatcodec = r.ReadInt16();
-        var channels = r.ReadInt16();
-        var sampleRate = r.ReadInt32();
-        var byteRate = r.ReadInt32();
-        var blockAlign = r.ReadInt16();
-        var bitsPerSample = r.ReadInt16();
-        var ext2 = (ushort)0;
-        var samplesPerBlock = (ushort)0;
-        if (fmtLength == 20)
+        var span = wav.AsSpan();
+        if (span.Length < 12 || !span[..4].SequenceEqual("RIFF"u8) || !span.Slice(8, 4).SequenceEqual("WAVE"u8))
         {
-            ext2 = r.ReadUInt16();
-            samplesPerBlock = r.ReadUInt16();
+            throw new InvalidDataException("This isn't a .wav file.");
         }
-        var datatag = r.ReadUInt32(); // 0x61746164
-        var datalen = r.ReadInt32();
-        var dataPCM = r.ReadBytes(datalen);
 
+        ReadOnlySpan<byte> fmt = default;
+        byte[]? dataPCM = null;
+        long pos = 12;
+        while (pos + 8 <= span.Length)
+        {
+            var tag = span.Slice((int)pos, 4);
+            var length = BinaryPrimitives.ReadUInt32LittleEndian(span[((int)pos + 4)..]);
+            pos += 8;
+            //programs that write to a pipe can't fill in the length afterwards, so it can be too big for the last chunk
+            var chunk = span.Slice((int)pos, (int)Math.Min(length, span.Length - pos));
+            if (tag.SequenceEqual("fmt "u8))
+            {
+                fmt = chunk;
+            }
+            else if (tag.SequenceEqual("data"u8))
+            {
+                dataPCM ??= chunk[..(chunk.Length & ~1)].ToArray();
+            }
+            pos += length + (length & 1); //chunks are padded to 2 bytes
+        }
+
+        if (fmt.Length < 16 || dataPCM == null)
+        {
+            throw new InvalidDataException("This .wav file has no format or no audio data.");
+        }
+
+        var formatcodec = BinaryPrimitives.ReadUInt16LittleEndian(fmt);
+        var channels = BinaryPrimitives.ReadUInt16LittleEndian(fmt[2..]);
+        var sampleRate = BinaryPrimitives.ReadInt32LittleEndian(fmt[4..]);
+        var bitsPerSample = BinaryPrimitives.ReadUInt16LittleEndian(fmt[14..]);
+        if (formatcodec == 0xFFFE && fmt.Length >= 26) //WAVE_FORMAT_EXTENSIBLE, the actual format is in the extension
+        {
+            formatcodec = BinaryPrimitives.ReadUInt16LittleEndian(fmt[24..]);
+        }
         if (formatcodec != 1)
         {
-            throw new Exception("Only PCM format .wav files supported!");
+            throw new InvalidDataException("Only PCM format .wav files supported!");
         }
         if (channels != 1)
         {
-            throw new Exception("Only mono .wav files supported!");
+            throw new InvalidDataException("Only mono .wav files supported!");
+        }
+        if (bitsPerSample != 16)
+        {
+            throw new InvalidDataException($"Only 16-bit .wav files supported, this one is {bitsPerSample}-bit!");
+        }
+        if (sampleRate is <= 0 or > ushort.MaxValue)
+        {
+            throw new InvalidDataException($"The sample rate has to be at most {ushort.MaxValue} Hz, this .wav file has {sampleRate} Hz!");
         }
 
-        var sampleCount = datalen * 2; //assume 16bits per sample PCM
+        var sampleCount = dataPCM.Length / 2;
 
         var codec = StreamFormat?.Codec ?? FormatChunk?.Codec ?? AwcCodecType.PCM;
         if (codec == AwcCodecType.ADPCM)// convert PCM wav to ADPCM where required
         {
             dataPCM = ADPCMCodec.EncodeADPCM(dataPCM, sampleCount);
-            bitsPerSample = 4;
         }
 
 
@@ -3062,7 +3115,9 @@ public sealed class ADPCMCodec
 
     public static byte[] EncodeADPCM(byte[] data, int sampleCount)
     {
-        byte[] dataPCM = new byte[data.Length / 4];
+        int size = data.Length / 4;
+        if (size % 2048 <= 4) size -= size % 2048; //no room for samples after the header of the last block
+        byte[] dataPCM = new byte[size];
 
         int predictor = 0, stepIndex = 0;
         int readingOffset = 0, writingOffset = 0, bytesInBlock = 0;
