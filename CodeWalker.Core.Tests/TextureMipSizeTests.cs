@@ -111,6 +111,6 @@ public class TextureMipSizeTests
         dict.BuildFromTextureList([texture]);
         var ytd = new YtdFile();
         RpfFile.LoadResourceFile(ytd, ResourceBuilder.Build(dict, 13, true, false), 13);
-        return Assert.Single(ytd.TextureDict.Textures.DataItems!);
+        return Assert.Single(ytd.TextureDict.Textures.DataItems!)!;
     }
 }

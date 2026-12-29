@@ -46,6 +46,49 @@ public class PooledExtractionTests
         TestContext.Current.SendDiagnosticMessage($"{ext}: {compared} compared, {encrypted} of them encrypted");
     }
 
+    // Malformed, but des_bridge_root.ydr and 17 other files in the game's archives are like this.
+    [Fact]
+    public void Resource_with_8_extra_bytes_before_its_data_is_extracted()
+    {
+        WithResource(file => [.. file[..16], 1, 2, 3, 4, 5, 6, 7, 8, .. file[16..]], (rpf, entry, expected) =>
+        {
+            Assert.Equal(expected, rpf.ExtractFile(entry));
+            var pooled = rpf.ExtractFileResourcePooled(entry);
+            Assert.NotNull(pooled);
+            Assert.Equal(expected, pooled[..expected.Length]);
+            ArrayPool<byte>.Shared.Return(pooled);
+            Assert.NotNull(RpfFile.GetFile<YtdFile>(entry).TextureDict);
+        });
+    }
+
+    [Fact]
+    public void Damaged_resource_is_reported_and_keeps_its_size()
+    {
+        WithResource(file => [.. file[..16], .. Enumerable.Repeat((byte)0xFF, 64)], (rpf, entry, _) =>
+        {
+            var size = entry.FileSize;
+            Assert.Null(rpf.ExtractFileResourcePooled(entry));
+            Assert.Throws<InvalidDataException>(() => RpfFile.GetFile<YtdFile>(entry));
+            Assert.Equal(size, entry.FileSize); // every attempt used to take 16 off it
+        });
+    }
+
+    private static void WithResource(Func<byte[], byte[]> change, Action<RpfFile, RpfResourceFileEntry, byte[]> test)
+    {
+        var dir = Directory.CreateTempSubdirectory("codewalker-tests").FullName;
+        try
+        {
+            var file = XmlYtd.GetYtd("<TextureDictionary />").Save();
+            var rpf = RpfFile.CreateNew(dir, "test.rpf");
+            var entry = Assert.IsType<RpfResourceFileEntry>(RpfFile.CreateFile(rpf.Root!, "test.ytd", change(file)));
+            test(rpf, entry, ResourceBuilder.Decompress(file.AsSpan(16)));
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
+    }
+
     // Streamed resources in the base game aren't encrypted, so the in-place decryption is checked on its own,
     // against the copying versions, with buffers bigger than the data as a pooled one would be.
     [Theory]

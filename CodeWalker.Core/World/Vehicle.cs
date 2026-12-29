@@ -43,7 +43,7 @@ public sealed class Vehicle
             NameHash = modelhash;
             InitData = vid;
             Yft = gfc.GetYft(ModelHash);
-            while ((Yft != null) && (!Yft.Loaded))
+            while ((Yft != null) && (Yft.IsLoadPending))
             {
                 Thread.Sleep(1);//kinda hacky
                 Yft = gfc.GetYft(ModelHash);
@@ -57,7 +57,7 @@ public sealed class Vehicle
                 var ycdhash = JenkHash.GenHash(vid.animConvRoofDictName.ToLowerInvariant());
                 var cliphash = JenkHash.GenHash(vid.animConvRoofName?.ToLowerInvariant());
                 ConvRoofDict = gfc.GetYcd(ycdhash);
-                while ((ConvRoofDict != null) && (!ConvRoofDict.Loaded))
+                while ((ConvRoofDict != null) && (ConvRoofDict.IsLoadPending))
                 {
                     Thread.Sleep(1);//kinda hacky
                     ConvRoofDict = gfc.GetYcd(ycdhash);

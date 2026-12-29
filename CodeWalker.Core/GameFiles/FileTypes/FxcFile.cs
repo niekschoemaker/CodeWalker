@@ -1073,8 +1073,10 @@ public enum FxcShaderType
                     var filepath = Path.Combine(csofolder, fname);
                     File.WriteAllBytes(filepath, ByteCode);
                 }
-                catch
-                { }
+                catch (Exception ex)
+                {
+                    throw new InvalidOperationException($"Couldn't export {fname}: {ex.Message}", ex);
+                }
             }
         }
     }

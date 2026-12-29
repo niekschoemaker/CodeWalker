@@ -51,7 +51,7 @@ namespace CodeWalker.GameFiles;
             {
                 foreach (var s in Shaders.DataItems)
                 {
-                    c += s.ParameterCount;
+                    c += s?.ParameterCount ?? 0;
                 }
             }
             return c;
@@ -83,6 +83,13 @@ namespace CodeWalker.GameFiles;
             this.ShadersPointer, // offset
             this.ShadersCount1
         );
+
+        // The geometries refer to shaders by index, so a missing one has to keep its place.
+        var shaders = Shaders?.DataItems;
+        for (int i = 0; i < (shaders?.Length ?? 0); i++)
+        {
+            if (shaders![i] is null) reader.AddWarning($"Shader {i} is missing.");
+        }
 
         //if (Unknown_4h != 1)
         //{ }
@@ -139,7 +146,7 @@ namespace CodeWalker.GameFiles;
         {
             TextureDictionary = TextureDictionary.ReadXmlNode(tnode, ddsfolder);
         }
-        var shaders = XmlMeta.ReadItemArray<ShaderFX>(node, "Shaders");
+        var shaders = XmlMeta.ReadItemArrayNullable<ShaderFX>(node, "Shaders");
         if (shaders != null)
         {
             Shaders = new ResourcePointerArray64<ShaderFX>();
@@ -3226,38 +3233,28 @@ public sealed class DrawableModelsBlock : ResourceSystemBlock, IResourceBlock<Dr
         var medPointer = (Owner?.DrawableModelsMediumPointer ?? 0);
         var lowPointer = (Owner?.DrawableModelsLowPointer ?? 0);
         var vlowPointer = (Owner?.DrawableModelsVeryLowPointer ?? 0);
-        var extraPointer = (pos != highPointer) ? pos : 0;
+        // The block starts with the first list there is, which isn't the high one when that's missing.
+        var extraPointer = (pos != highPointer && pos != medPointer && pos != lowPointer && pos != vlowPointer) ? pos : 0;
 
-        if (highPointer != 0)
-        {
-            HighHeader = reader.ReadStructAt<ResourcePointerListHeader>((long)highPointer);
-            HighPointers = reader.ReadUlongsAt(HighHeader.Pointer, HighHeader.Capacity, false);
-            High = reader.ReadBlocks<DrawableModel>(HighPointers);
-        }
-        if (medPointer != 0)
-        {
-            MedHeader = reader.ReadStructAt<ResourcePointerListHeader>((long)medPointer);
-            MedPointers = reader.ReadUlongsAt(MedHeader.Pointer, MedHeader.Capacity, false);
-            Med = reader.ReadBlocks<DrawableModel>(MedPointers);
-        }
-        if (lowPointer != 0)
-        {
-            LowHeader = reader.ReadStructAt<ResourcePointerListHeader>((long)lowPointer);
-            LowPointers = reader.ReadUlongsAt(LowHeader.Pointer, LowHeader.Capacity, false);
-            Low = reader.ReadBlocks<DrawableModel>(LowPointers);
-        }
-        if (vlowPointer != 0)
-        {
-            VLowHeader = reader.ReadStructAt<ResourcePointerListHeader>((long)vlowPointer);
-            VLowPointers = reader.ReadUlongsAt(VLowHeader.Pointer, VLowHeader.Capacity, false);
-            VLow = reader.ReadBlocks<DrawableModel>(VLowPointers);
-        }
-        if (extraPointer != 0)
-        {
-            ExtraHeader = reader.ReadStructAt<ResourcePointerListHeader>((long)extraPointer);
-            ExtraPointers = reader.ReadUlongsAt(ExtraHeader.Pointer, ExtraHeader.Capacity, false);
-            Extra = reader.ReadBlocks<DrawableModel>(ExtraPointers);
-        }
+        (HighHeader, HighPointers, High) = ReadModels(reader, highPointer, "high");
+        (MedHeader, MedPointers, Med) = ReadModels(reader, medPointer, "medium");
+        (LowHeader, LowPointers, Low) = ReadModels(reader, lowPointer, "low");
+        (VLowHeader, VLowPointers, VLow) = ReadModels(reader, vlowPointer, "very low");
+        (ExtraHeader, ExtraPointers, Extra) = ReadModels(reader, extraPointer, "extra");
+    }
+
+    private static (ResourcePointerListHeader, ulong[]?, DrawableModel[]?) ReadModels(ResourceDataReader reader, ulong position, string lod)
+    {
+        if (position == 0)
+            return default;
+
+        var header = reader.ReadStructAt<ResourcePointerListHeader>((long)position);
+        var pointers = reader.ReadUlongsAt(header.Pointer, header.Count, false); //not Capacity, which can include unused entries
+        pointers = reader.RemoveNullPointers(pointers, $"{lod} detail model(s)");
+        if (pointers is { Length: 0 })
+            pointers = null;
+
+        return (header, pointers, reader.ReadBlocks<DrawableModel>(pointers));
     }
 
     public override void Write(ResourceDataWriter writer)
@@ -3375,50 +3372,42 @@ public sealed class DrawableModelsBlock : ResourceSystemBlock, IResourceBlock<Dr
 
     public long GetHighPointer()
     {
-        if (High is null)
+        return GetListPointer(0);
+    }
+
+    // Any of the lists can be missing, also between two others.
+    private long GetListPointer(int index)
+    {
+        ReadOnlySpan<DrawableModel[]?> lists = [High, Med, Low, VLow, Extra];
+        if (lists[index] is null)
             return 0;
 
-        return FilePosition;
+        var p = FilePosition;
+        foreach (var list in lists[..index])
+        {
+            p += ListLength(list, p);
+        }
+        return p + Pad(p);
     }
 
     public long GetMedPointer()
     {
-        if (Med is null)
-            return 0;
-
-        var p = FilePosition;
-        p += ListLength(High, p);
-        p += Pad(p);
-        return p;
+        return GetListPointer(1);
     }
 
     public long GetLowPointer()
     {
-        if (Low is null)
-            return 0;
-
-        var p = GetMedPointer();
-        p += ListLength(Med, p);
-        p += Pad(p);
-        return p;
+        return GetListPointer(2);
     }
 
     public long GetVLowPointer()
     {
-        if (VLow == null) return 0;
-        var p = GetLowPointer();
-        p += ListLength(Low, p);
-        p += Pad(p);
-        return p;
+        return GetListPointer(3);
     }
 
     public long GetExtraPointer()
     {
-        if (Extra == null) return 0;
-        var p = GetVLowPointer();
-        p += ListLength(VLow, p);
-        p += Pad(p);
-        return p;
+        return GetListPointer(4);
     }
 
 }
@@ -3542,6 +3531,7 @@ public sealed class DrawableModel : ResourceSystemBlock, IMetaXmlItem
         ShaderMapping = reader.ReadUshortsAt(ShaderMappingPointer, GeometriesCount1, false);
         GeometryPointers = reader.ReadUlongsAt(GeometriesPointer, GeometriesCount1, false);
         BoundsData = reader.ReadStructsAt<AABB_s>(BoundsPointer, (uint)(GeometriesCount1 > 1 ? GeometriesCount1 + 1 : GeometriesCount1), false);
+        RemoveMissingGeometries(reader);
         Geometries = reader.ReadBlocks<DrawableGeometry>(GeometryPointers);
 
         if (Geometries is not null)
@@ -3556,6 +3546,32 @@ public sealed class DrawableModel : ResourceSystemBlock, IMetaXmlItem
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// Leaves out the geometries with a null pointer that broken tools write, with their shader and bounds.
+    /// </summary>
+    private void RemoveMissingGeometries(ResourceDataReader reader)
+    {
+        var pointers = GeometryPointers;
+        if (pointers is null || !pointers.Contains(0ul))
+            return;
+
+        var kept = Enumerable.Range(0, pointers.Length).Where(i => pointers[i] != 0).ToArray();
+        GeometryPointers = kept.Length > 0 ? reader.RemoveNullPointers(pointers, "geometry(s) from a model") : null;
+        if (kept.Length == 0)
+            reader.AddWarning("A model has no geometries, as all of them are missing.");
+
+        ShaderMapping = kept.Length > 0 && ShaderMapping is { } shaders ? Array.ConvertAll(kept, i => shaders[i]) : null;
+
+        // With more than one geometry, the first bounds are those of the whole model.
+        BoundsData = (kept.Length, BoundsData) switch
+        {
+            (0, _) or (_, null) => null,
+            (1, var bounds) => [bounds[kept[0] + 1]],
+            (_, var bounds) => [bounds[0], .. kept.Select(i => bounds[i + 1])],
+        };
+        GeometriesCount1 = GeometriesCount2 = GeometriesCount3 = (ushort)kept.Length;
     }
 
     public override void Write(ResourceDataWriter writer)
@@ -3575,7 +3591,7 @@ public sealed class DrawableModel : ResourceSystemBlock, IMetaXmlItem
         off += (GeometriesCount1 * 8); //Geometries pointers
         off += pad(off);
         BoundsPointer = (ulong)off;
-        off += (BoundsData.Length) * 32; //BoundsData
+        off += (BoundsData?.Length ?? 0) * 32; //BoundsData
         GeometryPointers = new ulong[GeometriesCount1];
         for (int i = 0; i < GeometriesCount1; i++)
         {
@@ -3621,7 +3637,7 @@ public sealed class DrawableModel : ResourceSystemBlock, IMetaXmlItem
             writer.Write(GeometryPointers[i]);
         }
         writer.WritePadding(16);
-        for (int i = 0; i < BoundsData.Length; i++)
+        for (int i = 0; i < (BoundsData?.Length ?? 0); i++)
         {
             writer.WriteStruct(BoundsData[i]);
         }
@@ -3662,7 +3678,7 @@ public sealed class DrawableModel : ResourceSystemBlock, IMetaXmlItem
         var shids = new List<ushort>();
         var min = new Vector4(float.MaxValue);
         var max = new Vector4(float.MinValue);
-        var geoms = XmlMeta.ReadItemArray<DrawableGeometry>(node, "Geometries");
+        var geoms = XmlMeta.ReadItemArrayWithoutEmpty<DrawableGeometry>(node, "Geometries");
         if (geoms != null)
         {
             Geometries = geoms;
@@ -3716,7 +3732,7 @@ public sealed class DrawableModel : ResourceSystemBlock, IMetaXmlItem
 
     public override string ToString()
     {
-        return $"({Geometries?.Length ?? 0} geometr{((Geometries?.Length ?? 0) != 1 ? "ies)" : "y)")}, {Geometries.Sum(p => p?.VerticesCount ?? 0)} vertices";
+        return $"({Geometries?.Length ?? 0} geometr{((Geometries?.Length ?? 0) != 1 ? "ies)" : "y)")}, {Geometries?.Sum(p => p.VerticesCount) ?? 0} vertices";
     }
 
 }
@@ -6175,6 +6191,10 @@ public class DrawableBase : ResourceFileBase
         this.Skeleton = reader.ReadBlockAt<Skeleton>(this.SkeletonPointer);
         this.Joints = reader.ReadBlockAt<Joints>(this.JointsPointer);
         this.DrawableModels = reader.ReadBlockAt<DrawableModelsBlock, DrawableBase>((DrawableModelsPointer == 0) ? DrawableModelsHighPointer : DrawableModelsPointer, this);
+        if (DrawableModels is { High: null, Med: null, Low: null, VLow: null, Extra: null })
+        {
+            DrawableModels = null;
+        }
 
         AllModels = null!;
         VertexDecls = null!;
@@ -6309,11 +6329,11 @@ public class DrawableBase : ResourceFileBase
             Joints.ReadXml(jnode);
         }
         this.DrawableModels = new DrawableModelsBlock();
-        this.DrawableModels.High = XmlMeta.ReadItemArray<DrawableModel>(node, "DrawableModelsHigh");
-        this.DrawableModels.Med = XmlMeta.ReadItemArray<DrawableModel>(node, "DrawableModelsMedium");
-        this.DrawableModels.Low = XmlMeta.ReadItemArray<DrawableModel>(node, "DrawableModelsLow");
-        this.DrawableModels.VLow = XmlMeta.ReadItemArray<DrawableModel>(node, "DrawableModelsVeryLow");
-        this.DrawableModels.Extra = XmlMeta.ReadItemArray<DrawableModel>(node, "DrawableModelsX");
+        this.DrawableModels.High = XmlMeta.ReadItemArrayWithoutEmpty<DrawableModel>(node, "DrawableModelsHigh");
+        this.DrawableModels.Med = XmlMeta.ReadItemArrayWithoutEmpty<DrawableModel>(node, "DrawableModelsMedium");
+        this.DrawableModels.Low = XmlMeta.ReadItemArrayWithoutEmpty<DrawableModel>(node, "DrawableModelsLow");
+        this.DrawableModels.VLow = XmlMeta.ReadItemArrayWithoutEmpty<DrawableModel>(node, "DrawableModelsVeryLow");
+        this.DrawableModels.Extra = XmlMeta.ReadItemArrayWithoutEmpty<DrawableModel>(node, "DrawableModelsX");
         if (DrawableModels.BlockLength == 0)
         {
             DrawableModels = null;
@@ -6383,9 +6403,11 @@ public class DrawableBase : ResourceFileBase
     public Dictionary<ulong, VertexDeclaration> BuildVertexDecls()
     {
         var vds = new Dictionary<ulong, VertexDeclaration>();
-        foreach (DrawableModel model in AllModels)
+        foreach (var model in AllModels)
         {
-            if (model.Geometries == null) continue;
+            if (model.Geometries == null)
+                continue;
+
             foreach (var geom in model.Geometries)
             {
                 var info = geom.VertexBuffer.Info;
@@ -6580,8 +6602,6 @@ public class DrawableBase : ResourceFileBase
     public string Name { get; set; }
     public Bounds Bound { get; set; }
 
-    public string ErrorMessage { get; set; }
-
 
     private string_r NameBlock = null;//only used when saving..
 
@@ -6605,7 +6625,9 @@ public class DrawableBase : ResourceFileBase
         {
 
             // read reference data
-            this.Name = reader.ReadStringAt(this.NamePointer);
+            // the few old (version 164) models in the game have a small number here instead of a pointer, and no name
+            var hasName = reader.FileEntry?.Version != 164 || this.NamePointer >= 0x50000000;
+            this.Name = hasName ? reader.ReadStringAt(this.NamePointer) : null;
             this.Bound = reader.ReadBlockAt<Bounds>(this.BoundPointer);
             if (Bound != null)
             {
@@ -6615,7 +6637,7 @@ public class DrawableBase : ResourceFileBase
         }
         catch (Exception ex) 
         {
-            ErrorMessage = ex.ToString();
+            reader.AddWarning($"The name or collision can't be read, and will be lost when saving: {ex.Message}");
         }
 
         if (UnkPointer != 0)

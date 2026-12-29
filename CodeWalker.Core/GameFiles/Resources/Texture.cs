@@ -1025,7 +1025,10 @@ public sealed class TextureDictionary : ResourceFileBase
                 File.WriteAllBytes(filepath, dds);
             }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            throw new InvalidOperationException($"Couldn't export texture {Name}: {ex.Message}", ex);
+        }
     }
     public override void ReadXml(XmlNode node, string ddsfolder)
     {

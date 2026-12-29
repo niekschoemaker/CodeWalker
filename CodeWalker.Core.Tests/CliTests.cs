@@ -62,7 +62,7 @@ public sealed class CliTests : IDisposable
         Assert.Equal(0, result);
         var ytd = new YtdFile();
         RpfFile.LoadResourceFile(ytd, File.ReadAllBytes(ytdPath), 13);
-        Assert.Equal(replacement.Data.FullData, Assert.Single(ytd.TextureDict.Textures.DataItems!).Data.FullData);
+        Assert.Equal(replacement.Data.FullData, Assert.Single(ytd.TextureDict.Textures.DataItems!)!.Data.FullData);
         Assert.Equal(escrowed, File.ReadAllBytes(Path.Combine(folder, "escrowed.ytd")));
         Assert.Equal(escrowed, File.ReadAllBytes(Path.Combine(folder, "escrowed.yft")));
     }

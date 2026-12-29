@@ -171,7 +171,7 @@ public sealed class XmlConversionTests : IDisposable
 
         var result = new YtdFile();
         result.Load(File.ReadAllBytes(ytd));
-        Assert.Equal(pixels, Assert.Single(result.TextureDict.Textures.DataItems!).Data.FullData);
+        Assert.Equal(pixels, Assert.Single(result.TextureDict.Textures.DataItems!)!.Data.FullData);
 
         File.Delete(Path.Combine(folder, "textures", "test.dds"));
         Assert.Equal(1, await FromXml(ytd + ".xml", overwrite: true));

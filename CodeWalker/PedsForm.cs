@@ -901,7 +901,7 @@ namespace CodeWalker
         {
             var ycdhash = JenkHash.GenHash(name.ToLowerInvariant());
             var ycd = GameFileCache.GetYcd(ycdhash);
-            while ((ycd != null) && (!ycd.Loaded))
+            while ((ycd != null) && (ycd.IsLoadPending))
             {
                 Thread.Sleep(1);//kinda hacky
                 ycd = GameFileCache.GetYcd(ycdhash);

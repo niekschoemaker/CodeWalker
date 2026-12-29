@@ -139,7 +139,7 @@ namespace CodeWalker.Project.Panels
                     {
                         UpdateStatus("Loading ybn: " + boundsitem.Name.ToString() + " ...");
                         int waitCount = 0;
-                        while (!ybn.Loaded)
+                        while (ybn.IsLoadPending)
                         {
                             waitCount++;
                             if (waitCount > 10000)

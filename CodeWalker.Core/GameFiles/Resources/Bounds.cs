@@ -2964,7 +2964,7 @@ public enum BoundsType : byte
     public BoundCompositeChildrenFlags[] ChildrenFlags1 { get; set; }
     public BoundCompositeChildrenFlags[] ChildrenFlags2 { get; set; }
 
-    public BVH BVH { get; set; }
+    public BVH? BVH { get; set; }
 
 
     private ResourceSystemStructBlock<Matrix4F_s> ChildrenTransformation1Block = null;
@@ -3008,7 +3008,7 @@ public enum BoundsType : byte
         //}
 
         var childTransforms = ChildrenTransformation1 ?? ChildrenTransformation2;
-        if ((Children != null) && (Children.DataItems != null))
+        if (Children?.DataItems != null)
         {
             for (int i = 0; i < Children.DataItems.Length; i++)
             {

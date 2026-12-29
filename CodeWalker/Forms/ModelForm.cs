@@ -1036,7 +1036,7 @@ namespace CodeWalker.Forms
 
             var ycdhash = JenkHash.GenHash(name.ToLowerInvariant());
             var ycd = gameFileCache.GetYcd(ycdhash);
-            while ((ycd != null) && (!ycd.Loaded))
+            while ((ycd != null) && (ycd.IsLoadPending))
             {
                 Thread.Sleep(1);//kinda hacky
                 ycd = gameFileCache.GetYcd(ycdhash);
@@ -1893,7 +1893,7 @@ namespace CodeWalker.Forms
             {
                 if (ytd == null) return null;
                 int tries = 0;
-                while (!ytd.Loaded && (tries < 500)) //wait upto ~5 sec
+                while (ytd.IsLoadPending && (tries < 500)) //wait upto ~5 sec
                 {
                     Thread.Sleep(10);
                     tries++;

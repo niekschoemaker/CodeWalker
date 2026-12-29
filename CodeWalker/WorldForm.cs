@@ -3740,7 +3740,10 @@ namespace CodeWalker
                     }
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Trace.TraceError(ex.ToString());
+            }
         }
         private void SetSelectionUI(MapSelection item)
         {

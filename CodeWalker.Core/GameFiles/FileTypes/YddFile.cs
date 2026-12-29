@@ -61,6 +61,7 @@ namespace CodeWalker.GameFiles;
 
 
         DrawableDict = rd.ReadBlock<DrawableDictionary>();
+        SetLoadWarnings(rd);
 
         //MemoryUsage = 0; //uses decompressed filesize now...
         //if (DrawableDict != null)

@@ -2257,6 +2257,11 @@ namespace CodeWalker.GameFiles;
             for (int i = 0; i < Children.DataItems.Length; i++)
             {
                 var child = Children.DataItems[i];
+                if (child is null)
+                {
+                    reader.AddWarning($"Physics child {i} is missing.");
+                    continue;
+                }
                 child.OwnerFragPhysLod = this;
                 child.OwnerFragPhysIndex = i;
 
@@ -2280,7 +2285,14 @@ namespace CodeWalker.GameFiles;
             //since the group name pointers should point at the names embedded in the groups themselves.
             for (int i = 0; i < Groups.DataItems.Length; i++)
             {
-                Groups.DataItems[i].Name = GroupNames.data_items[i];
+                if (Groups.DataItems[i] is { } group)
+                {
+                    group.Name = GroupNames.data_items[i];
+                }
+                else
+                {
+                    reader.AddWarning($"Physics group {i} is missing, so this file can't be saved.");
+                }
             }
         }
 

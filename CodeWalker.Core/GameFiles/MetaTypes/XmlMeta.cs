@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -1192,6 +1194,20 @@ public sealed partial class XmlMeta
             }
         }
         return null;
+    }
+
+    /// <summary>
+    /// Like <see cref="ReadItemArray{T}"/>, but leaves out empty items, which is how missing ones are exported.
+    /// </summary>
+    public static T[]? ReadItemArrayWithoutEmpty<T>(XmlNode node, string name) where T : class, IMetaXmlItem, new()
+    {
+        var all = ReadItemArrayNullable<T>(node, name);
+        if (all is null || !all.Contains(null))
+            return all;
+
+        var items = Array.FindAll(all, i => i is not null);
+        Trace.TraceWarning($"Left out {all.Length - items.Length} empty item(s) from {name}.");
+        return items.Length > 0 ? items : null;
     }
 
     public static T[]? ReadItemArrayNullable<T>(XmlNode node, string name) where T : IMetaXmlItem, new()

@@ -429,7 +429,7 @@ namespace CodeWalker.World
                     if (ytd != null)
                     {
                         int tries = 0;
-                        while (!ytd.Loaded && (tries < 500)) //wait upto ~5 sec
+                        while (ytd.IsLoadPending && (tries < 500)) //wait upto ~5 sec
                         {
                             System.Threading.Thread.Sleep(10);
                             tries++;
@@ -457,7 +457,7 @@ namespace CodeWalker.World
                 if (ytd != null)
                 {
                     int tries = 0;
-                    while (!ytd.Loaded && (tries < 500)) //wait upto ~5 sec
+                    while (ytd.IsLoadPending && (tries < 500)) //wait upto ~5 sec
                     {
                         System.Threading.Thread.Sleep(10);
                         tries++;

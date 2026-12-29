@@ -19,8 +19,6 @@ public sealed class YptFile : GameFile, PackedFile
     public Dictionary<MetaHash, ParticleEffectRule> EffectDict { get; set; }
     public ParticleEffectRule[] AllEffects { get; set; }
 
-    public string ErrorMessage { get; set; }
-
 #if RESOURCE_ANALYZER
         public ResourceAnalyzer Analyzer { get; set; }
 #endif
@@ -70,16 +68,10 @@ public sealed class YptFile : GameFile, PackedFile
 
         //MemoryUsage = 0;
 
-        try
-        {
-            PtfxList = rd.ReadBlock<ParticleEffectsList>();
-            //Drawable.Owner = this;
-            //MemoryUsage += Drawable.MemoryUsage; //uses decompressed filesize now...
-        }
-        catch (Exception ex)
-        {
-            ErrorMessage = ex.ToString();
-        }
+        PtfxList = rd.ReadBlock<ParticleEffectsList>();
+        //Drawable.Owner = this;
+        //MemoryUsage += Drawable.MemoryUsage; //uses decompressed filesize now...
+        SetLoadWarnings(rd);
 
 
         BuildDrawableDict();

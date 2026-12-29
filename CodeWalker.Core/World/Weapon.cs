@@ -45,7 +45,7 @@ namespace CodeWalker.World;
             Ydr = gfc.GetYdr(NameHash);
         }
 
-        while ((Ydr != null) && (!Ydr.Loaded))
+        while ((Ydr != null) && (Ydr.IsLoadPending))
         {
             Thread.Sleep(1);//kinda hacky
             Ydr = gfc.GetYdr(useHash);

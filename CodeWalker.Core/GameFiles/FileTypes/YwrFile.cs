@@ -37,15 +37,7 @@ public sealed class YwrFile : GameFile, PackedFile
 
         //MemoryUsage = 0;
 
-        try
-        {
-            Waypoints = rd.ReadBlock<WaypointRecordList>();
-
-        }
-        catch (Exception ex)
-        {
-            string err = ex.ToString();
-        }
+        Waypoints = rd.ReadBlock<WaypointRecordList>();
 
 
 

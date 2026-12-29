@@ -648,10 +648,6 @@ public sealed partial class GameFileCache
                     {
                         errorentries.Add(entry);
                     }
-                    else if (ycd1?.LoadException != null)
-                    {
-                        errorfiles.Add(ycd1);//these ones have file corruption issues and won't load as resource...
-                    }
                     else if (savetest)
                     {
                         if (ycd1.ClipDictionary == null)

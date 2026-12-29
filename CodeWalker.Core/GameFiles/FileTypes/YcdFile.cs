@@ -21,7 +21,6 @@ public sealed class YcdFile : GameFile, PackedFile
     public ClipMapEntry[] ClipMapEntries { get; set; }
     public AnimationMapEntry[] AnimMapEntries { get; set; }
 
-    public string LoadException { get; set; }
 
     public YcdFile() : base(null, GameFileType.Ycd)
     {
@@ -44,18 +43,9 @@ public sealed class YcdFile : GameFile, PackedFile
             throw new Exception("File entry wasn't a resource! (is it binary data?)");
         }
 
-        ResourceDataReader rd = null;
-        try
-        {
-            rd = new ResourceDataReader(resentry, data);
-        }
-        catch (Exception ex)
-        {
-            //data = entry.File.DecompressBytes(data); //??
-            LoadException = ex.ToString();
-        }
+        var rd = new ResourceDataReader(resentry, data);
 
-        ClipDictionary = rd?.ReadBlock<ClipDictionary>();
+        ClipDictionary = rd.ReadBlock<ClipDictionary>();
 
         InitDictionaries();
     }

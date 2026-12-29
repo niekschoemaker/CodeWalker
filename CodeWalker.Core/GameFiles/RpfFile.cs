@@ -583,6 +583,12 @@ public sealed class RpfFile
         }
     }
     
+    // Malformed resources that do exist in the game's archives, such as des_bridge_root.ydr: they have 8 bytes too many
+    // before the compressed data. The game itself probably can't load them. The ydrs have version 164 instead of 165,
+    // but the ytds have the normal version, so skipping those bytes is tried when the data doesn't decompress to the
+    // right size.
+    private const int ExtraResourceHeaderSize = 8;
+
     public byte[]? ExtractFileResource(RpfResourceFileEntry entry, BinaryReader br)
     {
         br.BaseStream.Position = StartPos + ((long)entry.FileOffset * 512);
@@ -611,13 +617,19 @@ public sealed class RpfFile
                 DecryptEntryData(buffer, totlen, entry.Name, entry.FileSize);
             }
 
-            var deflated = DecompressBytes(decr, entry.SystemSize + entry.GraphicsSize);
-            if (deflated != null)
+            var size = entry.SystemSize + entry.GraphicsSize;
+            var deflated = DecompressBytes(decr, size);
+            if (deflated?.Length != size && totlen > ExtraResourceHeaderSize)
             {
-                return deflated;
+                var data = new byte[size];
+                if (ResourceBuilder.DecompressInto(decr[ExtraResourceHeaderSize..], data) == size)
+                {
+                    LastError = null;
+                    LastException = null;
+                    return data;
+                }
             }
-            entry.FileSize -= offset;
-            return decr.ToArray();
+            return deflated ?? decr.ToArray();
         }
         finally
         {
@@ -671,7 +683,10 @@ public sealed class RpfFile
             if (entry.IsEncrypted)
                 DecryptEntryData(compressed, length, entry.Name, entry.FileSize);
             output = ArrayPool<byte>.Shared.Rent(resourceSize);
-            if (ResourceBuilder.DecompressInto(compressed.AsSpan(0, length), output.AsSpan(0, resourceSize)) != resourceSize)
+            var destination = output.AsSpan(0, resourceSize);
+            if (ResourceBuilder.DecompressInto(compressed.AsSpan(0, length), destination) != resourceSize
+                && (length <= ExtraResourceHeaderSize
+                    || ResourceBuilder.DecompressInto(compressed.AsSpan(ExtraResourceHeaderSize, length - ExtraResourceHeaderSize), destination) != resourceSize))
             {
                 ArrayPool<byte>.Shared.Return(output);
                 return null;

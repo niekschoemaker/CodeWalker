@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using CodeWalker.Cli;
 using CodeWalker.Cli.Commands;
 using CodeWalker.Cli.Infrastructure;
@@ -5,6 +6,9 @@ using CodeWalker.Cli.Updates;
 using Microsoft.Extensions.DependencyInjection;
 using Spectre.Console;
 using Spectre.Console.Cli;
+
+// Problems in files that did load, such as missing parts that were left out.
+Trace.Listeners.Add(new ConsoleTraceListener(useErrorStream: true) { Filter = new EventTypeFilter(SourceLevels.Warning) });
 
 var registrations = new ServiceCollection();
 var registrar = new TypeRegistrar(registrations);

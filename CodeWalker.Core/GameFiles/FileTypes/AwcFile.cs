@@ -1191,7 +1191,7 @@ public sealed class AwcStream
             }
             catch (Exception ex)
             {
-                Trace.TraceError(ex.ToString());
+                throw new InvalidOperationException($"Couldn't export {fname}: {ex.Message}", ex);
             }
         }
         if (StreamFormat != null)
@@ -1260,8 +1260,10 @@ public sealed class AwcStream
                     }
                 }
             }
-            catch
-            { }
+            catch (Exception ex)
+            {
+                throw new InvalidDataException($"Couldn't import {filename}: {ex.Message}", ex);
+            }
 
         }
 

@@ -58,6 +58,7 @@ public sealed class YftFile : GameFile, PackedFile
 
 
         Fragment = rd.ReadBlock<FragType>();
+        SetLoadWarnings(rd);
 
         if (Fragment != null)
         {

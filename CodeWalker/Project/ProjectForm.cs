@@ -169,7 +169,10 @@ namespace CodeWalker.Project
                     //StatusLabel.Text = text;
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Trace.TraceError(ex.ToString());
+            }
         }
 
 
@@ -2213,8 +2216,10 @@ namespace CodeWalker.Project
                     ProjectExplorer?.TrySelectEntityTreeNode(ent);
                 }
             }
-            catch
-            { }
+            catch (Exception ex)
+            {
+                Trace.TraceError(ex.ToString());
+            }
         }
         public bool DeleteEntity()
         {
@@ -2447,7 +2452,10 @@ namespace CodeWalker.Project
                 else if (batchPanel != null && CurrentGrassBatch != null && CurrentGrassBatch.BrushEnabled)
                     batchPanel.CreateInstancesAtMouse(mouseRay);
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Trace.TraceError(ex.ToString());
+            }
         }
         public bool GrassBatchExistsInProject(YmapGrassInstanceBatch batch)
         {
@@ -4258,8 +4266,10 @@ namespace CodeWalker.Project
                     ProjectExplorer?.TrySelectCollisionBoundsTreeNode(b);
                 }
             }
-            catch
-            { }
+            catch (Exception ex)
+            {
+                Trace.TraceError(ex.ToString());
+            }
         }
         public bool DeleteCollisionBounds()
         {
@@ -4472,8 +4482,10 @@ namespace CodeWalker.Project
                     ProjectExplorer?.TrySelectCollisionPolyTreeNode(p);
                 }
             }
-            catch
-            { }
+            catch (Exception ex)
+            {
+                Trace.TraceError(ex.ToString());
+            }
         }
         public bool DeleteCollisionPoly()
         {
@@ -4552,8 +4564,10 @@ namespace CodeWalker.Project
                     ProjectExplorer?.TrySelectCollisionVertexTreeNode(v);
                 }
             }
-            catch
-            { }
+            catch (Exception ex)
+            {
+                Trace.TraceError(ex.ToString());
+            }
         }
         public bool DeleteCollisionVertex()
         {
@@ -7842,7 +7856,10 @@ namespace CodeWalker.Project
                     ShowProjectItemInProcess = false;
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Trace.TraceError(ex.ToString());
+            }
 
             WorldSelectionChangeInProcess = false;
         }
@@ -7922,7 +7939,10 @@ namespace CodeWalker.Project
                     }
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Trace.TraceError(ex.ToString());
+            }
         }
         private void OnWorldMultiModified(MapSelection[] items)
         {

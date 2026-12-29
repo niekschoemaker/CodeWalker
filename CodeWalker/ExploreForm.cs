@@ -1826,10 +1826,28 @@ namespace CodeWalker
 #if !DEBUG
             catch (Exception ex)
             {
-                Trace.TraceError(ex.ToString());
-                return;
+                ShowOpenError(item, ex);
             }
 #endif
+        }
+        private void ShowOpenError(MainListItem item, Exception ex)
+        {
+            Trace.TraceError($"{item?.FullPath}: {ex}");
+            MessageBox.Show(this, $"{item?.Name} can't be opened:\n\n{ex.Message}\n\nThe console window has the details.", "Unable to open file", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        /// <summary>
+        /// Tells what is wrong with a file that did load, and asks whether to open it anyway.
+        /// </summary>
+        private bool ConfirmLoadWarnings(GameFile file)
+        {
+            if (file is not { LoadWarnings.Count: > 0 }) return true;
+
+            const int max = 15; //so the message still fits on the screen
+            var lines = file.LoadWarnings.Take(max).Select(w => "- " + w);
+            if (file.LoadWarnings.Count > max) lines = lines.Append($"- and {file.LoadWarnings.Count - max} more, see the console window");
+            var msg = $"There are errors in {file.Name}:\n\n{string.Join("\n", lines)}\n\n" +
+                "The file on disk hasn't been changed. If you save it, it's saved the way it is opened now.\n\nOpen it anyway?";
+            return MessageBox.Show(this, msg, "Errors in file", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes;
         }
         private void ViewHex(MainListItem item)
         {
@@ -1860,8 +1878,7 @@ namespace CodeWalker
             }
             catch (Exception ex)
             {
-                Trace.TraceError(ex.ToString());
-                return;
+                ShowOpenError(item, ex);
             }
         }
         private void ViewHex(string name, string path, byte[] data)
@@ -1929,7 +1946,20 @@ namespace CodeWalker
         private void ViewModel(string name, string path, byte[] data, RpfFileEntry e)
         {
             var nl = e?.NameLower ?? "";
-            var fe = Path.GetExtension(nl);
+
+            //load it before showing the form, so there's no empty one left when that fails
+            GameFile file = Path.GetExtension(nl) switch
+            {
+                ".ydr" => RpfFile.GetFile<YdrFile>(e, data),
+                ".ydd" => RpfFile.GetFile<YddFile>(e, data),
+                ".yft" => RpfFile.GetFile<YftFile>(e, data),
+                ".ybn" => RpfFile.GetFile<YbnFile>(e, data),
+                ".ypt" => RpfFile.GetFile<YptFile>(e, data),
+                ".ynv" => RpfFile.GetFile<YnvFile>(e, data),
+                _ => null,
+            };
+            if (!ConfirmLoadWarnings(file)) return;
+
             ModelForm f = new ModelForm(this);
             this.FormClosing += (form, e) =>
             {
@@ -1941,30 +1971,24 @@ namespace CodeWalker
                 f.Close();
             };
             f.Show();
-            switch (fe)
+            switch (file)
             {
-                case ".ydr":
-                    var ydr = RpfFile.GetFile<YdrFile>(e, data);
+                case YdrFile ydr:
                     f.LoadModel(ydr);
                     break;
-                case ".ydd":
-                    var ydd = RpfFile.GetFile<YddFile>(e, data);
+                case YddFile ydd:
                     f.LoadModels(ydd);
                     break;
-                case ".yft":
-                    var yft = RpfFile.GetFile<YftFile>(e, data);
+                case YftFile yft:
                     f.LoadModel(yft);
                     break;
-                case ".ybn":
-                    var ybn = RpfFile.GetFile<YbnFile>(e, data);
+                case YbnFile ybn:
                     f.LoadModel(ybn);
                     break;
-                case ".ypt":
-                    var ypt = RpfFile.GetFile<YptFile>(e, data);
+                case YptFile ypt:
                     f.LoadParticles(ypt);
                     break;
-                case ".ynv":
-                    var ynv = RpfFile.GetFile<YnvFile>(e, data);
+                case YnvFile ynv:
                     f.LoadNavmesh(ynv);
                     break;
             }

@@ -43,7 +43,7 @@ public class XmlExportBenchmarks
             var frag = yft.Fragment;
             drawables.Add(frag?.Drawable);
             drawables.AddRange(frag?.DrawableArray?.DataItems ?? []);
-            drawables.AddRange(frag?.PhysicsLODGroup?.PhysicsLOD1?.Children?.DataItems?.Select(c => c.Drawable1) ?? []);
+            drawables.AddRange(frag?.PhysicsLODGroup?.PhysicsLOD1?.Children?.DataItems?.Select(c => c!.Drawable1) ?? []);
         }
 
         var geometries = drawables.OfType<DrawableBase>()

@@ -414,7 +414,7 @@ public class BVHBuilderTests
             {
                 if (bounds is BoundComposite { BVH: not null } composite)
                 {
-                    Check("composite", entry.Path, CompositeThreshold, () => composite.BVH, () => composite.Children.DataItems.Select(child =>
+                    Check("composite", entry.Path, CompositeThreshold, () => composite.BVH, () => composite.Children.DataItems!.Select(child =>
                     {
                         if (child == null) return ((Vector3, Vector3)?)null;
                         var box = new BoundingBox(child.BoxMin, child.BoxMax).Transform(child.Transform);

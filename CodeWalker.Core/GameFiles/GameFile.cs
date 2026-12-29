@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -12,6 +13,16 @@ public abstract class GameFile : Cacheable<GameFileCacheKey>
 {
     public volatile bool Loaded = false;
     public volatile bool LoadQueued = false;
+
+    /// <summary>Why the content thread couldn't load this file. It isn't tried again, as it would fail the same way.</summary>
+    public volatile Exception? LoadError;
+
+    /// <summary>Whether it's worth waiting for this file to load: it isn't loaded yet, and hasn't failed to.</summary>
+    public bool IsLoadPending => !Loaded && LoadError is null;
+
+    /// <summary>What was wrong with the file but didn't stop it from loading, such as entries that were removed.</summary>
+    public IReadOnlyList<string> LoadWarnings { get; private set; } = [];
+
     public RpfFileEntry? RpfFileEntry { get; set; }
     public string? Name { get; set; }
     public string? FilePath { get; set; } //used by the project form.
@@ -34,6 +45,15 @@ public abstract class GameFile : Cacheable<GameFileCacheKey>
             {
                 MemoryUsage = newuse;
             }
+        }
+    }
+
+    protected void SetLoadWarnings(ResourceDataReader reader)
+    {
+        LoadWarnings = reader.Warnings ?? [];
+        foreach (var warning in LoadWarnings)
+        {
+            Trace.TraceWarning($"{RpfFileEntry?.Path ?? Name}: {warning}");
         }
     }
 

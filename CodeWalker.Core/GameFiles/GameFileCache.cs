@@ -2164,7 +2164,7 @@ public sealed partial class GameFileCache
 
     public void TryLoadEnqueue(GameFile gf)
     {
-        if (!gf.Loaded && !gf.LoadQueued && requestQueue.Count < 20)
+        if (gf.IsLoadPending && !gf.LoadQueued && requestQueue.Count < 20)
         {
             gf.LoadQueued = true; //before queueing it, as the content thread resets this when it's done
             requestQueue.Enqueue(gf);
@@ -2705,13 +2705,15 @@ public sealed partial class GameFileCache
                     Trace.TraceError($"Error loading {req}");
                 }
             }
-#if !DEBUG //debug builds let it through to the debugger
             catch (Exception ex)
             {
-                Trace.TraceError($"Failed to load file {req.Name}: {ex.Message}");
-                //TODO: try to stop subsequent attempts to load this!
-            }
+                req.LoadError = ex; //so it isn't tried again
+                Trace.TraceError($"Failed to load file {req.RpfFileEntry?.Path ?? req.Name}: {ex}");
+                UpdateStatus($"Error loading {req}: {ex.Message}");
+#if DEBUG //debug builds let it through to the debugger
+                throw;
 #endif
+            }
             finally
             {
                 req.LoadQueued = false; //so it can be queued again if it didn't load

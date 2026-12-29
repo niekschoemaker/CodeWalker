@@ -556,12 +556,12 @@ namespace CodeWalker.World
                     var ycdname = shortName + "-" + i.ToString();
                     var ycdhash = JenkHash.GenHash(ycdname);
                     var ycd = GameFileCache.GetYcd(ycdhash);
-                    while ((ycd != null) && (!ycd.Loaded))
+                    while ((ycd != null) && (ycd.IsLoadPending))
                     {
                         Thread.Sleep(1);//bite me
                         ycd = GameFileCache.GetYcd(ycdhash);
                     }
-                    if (ycd != null)
+                    if (ycd is { Loaded: true })
                     {
                         ycd.BuildCutsceneMap(i);
                     }

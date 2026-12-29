@@ -209,7 +209,15 @@ public sealed class ContentThreadProcTests : IDisposable
         Assert.False(broken.Loaded);
         AssertNotQueued(broken);
         Assert.True(good.Loaded);
-        Assert.Equal(["Loaded good.ytd"], statuses);
+        Assert.Equal(2, statuses.Count);
+        Assert.StartsWith("Error loading ", statuses[0]);
+        Assert.Equal("Loaded good.ytd", statuses[1]);
+
+        // Nothing should wait for it or try it again: that used to happen every frame.
+        Assert.NotNull(broken.LoadError);
+        Assert.False(broken.IsLoadPending);
+        cache.TryLoadEnqueue(broken);
+        Assert.Equal(0, cache.QueueLength);
     }
 }
 

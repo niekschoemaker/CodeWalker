@@ -265,6 +265,14 @@ public class Gen9Converter
 
     }
 
+    private static void LogWarnings(GameFile file, Action<string> log, string relpath)
+    {
+        foreach (var warning in file.LoadWarnings)
+        {
+            log($"{relpath} - WARNING - {warning}");
+        }
+    }
+
     public static byte[] TryConvert(byte[] data, string fileType, bool copyunconverted = false)
     {
         var log = new Action<string>((str) => { });
@@ -300,6 +308,7 @@ public class Gen9Converter
             case ".ydr":
                 var ydr = new YdrFile();
                 ydr.Load(data);
+                LogWarnings(ydr, log, relpath);
                 rfe = ydr.RpfFileEntry as RpfResourceFileEntry;
                 if (rfe?.Version == 159)
                 {
@@ -315,6 +324,7 @@ public class Gen9Converter
             case ".ydd":
                 var ydd = new YddFile();
                 ydd.Load(data);
+                LogWarnings(ydd, log, relpath);
                 rfe = ydd.RpfFileEntry as RpfResourceFileEntry;
                 if (rfe?.Version == 159)
                 {
@@ -330,6 +340,7 @@ public class Gen9Converter
             case ".yft":
                 var yft = new YftFile();
                 yft.Load(data);
+                LogWarnings(yft, log, relpath);
                 rfe = yft.RpfFileEntry as RpfResourceFileEntry;
                 if (rfe?.Version == 171)
                 {
@@ -345,6 +356,7 @@ public class Gen9Converter
             case ".ypt":
                 var ypt = new YptFile();
                 ypt.Load(data);
+                LogWarnings(ypt, log, relpath);
                 rfe = ypt.RpfFileEntry as RpfResourceFileEntry;
                 if (rfe?.Version == 71)
                 {
