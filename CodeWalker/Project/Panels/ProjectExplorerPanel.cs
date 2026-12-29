@@ -29,14 +29,17 @@ namespace CodeWalker.Project.Panels
 
         public void LoadProjectTree(ProjectFile projectFile)
         {
-            ProjectTreeView.Nodes.Clear();
-
             CurrentProjectFile = projectFile;
-            if (CurrentProjectFile == null) return;
+            if (CurrentProjectFile == null)
+            {
+                ProjectTreeView.Nodes.Clear();
+                return;
+            }
 
             var pcstr = CurrentProjectFile.HasChanged ? "*" : "";
 
-            var projnode = ProjectTreeView.Nodes.Add(pcstr + CurrentProjectFile.Name);
+            //the nodes are only added to the view once they're all there, adding them one by one is very slow.
+            var projnode = new TreeNode(pcstr + CurrentProjectFile.Name);
             projnode.Tag = CurrentProjectFile;
 
 
@@ -299,7 +302,55 @@ namespace CodeWalker.Project.Panels
             }
 
             projnode.Expand();
+            DeferTreeNodes(projnode);
 
+            ProjectTreeView.BeginUpdate();
+            try
+            {
+                ProjectTreeView.Nodes.Clear();
+                ProjectTreeView.Nodes.Add(projnode);
+            }
+            finally
+            {
+                ProjectTreeView.EndUpdate();
+            }
+        }
+
+        /// <summary>
+        /// Stands in for the children of a node that wasn't opened yet. The tree view needs about 0.1 ms for every node,
+        /// to add it and to remove it again, which are seconds for a project with a lot of entities.
+        /// </summary>
+        private sealed class DeferredTreeNodes(TreeNode[] children) : TreeNode
+        {
+            public TreeNode[] Children => children;
+        }
+
+        /// <summary>
+        /// Takes the children of the section nodes, such as Entities, out of the tree. They come back when the node is
+        /// opened, or found with <see cref="GetChildTreeNode"/>. Only for nodes that aren't in the tree view yet.
+        /// </summary>
+        private static void DeferTreeNodes(TreeNode node)
+        {
+            foreach (TreeNode child in node.Nodes)
+            {
+                DeferTreeNodes(child);
+            }
+            if (string.IsNullOrEmpty(node.Name) || node.IsExpanded || (node.Nodes.Count < 20)) return;
+
+            var children = new TreeNode[node.Nodes.Count];
+            node.Nodes.CopyTo(children, 0);
+            node.Nodes.Clear();
+            node.Nodes.Add(new DeferredTreeNodes(children));
+        }
+
+        private void LoadDeferredTreeNodes(TreeNode node)
+        {
+            if ((node.Nodes.Count != 1) || (node.Nodes[0] is not DeferredTreeNodes deferred)) return;
+
+            ProjectTreeView.BeginUpdate();
+            node.Nodes.Clear();
+            node.Nodes.AddRange(deferred.Children);
+            ProjectTreeView.EndUpdate();
         }
 
         private void LoadYmapTreeNodes(YmapFile ymap, TreeNode node)
@@ -1078,6 +1129,7 @@ namespace CodeWalker.Project.Panels
             if (node == null) return null;
             var nodes = node.Nodes.Find(name, false);
             if ((nodes == null) || (nodes.Length != 1)) return null;
+            LoadDeferredTreeNodes(nodes[0]);
             return nodes[0];
         }
         public TreeNode FindYmapTreeNode(YmapFile ymap)
@@ -2410,6 +2462,65 @@ namespace CodeWalker.Project.Panels
 
 
 
+        public void AddEntityTreeNode(YmapEntityDef ent)
+        {
+            var name = ent.CEntityDef.archetypeName.ToString();
+            AddYmapItemTreeNode(ent.Ymap, "Entities", "Entities", ent.Ymap.AllEntities, ProjectForm.displayentityindexes ? $"[{ent.Index}] {name}" : name);
+        }
+        public void AddCarGenTreeNode(YmapCarGen cargen)
+        {
+            AddYmapItemTreeNode(cargen.Ymap, "CarGens", "Car Generators", cargen.Ymap.CarGenerators, cargen.ToString());
+        }
+        public void AddLodLightTreeNode(YmapLODLight lodlight)
+        {
+            AddYmapItemTreeNode(lodlight.Ymap, "LodLights", "LOD Lights", lodlight.Ymap.LODLights?.LodLights, lodlight.ToString());
+        }
+        public void AddBoxOccluderTreeNode(YmapBoxOccluder box)
+        {
+            AddYmapItemTreeNode(box.Ymap, "BoxOccluders", "Box Occluders", box.Ymap.BoxOccluders, box.ToString());
+        }
+        public void AddOccludeModelTreeNode(YmapOccludeModel model)
+        {
+            AddYmapItemTreeNode(model.Ymap, "OccludeModels", "Occlude Models", model.Ymap.OccludeModels, model.ToString());
+        }
+        public void AddGrassBatchTreeNode(YmapGrassInstanceBatch batch)
+        {
+            AddYmapItemTreeNode(batch.Ymap, "GrassBatches", "Grass Batches", batch.Ymap.GrassInstanceBatches, batch.ToString());
+        }
+        private void AddYmapItemTreeNode<T>(YmapFile ymap, string section, string title, T[] items, string text)
+        {
+            //loading the whole tree again takes long for big projects, so only add the new item, which is the last one.
+            var ymapnode = FindYmapTreeNode(ymap);
+            if ((ymapnode == null) || (items == null) || (items.Length == 0)) return;
+
+            var node = GetChildTreeNode(ymapnode, section);
+            if ((node != null) && (node.Nodes.Count == items.Length - 1))
+            {
+                node.Text = title + " (" + items.Length.ToString() + ")";
+                node.Nodes.Add(text).Tag = items[^1];
+            }
+            else
+            {
+                ProjectTreeView.BeginUpdate();
+                LoadYmapTreeNodes(ymap, ymapnode);
+                ProjectTreeView.EndUpdate();
+            }
+            SetYmapHasChanged(ymap, ymap.HasChanged);
+            SetProjectHasChanged(CurrentProjectFile.HasChanged);
+        }
+        private void ReloadYmapSection<T>(YmapFile ymap, string section, string title, T[] items)
+        {
+            //all of them, since the names of the others can contain their index
+            var node = GetChildTreeNode(FindYmapTreeNode(ymap), section);
+            if (node == null) return;
+
+            ProjectTreeView.BeginUpdate();
+            node.Text = title + " (" + (items?.Length ?? 0).ToString() + ")";
+            node.Nodes.Clear();
+            node.Nodes.AddRange(Array.ConvertAll(items ?? [], i => new TreeNode(i.ToString()) { Tag = i }));
+            ProjectTreeView.EndUpdate();
+        }
+
         public void RemoveEntityTreeNode(YmapEntityDef ent)
         {
             var tn = FindEntityTreeNode(ent);
@@ -2430,66 +2541,15 @@ namespace CodeWalker.Project.Panels
         }
         public void RemoveLodLightTreeNode(YmapLODLight lodlight)
         {
-            var lodlights = lodlight?.LodLights?.LodLights;
-            var tn = FindLodLightTreeNode(lodlight);
-            if ((tn != null) && (tn.Parent != null) && (lodlights != null))
-            {
-                var pn = tn.Parent;
-                var yn = pn.Parent;
-                yn.Nodes.Remove(pn);
-                pn = yn.Nodes.Add("LOD Lights (" + (lodlights?.Length.ToString() ?? "0") + ")");
-                pn.Name = "LodLights";
-                pn.Tag = lodlight.LodLights.Ymap;
-                foreach (var ll in lodlights)
-                {
-                    var ntn = pn.Nodes.Add(ll.ToString());
-                    ntn.Tag = ll;
-                }
-            }
+            ReloadYmapSection(lodlight?.LodLights?.Ymap, "LodLights", "LOD Lights", lodlight?.LodLights?.LodLights);
         }
         public void RemoveBoxOccluderTreeNode(YmapBoxOccluder box)
         {
-            var ymap = box?.Ymap;
-            var tn = FindBoxOccluderTreeNode(box);
-            if ((tn != null) && (tn.Parent != null) && (box != null))
-            {
-                var pn = tn.Parent;
-                var yn = pn.Parent;
-                yn.Nodes.Remove(pn);
-                pn = yn.Nodes.Add("Box Occluders (" + (ymap?.BoxOccluders?.Length.ToString() ?? "0") + ")");
-                pn.Name = "BoxOccluders";
-                pn.Tag = ymap;
-                if (ymap.BoxOccluders != null)
-                {
-                    foreach (var b in ymap.BoxOccluders)
-                    {
-                        var ntn = pn.Nodes.Add(b.ToString());
-                        ntn.Tag = b;
-                    }
-                }
-            }
+            ReloadYmapSection(box?.Ymap, "BoxOccluders", "Box Occluders", box?.Ymap?.BoxOccluders);
         }
         public void RemoveOccludeModelTreeNode(YmapOccludeModel model)
         {
-            var ymap = model?.Ymap;
-            var tn = FindOccludeModelTreeNode(model);
-            if ((tn != null) && (tn.Parent != null) && (model != null))
-            {
-                var pn = tn.Parent;
-                var yn = pn.Parent;
-                yn.Nodes.Remove(pn);
-                pn = yn.Nodes.Add("Occlude Models (" + (ymap?.OccludeModels?.Length.ToString() ?? "0") + ")");
-                pn.Name = "OccludeModels";
-                pn.Tag = ymap;
-                if (ymap.OccludeModels != null)
-                {
-                    foreach (var m in ymap.OccludeModels)
-                    {
-                        var ntn = pn.Nodes.Add(m.ToString());
-                        ntn.Tag = m;
-                    }
-                }
-            }
+            ReloadYmapSection(model?.Ymap, "OccludeModels", "Occlude Models", model?.Ymap?.OccludeModels);
         }
         public void RemoveGrassBatchTreeNode(YmapGrassInstanceBatch batch)
         {
@@ -2815,6 +2875,7 @@ namespace CodeWalker.Project.Panels
         {
             //if (e.Node.Tag != CurrentProjectFile) return; //disabling doubleclick expand/collapse only for project node
             if (inDoubleClick == true && e.Action == TreeViewAction.Expand) e.Cancel = true;
+            else LoadDeferredTreeNodes(e.Node);
         }
         private void ProjectTreeView_MouseDown(object sender, MouseEventArgs e)
         {

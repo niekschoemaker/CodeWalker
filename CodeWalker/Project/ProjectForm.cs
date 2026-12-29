@@ -400,6 +400,13 @@ namespace CodeWalker.Project
                 (panel) => { panel.SetYmap(CurrentYmapFile); }, //updateFunc
                 (panel) => { return panel.Ymap == CurrentYmapFile; }); //findFunc
         }
+        public void ShowYmapLodHierarchyPanel(bool promote)
+        {
+            ShowPanel(promote,
+                () => { return new EditYmapLodHierarchyPanel(this); }, //createFunc
+                (panel) => { panel.SetYmap(CurrentYmapFile); }, //updateFunc
+                (panel) => { return true; }); //findFunc - single instance
+        }
         public void ShowEditYmapEntityPanel(bool promote)
         {
             ShowPanel(promote,
@@ -1966,9 +1973,10 @@ namespace CodeWalker.Project
         }
         public void SaveYmap(bool saveas = false)
         {
-            if (CurrentYmapFile == null) return;
-            string ymapname = CurrentYmapFile.Name;
-            string filepath = CurrentYmapFile.FilePath;
+            var ymap = CurrentYmapFile;
+            if (ymap == null) return;
+            string ymapname = ymap.Name;
+            string filepath = ymap.FilePath;
             if (string.IsNullOrEmpty(filepath))
             {
                 filepath = ymapname;
@@ -1988,13 +1996,14 @@ namespace CodeWalker.Project
                 if (saveas)
                 {
                     filepath = ShowSaveDialog("Ymap files|*.ymap", filepath);
+                    CurrentYmapFile = ymap; //the selection can change while the dialog is open
                     if (string.IsNullOrEmpty(filepath))
                     { return; }
                 }
 
-                CurrentYmapFile.SetFilePath(filepath);
+                ymap.SetFilePath(filepath);
 
-                data = CurrentYmapFile.Save();
+                data = ymap.Save();
             }
 
 
@@ -2011,24 +2020,24 @@ namespace CodeWalker.Project
                 if (CurrentProjectFile != null)
                 {
                     string origpath = CurrentProjectFile.GetRelativePath(origfile);
-                    string newpath = CurrentProjectFile.GetRelativePath(CurrentYmapFile.FilePath);
+                    string newpath = CurrentProjectFile.GetRelativePath(ymap.FilePath);
 
                     if (!CurrentProjectFile.RenameYmap(origpath, newpath))
                     { //couldn't rename it in the project?
                         //MessageBox.Show("Couldn't rename ymap in project! This shouldn't happen - check the project file XML.");
                     }
 
-                    ProjectExplorer?.UpdateYmapTreeNode(CurrentYmapFile);
+                    ProjectExplorer?.UpdateYmapTreeNode(ymap);
                 }
                 SetProjectHasChanged(true);
                 SetCurrentSaveItem();
             }
 
-            if (CurrentYmapFile.SaveWarnings != null)
+            if (ymap.SaveWarnings != null)
             {
-                string w = string.Join("\n", CurrentYmapFile.SaveWarnings);
-                MessageBox.Show(CurrentYmapFile.SaveWarnings.Count.ToString() + " warnings were generated while saving the ymap:\n" + w);
-                CurrentYmapFile.SaveWarnings = null;//clear it out for next time..
+                string w = string.Join("\n", ymap.SaveWarnings);
+                MessageBox.Show(ymap.SaveWarnings.Count.ToString() + " warnings were generated while saving the ymap:\n" + w);
+                ymap.SaveWarnings = null;//clear it out for next time..
             }
         }
         public void AddYmapToProject(YmapFile ymap)
@@ -2167,7 +2176,7 @@ namespace CodeWalker.Project
 
             if (selectNew)
             {
-                LoadProjectTree();
+                ProjectExplorer?.AddEntityTreeNode(ent);
                 ProjectExplorer?.TrySelectEntityTreeNode(ent);
                 CurrentEntity = ent;
                 ShowEditYmapEntityPanel(false);
@@ -2229,66 +2238,140 @@ namespace CodeWalker.Project
 
         private bool DeleteYmapEntity()
         {
-            if (CurrentEntity.Ymap != CurrentYmapFile) return false;
-            if (CurrentYmapFile.AllEntities == null) return false; //nothing to delete..
-            if (CurrentYmapFile.RootEntities == null) return false; //nothing to delete..
+            var ent = CurrentEntity;
+            var ymap = CurrentYmapFile;
+            if (ent.Ymap != ymap) return false;
+            if (ymap.AllEntities == null) return false; //nothing to delete..
+            if (ymap.RootEntities == null) return false; //nothing to delete..
 
-            if (CurrentEntity._CEntityDef.numChildren != 0)
+            //the other entities move up, so LOD children that point at them by index have to be updated.
+            for (int i = ent.Index; i < ymap.AllEntities.Length; i++)
             {
-                MessageBox.Show("This entity's numChildren is not 0 - deleting entities with children is not currently supported by CodeWalker.");
-                return true;
-            }
-
-            int idx = CurrentEntity.Index;
-            for (int i = idx + 1; i < CurrentYmapFile.AllEntities.Length; i++)
-            {
-                var ent = CurrentYmapFile.AllEntities[i];
-                if (ent._CEntityDef.numChildren != 0)
+                var other = ymap.AllEntities[i];
+                if (other._CEntityDef.numChildren > GetLodChildren(other).Length)
                 {
-                    MessageBox.Show("There are other entities present in this .ymap that have children. Deleting this entity is not currently supported by CodeWalker.");
+                    MessageBox.Show("This entity, or one after it in the .ymap, has LOD children in other .ymap files, which also have to be changed.\n\nUse the LOD Hierarchy window in the Ymap menu to delete it.");
                     return true;
                 }
             }
 
-            //if (MessageBox.Show("Are you sure you want to delete this entity?\n" + CurrentEntity._CEntityDef.archetypeName.ToString() + "\n" + CurrentEntity.Position.ToString() + "\n\nThis operation cannot be undone. Continue?", "Confirm delete", MessageBoxButtons.YesNo) != DialogResult.Yes)
-            //{
-            //    return true;
-            //}
+            var children = GetLodChildren(ent);
+            if (children.Length > 0)
+            {
+                if (MessageBox.Show("This entity has " + children.Length.ToString() + " LOD children. They will be kept, without a LOD parent.\n\nDelete this entity?", "Confirm delete", MessageBoxButtons.YesNo) != DialogResult.Yes)
+                {
+                    return true;
+                }
+            }
 
-            bool res = false;
+            DeleteYmapEntities([ent]);
+            return true;
+        }
+
+        private static YmapEntityDef[] GetLodChildren(YmapEntityDef ent)
+        {
+            return ent.ChildrenMerged ?? ent.Children ?? [];
+        }
+
+        /// <summary>
+        /// Deletes entities, that can be in different ymaps. LOD children that aren't deleted lose their parent. Asks to add
+        /// all ymaps that are changed by it to the project, and returns false if the user doesn't want that.
+        /// </summary>
+        public bool DeleteYmapEntities(IReadOnlyCollection<YmapEntityDef> ents)
+        {
+            var ymaps = new HashSet<YmapFile>();
+            foreach (var group in ents.Where(e => e.Ymap?.AllEntities != null).GroupBy(e => e.Ymap))
+            {
+                ymaps.Add(group.Key);
+                ymaps.UnionWith(group.Select(e => e.Parent?.Ymap));
+                ymaps.UnionWith(group.Key.AllEntities.Skip(group.Min(e => e.Index)).SelectMany(GetLodChildren).Select(c => c.Ymap));
+            }
+            ymaps.Remove(null);
+            if (!AddYmapsForEditing(ymaps)) return false;
+
+            bool res = true;
+            void remove()
+            {
+                foreach (var ent in ents)
+                {
+                    res &= ent.Ymap?.RemoveEntity(ent) ?? false;
+                }
+            }
             if (WorldForm != null)
             {
                 lock (WorldForm.RenderSyncRoot) //don't try to do this while rendering...
                 {
-                    res = CurrentYmapFile.RemoveEntity(CurrentEntity);
-                    //WorldForm.SelectItem(null, null, null);
+                    remove();
                 }
             }
             else
             {
-                res = CurrentYmapFile.RemoveEntity(CurrentEntity);
+                remove();
             }
             if (!res)
             {
                 MessageBox.Show("Entity.Index didn't match the index of the entity in the ymap. This shouldn't happen, check LOD linkages!");
             }
 
-            var delent = CurrentEntity;
-            var delymap = CurrentYmapFile;
-
-            ProjectExplorer?.RemoveEntityTreeNode(delent);
-            ProjectExplorer?.SetYmapHasChanged(delymap, true);
-
-            ClosePanel((EditYmapEntityPanel p) => { return p.Tag == delent; });
-
-            CurrentEntity = null;
-
-            if (WorldForm != null)
+            foreach (var ent in ents)
             {
-                WorldForm.SelectItem(null);
+                ProjectExplorer?.RemoveEntityTreeNode(ent);
+                ClosePanel((EditYmapEntityPanel p) => { return p.Tag == ent; });
             }
+            ShowYmapChanges(ymaps);
+
+            if ((CurrentEntity != null) && ents.Contains(CurrentEntity))
+            {
+                CurrentEntity = null;
+            }
+            WorldForm?.SelectItem(null);
 
             return true;
+        }
+
+        /// <summary>
+        /// Changes to ymaps outside of the project can't be saved, so this asks to add them. Returns false when the user
+        /// doesn't want that.
+        /// </summary>
+        public bool AddYmapsForEditing(IEnumerable<YmapFile> ymaps)
+        {
+            var missing = ymaps.Where(y => !YmapExistsInProject(y)).ToArray();
+            if (missing.Length == 0) return true;
+
+            const int maxnames = 20;
+            var names = string.Join("\n", missing.Take(maxnames).Select(y => y.Name));
+            if (missing.Length > maxnames) names += "\n... and " + (missing.Length - maxnames).ToString() + " more";
+            if (MessageBox.Show("This also changes these .ymap files, which will be added to the project:\n\n" + names, "Add ymaps to project", MessageBoxButtons.OKCancel) != DialogResult.OK) return false;
+
+            AddYmapsToProject(missing);
+            return true;
+        }
+
+        private void AddYmapsToProject(IReadOnlyCollection<YmapFile> ymaps)
+        {
+            if (CurrentProjectFile == null)
+            {
+                NewProject();
+            }
+            bool added = false;
+            foreach (var ymap in ymaps)
+            {
+                if (YmapExistsInProject(ymap) || !CurrentProjectFile.AddYmapFile(ymap)) continue;
+                ymap.HasChanged = true;
+                added = true;
+            }
+            if (!added) return;
+            CurrentProjectFile.HasChanged = true;
+            LoadProjectTree();
+        }
+
+        /// <summary>Marks the ymaps that have changes in the project explorer.</summary>
+        public void ShowYmapChanges(IEnumerable<YmapFile> ymaps)
+        {
+            foreach (var ymap in ymaps)
+            {
+                if (ymap.HasChanged) ProjectExplorer?.SetYmapHasChanged(ymap, true);
+            }
         }
         public bool IsCurrentEntity(YmapEntityDef ent)
         {
@@ -2342,8 +2425,7 @@ namespace CodeWalker.Project
                 CurrentYmapFile.AddGrassBatch(batch);
             }
 
-            LoadProjectTree();
-
+            ProjectExplorer?.AddGrassBatchTreeNode(batch);
             ProjectExplorer?.TrySelectGrassBatchTreeNode(batch);
             CurrentGrassBatch = batch;
             ShowEditYmapGrassBatchPanel(false);
@@ -2568,7 +2650,7 @@ namespace CodeWalker.Project
 
             if (selectNew)
             {
-                LoadProjectTree();
+                ProjectExplorer?.AddCarGenTreeNode(cg);
                 ProjectExplorer?.TrySelectCarGenTreeNode(cg);
                 CurrentCarGen = cg;
                 ShowEditYmapCarGenPanel(false);
@@ -2689,7 +2771,7 @@ namespace CodeWalker.Project
 
             if (selectNew)
             {
-                LoadProjectTree();
+                ProjectExplorer?.AddLodLightTreeNode(yll);
                 ProjectExplorer?.TrySelectLodLightTreeNode(yll);
                 CurrentLodLight = yll;
                 ShowEditYmapLodLightPanel(false);
@@ -2819,7 +2901,7 @@ namespace CodeWalker.Project
 
             if (selectNew)
             {
-                LoadProjectTree();
+                ProjectExplorer?.AddBoxOccluderTreeNode(bo);
                 ProjectExplorer?.TrySelectBoxOccluderTreeNode(bo);
                 CurrentBoxOccluder = bo;
                 ShowEditYmapBoxOccluderPanel(false);
@@ -2937,7 +3019,7 @@ namespace CodeWalker.Project
 
             if (selectNew)
             {
-                LoadProjectTree();
+                ProjectExplorer?.AddOccludeModelTreeNode(om);
                 ProjectExplorer?.TrySelectOccludeModelTreeNode(om);
                 CurrentOccludeModel = om;
                 ShowEditYmapOccludeModelPanel(false);
@@ -7945,6 +8027,19 @@ namespace CodeWalker.Project
         }
         private void OnWorldMultiModified(MapSelection[] items)
         {
+            var ymaps = new HashSet<YmapFile>();
+            foreach (var item in items)
+            {
+                var ymap = (item.EntityDef != null) ? ((item.EntityDef.MloParent == null) ? item.EntityDef.Ymap : null) : item.CarGenerator?.Ymap;
+                if (ymap != null) ymaps.Add(ymap);
+            }
+            AddYmapsToProject(ymaps);
+            foreach (var ymap in ymaps)
+            {
+                if (ymap.HasChanged) continue;
+                ymap.HasChanged = true;
+                ProjectExplorer?.SetYmapHasChanged(ymap, true);
+            }
 
             if (items == CurrentMulti)
             {
@@ -9002,6 +9097,7 @@ namespace CodeWalker.Project
             YmapNewEntityMenu.Enabled = enable && inproj;
             YmapNewCarGenMenu.Enabled = enable && inproj;
             YmapNewGrassBatchMenu.Enabled = enable && inproj;
+            YmapLodHierarchyMenu.Enabled = enable;
 
             if (CurrentYmapFile != null)
             {
@@ -9585,6 +9681,10 @@ namespace CodeWalker.Project
         private void YmapNewGrassBatchMenu_Click(object sender, EventArgs e)
         {
             NewGrassBatch();
+        }
+        private void YmapLodHierarchyMenu_Click(object sender, EventArgs e)
+        {
+            ShowYmapLodHierarchyPanel(true);
         }
         private void YmapAddToProjectMenu_Click(object sender, EventArgs e)
         {

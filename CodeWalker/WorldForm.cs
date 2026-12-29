@@ -1906,8 +1906,17 @@ namespace CodeWalker
             }
         }
 
+        private void SyncMultiSelection(MapSelection[] items)
+        {
+            //for a selection made in the project explorer, the project window has another array than the world view
+            if ((items != null) && (items != SelectedItem.MultipleSelectionItems))
+            {
+                SelectedItem.SetMultipleSelectionItems(items);
+            }
+        }
         public void ChangeMultiPosition(MapSelection[] items, Vector3 pos, bool editPivot = false)
         {
+            SyncMultiSelection(items);
             if (items == SelectedItem.MultipleSelectionItems)
             {
                 SelectedItem.SetPosition(pos, editPivot);
@@ -1916,6 +1925,7 @@ namespace CodeWalker
         }
         public void ChangeMultiRotation(MapSelection[] items, Quaternion rot, bool editPivot = false)
         {
+            SyncMultiSelection(items);
             if (items == SelectedItem.MultipleSelectionItems)
             {
                 SelectedItem.SetRotation(rot, editPivot);
@@ -1924,6 +1934,7 @@ namespace CodeWalker
         }
         public void ChangeMultiScale(MapSelection[] items, Vector3 scale, bool editPivot = false)
         {
+            SyncMultiSelection(items);
             if (items == SelectedItem.MultipleSelectionItems)
             {
                 SelectedItem.SetScale(scale, editPivot);

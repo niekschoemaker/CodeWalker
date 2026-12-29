@@ -3957,6 +3957,7 @@ public class RenderLodManager
 
     public Dictionary<MetaHash, YmapFile> CurrentYmaps = new Dictionary<MetaHash, YmapFile>();
     private List<MetaHash> RemoveYmaps = new List<MetaHash>();
+    private HashSet<YmapFile> RemoveYmapsSet = new HashSet<YmapFile>();
     public Dictionary<YmapEntityDef, YmapEntityDef> RootEntities = new Dictionary<YmapEntityDef, YmapEntityDef>();
     public List<YmapEntityDef> VisibleLeaves = new List<YmapEntityDef>();
 
@@ -3986,12 +3987,26 @@ public class RenderLodManager
         }
 
         RemoveYmaps.Clear();
+        RemoveYmapsSet.Clear();
         foreach (var kvp in CurrentYmaps)
         {
             YmapFile ymap = null;
             if (!ymaps.TryGetValue(kvp.Key, out ymap) || (ymap != kvp.Value) || (ymap.IsScripted && !ShowScriptedYmaps) || (ymap.LodManagerUpdate))
             {
                 RemoveYmaps.Add(kvp.Key);
+                RemoveYmapsSet.Add(kvp.Value);
+            }
+        }
+        var removedCount = -1; //their child ymaps have to be added again too, to link the entities to their LOD parents
+        while (RemoveYmapsSet.Count > 0 && RemoveYmapsSet.Count != removedCount)
+        {
+            removedCount = RemoveYmapsSet.Count;
+            foreach (var kvp in CurrentYmaps)
+            {
+                if (kvp.Value.Parent != null && RemoveYmapsSet.Contains(kvp.Value.Parent) && RemoveYmapsSet.Add(kvp.Value))
+                {
+                    RemoveYmaps.Add(kvp.Key);
+                }
             }
         }
         foreach (var remYmap in RemoveYmaps)

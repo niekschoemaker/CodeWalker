@@ -84,6 +84,7 @@ namespace CodeWalker.Project
             this.YmapNewEntityMenu = new System.Windows.Forms.ToolStripMenuItem();
             this.YmapNewCarGenMenu = new System.Windows.Forms.ToolStripMenuItem();
             this.YmapNewGrassBatchMenu = new System.Windows.Forms.ToolStripMenuItem();
+            this.YmapLodHierarchyMenu = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripSeparator12 = new System.Windows.Forms.ToolStripSeparator();
             this.YmapAddToProjectMenu = new System.Windows.Forms.ToolStripMenuItem();
             this.YmapRemoveFromProjectMenu = new System.Windows.Forms.ToolStripMenuItem();
@@ -626,6 +627,7 @@ namespace CodeWalker.Project
             this.YmapNewEntityMenu,
             this.YmapNewCarGenMenu,
             this.YmapNewGrassBatchMenu,
+            this.YmapLodHierarchyMenu,
             this.toolStripSeparator12,
             this.YmapAddToProjectMenu,
             this.YmapRemoveFromProjectMenu});
@@ -669,6 +671,14 @@ namespace CodeWalker.Project
             this.YmapNewGrassBatchMenu.Size = new System.Drawing.Size(199, 22);
             this.YmapNewGrassBatchMenu.Text = "New Grass Batch";
             this.YmapNewGrassBatchMenu.Click += new System.EventHandler(this.YmapNewGrassBatchMenu_Click);
+            // 
+            // YmapLodHierarchyMenu
+            // 
+            this.YmapLodHierarchyMenu.Enabled = false;
+            this.YmapLodHierarchyMenu.Name = "YmapLodHierarchyMenu";
+            this.YmapLodHierarchyMenu.Size = new System.Drawing.Size(199, 22);
+            this.YmapLodHierarchyMenu.Text = "LOD Hierarchy...";
+            this.YmapLodHierarchyMenu.Click += new System.EventHandler(this.YmapLodHierarchyMenu_Click);
             // 
             // toolStripSeparator12
             // 
@@ -1854,6 +1864,7 @@ namespace CodeWalker.Project
         private System.Windows.Forms.ToolStripMenuItem ScenarioAddToProjectMenu;
         private System.Windows.Forms.ToolStripMenuItem ScenarioRemoveFromProjectMenu;
         private System.Windows.Forms.ToolStripMenuItem YmapNewGrassBatchMenu;
+        private System.Windows.Forms.ToolStripMenuItem YmapLodHierarchyMenu;
         private System.Windows.Forms.ToolStripMenuItem YtypMloToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem YtypMloNewEntityToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem ToolsNavMeshGeneratorMenu;
