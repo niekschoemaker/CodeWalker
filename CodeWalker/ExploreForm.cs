@@ -2601,6 +2601,20 @@ namespace CodeWalker
                 }
             }
         }
+        /// <summary>
+        /// Search results can have files with the same name, from different archives. Those go in their own folder, since
+        /// importing the XML and its textures depends on the name.
+        /// </summary>
+        /// <param name="names">The paths that are used already. The new one is added to it.</param>
+        private static string GetExportFolder(string folder, string name, HashSet<string> names)
+        {
+            var path = folder;
+            for (int number = 2; !names.Add(path + name); number++)
+            {
+                path = Path.Combine(folder, name + " (" + number.ToString() + ")") + Path.DirectorySeparatorChar;
+            }
+            return path;
+        }
         private void ExportXml()
         {
             var needfolder = false;//need a folder to output ytd XML to, for the texture .dds files
@@ -2668,16 +2682,8 @@ namespace CodeWalker
                     var file = CurrentFiles[idx];
                     if (file.Folder == null)
                     {
-                        //search results can have files with the same name, from different archives. Those go in their own
-                        //folder, since importing the XML and its textures depends on the name.
-                        var outputpath = folderpath;
-                        var number = 1;
-                        while (!names.Add(outputpath + file.Name))
-                        {
-                            number++;
-                            outputpath = Path.Combine(folderpath, file.Name + " (" + number.ToString() + ")") + Path.DirectorySeparatorChar;
-                        }
-                        if (number > 1) Directory.CreateDirectory(outputpath);
+                        var outputpath = GetExportFolder(folderpath, file.Name, names);
+                        if (outputpath != folderpath) Directory.CreateDirectory(outputpath);
 
                         var xml = GetFileXml(file, out var newfn, outputpath, errorAction);
                         if (string.IsNullOrEmpty(xml)) continue;
