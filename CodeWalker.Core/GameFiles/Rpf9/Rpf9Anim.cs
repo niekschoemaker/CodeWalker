@@ -77,11 +77,19 @@ public static class Rpf9Anim
         public string CStr(long o)
         {
             long p = Ptr(o);
-            if (p < 0) return null;
+            if (p < 0) return ShortStr(o);
             int e = (int)p, end = (int)Math.Min(C.Length, p + 1024);
             while (e < end && C[e] != 0) e++;
             if (e >= end || e == p) return null;
             return Encoding.GetEncoding(28591).GetString(C, (int)p, e - (int)p);
+        }
+        /// <summary>names of up to 15 characters are stored in place of the pointer</summary>
+        private string ShortStr(long o)
+        {
+            if (o < 0 || o + 16 > C.Length) return null;
+            int n = C.AsSpan((int)o, 16).IndexOf((byte)0);
+            if (n <= 0 || C.AsSpan((int)o, n).ContainsAnyExceptInRange((byte)0x20, (byte)0x7e)) return null;
+            return Encoding.ASCII.GetString(C, (int)o, n);
         }
         /// <summary>atMap: (key, value ptr) of every entry</summary>
         public List<KeyValuePair<uint, long>> Map(long o)
@@ -128,7 +136,7 @@ public static class Rpf9Anim
         if (c.Length < 0xb0) return false;
         for (int i = 0; i < 8; i++) if (c[i] != 0) return false;
         var n = r.CStr(0x38);
-        return !string.IsNullOrEmpty(n) && r.U16(0x40) == n.Length && r.Ptr(0x48) >= 0 && r.U32(0x50) < 1 << 16;
+        return !string.IsNullOrEmpty(n) && (r.Ptr(0x38) < 0 || r.U16(0x40) == n.Length) && r.Ptr(0x48) >= 0 && r.U32(0x50) < 1 << 16;
     }
 
     // ------------------------------------------------------------------ dictionary

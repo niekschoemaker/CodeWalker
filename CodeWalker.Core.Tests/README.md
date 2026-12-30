@@ -29,6 +29,7 @@ Create `CodeWalker.Core.Tests/testsettings.local.json` (gitignored), or set the 
 {
   "GtaPath": "F:/Games/Rockstar Games/Grand Theft Auto V Legacy", // CODEWALKER_GTA_PATH
   "GtaKey": "<the Key value from CodeWalker's user.config>",       // CODEWALKER_GTA_KEY (optional, faster startup)
+  "Rpf9Path": "<folder with RPF9 archives and their exe>",          // CODEWALKER_RPF9_PATH (optional, for the RPF9 file tests)
   "SampleSize": 20,                                                // CODEWALKER_SAMPLE, 0 = every file
   "MaxFileMB": 0                                                   // CODEWALKER_MAX_FILE_MB, skip bigger files; 0 = no limit
 }

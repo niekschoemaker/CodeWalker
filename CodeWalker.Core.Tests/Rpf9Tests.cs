@@ -114,7 +114,7 @@ public sealed class Rpf9Tests : IDisposable
             var record = records + encryptionRecords + 64 * i;
             if (item.Encrypt)
             {
-                //the first 64 bytes, then 32 of every 96, and the last 16
+                //the first 64 bytes, then 32 of every 96, and the last 48
                 var iv = Bytes(16, 100 + i);
                 U32(record, DataKeyId);
                 toc[record + 4] = 17;
@@ -122,10 +122,10 @@ public sealed class Rpf9Tests : IDisposable
                 U64(record + 24, 64);
                 U64(record + 32, 32);
                 U64(record + 40, 64);
-                U64(record + 48, 16);
+                U64(record + 48, 48);
                 var encrypted = new HashSet<int>(Enumerable.Range(0, 4));
                 for (int b = 4; b < stored.Length / 16; b += 6) { encrypted.Add(b); encrypted.Add(b + 1); }
-                encrypted.Add(stored.Length / 16 - 1);
+                for (int b = Math.Max(stored.Length / 16 - 3, 0); b < stored.Length / 16; b++) encrypted.Add(b);
                 using var aes = Aes.Create();
                 aes.Key = DataKey;
                 foreach (var block in encrypted.Where(b => b < stored.Length / 16))
@@ -206,6 +206,17 @@ public sealed class Rpf9Tests : IDisposable
             Assert.Equal(items[i].Data, rpf.ExtractFile(entry));
         }
         Assert.Equal(5u, rpf.TotalFileCount);
+    }
+
+    [Fact]
+    public void Encrypted_parts_can_overlap_in_small_files()
+    {
+        var items = Enumerable.Range(1, 30).Select(i => new Item("small" + i, 64, Bytes(i * 16, i), Encrypt: true)).ToArray();
+        LoadKeys(items);
+
+        var rpf = Scan(Build(false, items));
+
+        Assert.All(items, item => Assert.Equal(item.Data, rpf.ExtractFile(Find(rpf, $"test.rpf\\{item.Name}.mrf"))));
     }
 
     [Theory]

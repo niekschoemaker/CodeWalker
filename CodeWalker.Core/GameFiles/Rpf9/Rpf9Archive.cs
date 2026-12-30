@@ -245,7 +245,14 @@ internal class Rpf9View
         var segs = new List<long[]> { new[] { 0, Math.Min(a, n) } };
         for (long st = a; st < n && b != 0; st += b + c) segs.Add(new[] { st, Math.Min(st + b, n) });
         if (d != 0) segs.Add(new[] { Math.Max(n - d, 0), n });
-        foreach (var sg in segs) if (sg[1] > sg[0]) Segs.Add(new[] { sg[0] + bas, sg[1] + bas });
+        long done = 0; //in small files the last part overlaps the others, and those bytes are only encrypted once
+        foreach (var sg in segs.OrderBy(sg => sg[0]))
+        {
+            long start = Math.Max(sg[0], done);
+            if (sg[1] <= start) continue;
+            Segs.Add(new[] { start + bas, sg[1] + bas });
+            done = sg[1];
+        }
     }
 
     public byte[] Read(long p, long n, long slack = 0)
