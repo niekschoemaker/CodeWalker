@@ -3113,10 +3113,22 @@ public sealed class ADPCMCodec
         return dataPCM;
     }
 
-    public static byte[] EncodeADPCM(byte[] data, int sampleCount)
+    private static int GetEncodedSize(byte[] data)
     {
+        // Decoding gives 4 bytes for each encoded one, also for the block headers, so there are zeros at the end of the
+        // .wav files that are exported. Those aren't encoded, so the data gets its original size back.
         int size = data.Length / 4;
         if (size % 2048 <= 4) size -= size % 2048; //no room for samples after the header of the last block
+        int samples = (size - (size + 2047) / 2048 * 4) * 2;
+        if (!data.AsSpan(samples * 2).ContainsAnyExcept((byte)0)) return size;
+
+        int bytes = (data.Length + 3) / 4;
+        return bytes + (bytes + 2043) / 2044 * 4;
+    }
+
+    public static byte[] EncodeADPCM(byte[] data, int sampleCount)
+    {
+        int size = GetEncodedSize(data);
         byte[] dataPCM = new byte[size];
 
         int predictor = 0, stepIndex = 0;
@@ -3124,6 +3136,7 @@ public sealed class ADPCMCodec
 
         short readSample()
         {
+            if (readingOffset + 1 >= data.Length) return 0; //samples are encoded in pairs
             var s = Unsafe.ReadUnaligned<short>(ref data[readingOffset]);
             readingOffset += 2;
             return s;
