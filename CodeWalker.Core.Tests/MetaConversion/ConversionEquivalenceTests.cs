@@ -303,7 +303,8 @@ public class ConversionEquivalenceTests
                 failures.Add($"seed {seed}:\n  {string.Join("\n  ", checker.Failures.Take(5))}\n  data: {checker.Data}");
             }
         }
-        Assert.True(failures.Count == 0, "Output differs from ReferenceConversions:\n\n" + string.Join("\n\n", failures));
+        Assert.True(failures.Count == 0,
+            $"Output differs from ReferenceConversions:\n\n{string.Join("\n\n", failures)}");
     }
 
     private sealed class Checker
@@ -317,7 +318,7 @@ public class ConversionEquivalenceTests
             var (a, aError) = Run(actual);
             if (eError != null && aError != null) return;
             if (eError == null && aError == null && e == a) return;
-            Failures.Add($"{call}\n    expected: {e ?? "throws " + eError!.GetType().Name}\n    actual:   {a ?? "throws " + aError!.GetType().Name}");
+            Failures.Add($"{call}\n    expected: {e ?? $"throws {eError!.GetType().Name}"}\n    actual:   {a ?? $"throws {aError!.GetType().Name}"}");
         }
 
         private static (string? Value, Exception? Error) Run(Func<string> f)
@@ -355,6 +356,7 @@ public class ConversionEquivalenceTests
     private static string Dump(Meta meta) => string.Concat(meta.DataBlocks!.Data.Select((b, i) =>
         $"\n    block {i + 1}: type {(uint)b.StructureNameHash:X}, DataLength {b.DataLength}, data {(b.Data is null ? "null" : Convert.ToHexString(b.Data))}"));
 
-    private static string Dump(PsoFile pso) => $"\n    data {Convert.ToHexString(pso.DataSection.Data)}" + string.Concat(pso.DataMapSection.Entries.Select((e, i) =>
-        $"\n    entry {i + 1}: type {(uint)e.NameHash:X}, offset {e.Offset}, length {e.Length}"));
+    private static string Dump(PsoFile pso) =>
+        $"\n    data {Convert.ToHexString(pso.DataSection.Data)}{string.Concat(pso.DataMapSection.Entries.Select((e, i) =>
+            $"\n    entry {i + 1}: type {(uint)e.NameHash:X}, offset {e.Offset}, length {e.Length}"))}";
 }

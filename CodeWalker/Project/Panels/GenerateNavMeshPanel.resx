@@ -118,13 +118,11 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="label2.Text" xml:space="preserve">
-    <value>This tool allows for generating GTAV nav meshes (.ynv) for a specified area.
+    <value>Generates GTAV nav meshes (.ynv) from the collision of an area. It uses the static collision, interiors, props that can't move and water, of the game and of the files in this project.
 
-Generation requires static collision meshes for the area to be loadable by CodeWalker World View. The usual approach to this is to add the collision meshes into a DLC, and then enable mods and DLC.
-The collision material and flags will be used in generating the new nav mesh. Polygons with the "Ped" flag set will be marked as footpaths in the nav meshes, to spawn ambient peds.
-Generated .ynv files will be saved into the project folder and added to the project.
-Note: existing .ynv files in the project folder will be overwritten!
-</value>
+Collision with the "walkable path" flag becomes a footpath, where ambient peds spawn. Collision with "no navmesh" is skipped. Roads come from the vehicle paths.
+Ladders and other links of the old nav mesh are kept where the ground is still there.
+The files are saved in the navmeshes folder of the project and added to the project. Nav meshes next to the area are changed to join the new ones, so use those files too.</value>
   </data>
   <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
   <data name="$this.Icon" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">

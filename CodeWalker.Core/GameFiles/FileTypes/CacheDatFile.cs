@@ -211,7 +211,7 @@ public sealed class CacheDatFile : PackedFile
         MemoryStream s = new MemoryStream();
         DataWriter w = new DataWriter(s, Endianess.LittleEndian);
 
-        w.Write("[VERSION]\n" + Version + "\n");
+        w.Write($"[VERSION]\n{Version}\n");
         while (w.Position < 100) w.Write((byte)0);
 
         WriteString(w, "<fileDates>\n");
@@ -460,8 +460,8 @@ public sealed class BoundsStoreItem : IMetaXmlItem
     public void WriteXml(StringBuilder sb, int indent)
     {
         CacheDatXml.StringTag(sb, indent, "name", CacheDatXml.HashString(Name));
-        CacheDatXml.SelfClosingTag(sb, indent, "bbMin " + FloatUtil.GetVector3XmlString(Min));
-        CacheDatXml.SelfClosingTag(sb, indent, "bbMax " + FloatUtil.GetVector3XmlString(Max));
+        CacheDatXml.SelfClosingTag(sb, indent, $"bbMin {FloatUtil.GetVector3XmlString(Min)}");
+        CacheDatXml.SelfClosingTag(sb, indent, $"bbMax {FloatUtil.GetVector3XmlString(Max)}");
         CacheDatXml.ValueTag(sb, indent, "layer", Layer.ToString());
     }
     public void ReadXml(XmlNode node)
@@ -649,10 +649,14 @@ public sealed class MapDataStoreNode : IMetaXmlItem
         MetaXmlBase.StringTag(sb, indent, "name", MetaXmlBase.HashString(Name));
         MetaXmlBase.StringTag(sb, indent, "parent", MetaXmlBase.HashString(ParentName));
         MetaXmlBase.ValueTag(sb, indent, "contentFlags", ContentFlags.ToString());
-        MetaXmlBase.SelfClosingTag(sb, indent, "streamingExtentsMin " + FloatUtil.GetVector3XmlString(streamingExtentsMin));
-        MetaXmlBase.SelfClosingTag(sb, indent, "streamingExtentsMax " + FloatUtil.GetVector3XmlString(streamingExtentsMax));
-        MetaXmlBase.SelfClosingTag(sb, indent, "entitiesExtentsMin " + FloatUtil.GetVector3XmlString(entitiesExtentsMin));
-        MetaXmlBase.SelfClosingTag(sb, indent, "entitiesExtentsMax " + FloatUtil.GetVector3XmlString(entitiesExtentsMax));
+        MetaXmlBase.SelfClosingTag(sb, indent,
+            $"streamingExtentsMin {FloatUtil.GetVector3XmlString(streamingExtentsMin)}");
+        MetaXmlBase.SelfClosingTag(sb, indent,
+            $"streamingExtentsMax {FloatUtil.GetVector3XmlString(streamingExtentsMax)}");
+        MetaXmlBase.SelfClosingTag(sb, indent,
+            $"entitiesExtentsMin {FloatUtil.GetVector3XmlString(entitiesExtentsMin)}");
+        MetaXmlBase.SelfClosingTag(sb, indent,
+            $"entitiesExtentsMax {FloatUtil.GetVector3XmlString(entitiesExtentsMax)}");
         MetaXmlBase.ValueTag(sb, indent, "unk1", DynamicStreaming.ToString());
         MetaXmlBase.ValueTag(sb, indent, "unk2", ContainsBlockInfo.ToString());
         MetaXmlBase.ValueTag(sb, indent, "unk3", IsParent.ToString());

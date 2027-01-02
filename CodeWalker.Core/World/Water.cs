@@ -14,9 +14,9 @@ public sealed class Water
 {
     public volatile bool Inited = false;
     public GameFileCache GameFileCache;
-    public List<WaterQuad> WaterQuads = new List<WaterQuad>();
-    public List<WaterCalmingQuad> CalmingQuads = new List<WaterCalmingQuad>();
-    public List<WaterWaveQuad> WaveQuads = new List<WaterWaveQuad>();
+    public List<WaterQuad> WaterQuads = new();
+    public List<WaterCalmingQuad> CalmingQuads = new();
+    public List<WaterWaveQuad> WaveQuads = new();
 
     public void Init(GameFileCache gameFileCache)
     {

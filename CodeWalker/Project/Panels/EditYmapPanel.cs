@@ -100,9 +100,9 @@ namespace CodeWalker.Project.Panels
                 var project = ProjectForm?.CurrentProjectFile;
 
                 YmapNameTextBox.Text = md.name.ToString();
-                YmapNameHashLabel.Text = "Hash: " + md.name.Hash.ToString();
+                YmapNameHashLabel.Text = $"Hash: {md.name.Hash}";
                 YmapParentTextBox.Text = md.parent.ToString();
-                YmapParentHashLabel.Text = "Hash: " + md.parent.Hash.ToString();
+                YmapParentHashLabel.Text = $"Hash: {md.parent.Hash}";
                 YmapEntitiesExtentsMinTextBox.Text = FloatUtil.GetVector3String(md.entitiesExtentsMin);
                 YmapEntitiesExtentsMaxTextBox.Text = FloatUtil.GetVector3String(md.entitiesExtentsMax);
                 YmapStreamingExtentsMinTextBox.Text = FloatUtil.GetVector3String(md.streamingExtentsMin);
@@ -353,7 +353,7 @@ namespace CodeWalker.Project.Panels
                 hash = JenkHash.GenHash(name);
                 JenkIndex.Ensure(name);
             }
-            YmapNameHashLabel.Text = "Hash: " + hash.ToString();
+            YmapNameHashLabel.Text = $"Hash: {hash}";
 
             if (Ymap != null)
             {
@@ -380,7 +380,7 @@ namespace CodeWalker.Project.Panels
                 hash = JenkHash.GenHash(name);
                 JenkIndex.Ensure(name);
             }
-            YmapParentHashLabel.Text = "Hash: " + hash.ToString();
+            YmapParentHashLabel.Text = $"Hash: {hash}";
 
             if (hash != 0)
             {

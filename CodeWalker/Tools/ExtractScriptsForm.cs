@@ -130,7 +130,7 @@ namespace CodeWalker.Tools
                 }
                 catch (Exception ex)
                 {
-                    UpdateDumpStatus("Error - " + ex.ToString());
+                    UpdateDumpStatus($"Error - {ex}");
 
                     InProgress = false;
                 }
@@ -148,12 +148,12 @@ namespace CodeWalker.Tools
             }
             if (!Directory.Exists(FolderTextBox.Text))
             {
-                MessageBox.Show("Folder doesn't exist: " + FolderTextBox.Text);
+                MessageBox.Show($"Folder doesn't exist: {FolderTextBox.Text}");
                 return;
             }
             if (!Directory.Exists(OutputFolderTextBox.Text))
             {
-                MessageBox.Show("Folder doesn't exist: " + OutputFolderTextBox.Text);
+                MessageBox.Show($"Folder doesn't exist: {OutputFolderTextBox.Text}");
                 return;
             }
             if (Directory.GetFiles(OutputFolderTextBox.Text, "*.ysc", SearchOption.AllDirectories).Length > 0)
@@ -169,7 +169,7 @@ namespace CodeWalker.Tools
 
             string searchpath = FolderTextBox.Text;
             string outputpath = OutputFolderTextBox.Text;
-            string replpath = searchpath + "\\";
+            string replpath = $"{searchpath}\\";
 
             Task.Run(() =>
             {
@@ -180,7 +180,7 @@ namespace CodeWalker.Tools
                 foreach (string rpfpath in allfiles)
                 {
                     RpfFile rf = new RpfFile(rpfpath, rpfpath.Replace(replpath, ""));
-                    UpdateExtractStatus("Searching " + rf.Name + "...");
+                    UpdateExtractStatus($"Searching {rf.Name}...");
                     rf.ExtractScripts(outputpath, UpdateExtractStatus);
                 }
 
@@ -197,7 +197,7 @@ namespace CodeWalker.Tools
             {
                 if (InvokeRequired)
                 {
-                    Invoke(new Action(() => { UpdateDumpStatus(text); }));
+                    Invoke(() => { UpdateDumpStatus(text); });
                 }
                 else
                 {
@@ -216,7 +216,7 @@ namespace CodeWalker.Tools
             {
                 if (InvokeRequired)
                 {
-                    Invoke(new Action(() => { UpdateExtractStatus(text); }));
+                    Invoke(() => { UpdateExtractStatus(text); });
                 }
                 else
                 {

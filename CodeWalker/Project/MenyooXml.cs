@@ -18,7 +18,7 @@ namespace CodeWalker.Project
 
 
 
-        public List<MenyooXmlPlacement> Placements { get; set; } = new List<MenyooXmlPlacement>();
+        public List<MenyooXmlPlacement> Placements { get; set; } = new();
 
 
         public void Init(string xmlstr)
@@ -194,7 +194,7 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return Type.ToString() + ": " + HashName + ": " + Position.ToString();
+            return $"{Type}: {HashName}: {Position}";
         }
 
     }
@@ -205,7 +205,7 @@ namespace CodeWalker.Project
         public string Value { get; set; }
         public override string ToString()
         {
-            return Name + ": " + Value;
+            return $"{Name}: {Value}";
         }
     }
 

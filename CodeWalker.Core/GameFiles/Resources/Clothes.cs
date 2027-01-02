@@ -1252,8 +1252,8 @@ namespace CodeWalker.GameFiles;
     }
     public void WriteXml(StringBuilder sb, int indent)
     {
-        YldXml.SelfClosingTag(sb, indent, "BBMin " + FloatUtil.GetVector3XmlString(BBMin));
-        YldXml.SelfClosingTag(sb, indent, "BBMax " + FloatUtil.GetVector3XmlString(BBMax));
+        YldXml.SelfClosingTag(sb, indent, $"BBMin {FloatUtil.GetVector3XmlString(BBMin)}");
+        YldXml.SelfClosingTag(sb, indent, $"BBMax {FloatUtil.GetVector3XmlString(BBMax)}");
         YldXml.ValueTag(sb, indent, "Unknown3C", Unknown_3Ch.ToString());
         YldXml.ValueTag(sb, indent, "Unknown4C", Unknown_4Ch.ToString());
         YldXml.ValueTag(sb, indent, "Unknown50", FloatUtil.ToString(Unknown_50h));
@@ -2071,7 +2071,7 @@ namespace CodeWalker.GameFiles;
 
     public void WriteXml(StringBuilder sb, int indent)
     {
-        YldXml.SelfClosingTag(sb, indent, "Weights " + FloatUtil.GetVector4XmlString(Weights));
+        YldXml.SelfClosingTag(sb, indent, $"Weights {FloatUtil.GetVector4XmlString(Weights)}");
         YldXml.ValueTag(sb, indent, "Index0", Index0.ToString());
         YldXml.ValueTag(sb, indent, "Index1", Index1.ToString());
         YldXml.ValueTag(sb, indent, "Index2", Index2.ToString());
@@ -2088,7 +2088,7 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return Weights.ToString() + "   :   " + Index0.ToString() + ", " + Index1.ToString() + ", " + Index2.ToString() + ", " + Index3.ToString();
+        return $"{Weights}   :   {Index0}, {Index1}, {Index2}, {Index3}";
     }
 }
 
@@ -2121,7 +2121,7 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return Unknown_0h.ToString() + ", " + Unknown_2h.ToString() + ", " + Unknown_4h.ToString() + ", " + Unknown_8h.ToString() + ", " + Unknown_Ch.ToString();
+        return $"{Unknown_0h}, {Unknown_2h}, {Unknown_4h}, {Unknown_8h}, {Unknown_Ch}";
     }
 }
 
@@ -2467,7 +2467,7 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return Unknown_0h.ToString() + ", " + Unknown_8h.ToString();
+        return $"{Unknown_0h}, {Unknown_8h}";
     }
 }
 

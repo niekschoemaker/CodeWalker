@@ -39,7 +39,7 @@ public sealed class RpfManager
     {
         IsGen9 = gen9;
 
-        string replpath = folder + "\\";
+        string replpath = $"{folder}\\";
         var sopt = rootOnly ? SearchOption.TopDirectoryOnly : SearchOption.AllDirectories;
         string[] allfiles;
         using (StartupTrace.Phase("RpfManager: find .rpf files")) allfiles = Directory.GetFiles(folder, "*.rpf", sopt);
@@ -234,7 +234,7 @@ public sealed class RpfManager
                 {
                     file.LastError = ex.ToString();
                     file.LastException = ex;
-                    Trace.TraceError(entry.Path + ": " + ex);
+                    Trace.TraceError($"{entry.Path}: {ex}");
                 }
             }
         }
@@ -602,7 +602,7 @@ public sealed class RpfManager
                         {
                             fd = fd[..^4];
                         }
-                        hpath = fd + "/" + hpath;
+                        hpath = $"{fd}/{hpath}";
                         if (parts[pl - 3] != "sfx")
                         { }//no hit
 

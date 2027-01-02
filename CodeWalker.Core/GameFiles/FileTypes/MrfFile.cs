@@ -551,7 +551,7 @@ public sealed class MrfFile : GameFile, PackedFile
                 {
                     foreach (var transition in transitions)
                     {
-                        var conditions = transition.Conditions == null ? "[]" : "[" + string.Join(" & ", transition.Conditions.Select(c => c.ToExpressionString(this))) + "]";
+                        var conditions = transition.Conditions == null ? "[]" : $"[{string.Join(" & ", transition.Conditions.Select(c => c.ToExpressionString(this)))}]";
                         var target = transition.TargetState;
                         w.WriteLine("    n{1} -> n{0} [color = black, xlabel=\"T {2}\"]", n.FileOffset, target.FileOffset, conditions);
                     }
@@ -686,7 +686,7 @@ public sealed class MrfFile : GameFile, PackedFile
             int i = 0;
             foreach (var transition in transitions)
             {
-                var conditions = transition.Conditions == null ? "[]" : "[" + string.Join(" & ", transition.Conditions.Select(c => c.ToExpressionString(this))) + "]";
+                var conditions = transition.Conditions == null ? "[]" : $"[{string.Join(" & ", transition.Conditions.Select(c => c.ToExpressionString(this)))}]";
                 var target = transition.TargetState;
                 w.WriteLine("    S{0} -> S{1} [color = black, xlabel=\"T#{2} {3}\"][ltail=\"clusterS{0}\"][lhead=\"clusterS{1}\"]", from.FileOffset, target.FileOffset, i, conditions);
                 i++;
@@ -1082,7 +1082,7 @@ public enum MrfNodeEventId : ushort // node event IDs are specific to the node t
     public override string ToString()
     {
         return /* FileIndex.ToString() + ":" + FileOffset.ToString() + "+" + FileDataSize.ToString() + ": " +  */
-            NodeType.ToString() + " - " + NodeIndex.ToString() + " - " + Name.ToString();
+            $"{NodeType} - {NodeIndex} - {Name}";
     }
 
     public virtual void ResolveRelativeOffsets(MrfFile mrf)
@@ -1124,7 +1124,7 @@ public enum MrfNodeEventId : ushort // node event IDs are specific to the node t
 
     public override string ToString()
     {
-        return base.ToString() + " - " + Flags.ToString("X8");
+        return $"{base.ToString()} - {Flags:X8}";
     }
 }
 
@@ -1320,14 +1320,8 @@ public enum MrfNodeEventId : ushort // node event IDs are specific to the node t
 
     public override string ToString()
     {
-        return base.ToString() + " - " + Name.ToString()
-               + " - Init:" + InitialNodeOffset.ToString()
-               + " - CC:" + StateChildCount.ToString()
-               + " - TC:" + TransitionCount.ToString()
-               + " - " + StateUnk3.ToString()
-               + " - OnEntry(" + HasEntryParameter.ToString() + "):" + EntryParameterName.ToString()
-               + " - OnExit(" + HasExitParameter.ToString() + "):" + ExitParameterName.ToString()
-               + " - TO:" + TransitionsOffset.ToString();
+        return
+            $"{base.ToString()} - {Name} - Init:{InitialNodeOffset} - CC:{StateChildCount} - TC:{TransitionCount} - {StateUnk3} - OnEntry({HasEntryParameter}):{EntryParameterName} - OnExit({HasExitParameter}):{ExitParameterName} - TO:{TransitionsOffset}";
     }
 }
 
@@ -2134,7 +2128,7 @@ public enum MrfInfluenceOverride
 
     public override string ToString()
     {
-        return Size.ToString() + " bytes";
+        return $"{Size} bytes";
     }
 }
 
@@ -2152,7 +2146,7 @@ public enum MrfInfluenceOverride
 /// </summary>
 [TC(typeof(EXP))] public struct MrfMoveNetworkBit : IMetaXmlItem
 {
-    public static MrfMoveNetworkBit EndMarker => new MrfMoveNetworkBit { Name = 0xFFFFFFFF, BitPosition = 0 };
+    public static MrfMoveNetworkBit EndMarker => new() { Name = 0xFFFFFFFF, BitPosition = 0 };
 
     public MetaHash Name { get; set; }
     public int BitPosition { get; set; }
@@ -2611,7 +2605,8 @@ public enum MrfConditionType : ushort
 
     public override string ToString()
     {
-        return base.ToString() + $" - {{ {nameof(ParameterName)} = {ParameterName}, {nameof(MaxValue)} = {FloatUtil.ToString(MaxValue)}, {nameof(MinValue)} = {FloatUtil.ToString(MinValue)} }}";
+        return
+            $"{base.ToString()} - {{ {nameof(ParameterName)} = {ParameterName}, {nameof(MaxValue)} = {FloatUtil.ToString(MaxValue)}, {nameof(MinValue)} = {FloatUtil.ToString(MinValue)} }}";
     }
 }
 [TC(typeof(EXP))] public abstract class MrfConditionWithParameterAndValueBase : MrfCondition
@@ -2650,7 +2645,8 @@ public enum MrfConditionType : ushort
 
     public override string ToString()
     {
-        return base.ToString() + $" - {{ {nameof(ParameterName)} = {ParameterName}, {nameof(Value)} = {FloatUtil.ToString(Value)} }}";
+        return
+            $"{base.ToString()} - {{ {nameof(ParameterName)} = {ParameterName}, {nameof(Value)} = {FloatUtil.ToString(Value)} }}";
     }
 }
 [TC(typeof(EXP))] public abstract class MrfConditionWithValueBase : MrfCondition
@@ -2684,7 +2680,7 @@ public enum MrfConditionType : ushort
 
     public override string ToString()
     {
-        return base.ToString() + $" - {{ {nameof(Value)} = {FloatUtil.ToString(Value)} }}";
+        return $"{base.ToString()} - {{ {nameof(Value)} = {FloatUtil.ToString(Value)} }}";
     }
 }
 [TC(typeof(EXP))] public abstract class MrfConditionWithParameterAndBoolValueBase : MrfCondition
@@ -2723,7 +2719,7 @@ public enum MrfConditionType : ushort
 
     public override string ToString()
     {
-        return base.ToString() + $" - {{ {nameof(ParameterName)} = {ParameterName}, {nameof(Value)} = {Value} }}";
+        return $"{base.ToString()} - {{ {nameof(ParameterName)} = {ParameterName}, {nameof(Value)} = {Value} }}";
     }
 }
 [TC(typeof(EXP))] public abstract class MrfConditionBitTestBase : MrfCondition
@@ -2774,7 +2770,7 @@ public enum MrfConditionType : ushort
 
     public override string ToString()
     {
-        return base.ToString() + $" - {{ {nameof(BitPosition)} = {BitPosition}, {nameof(Invert)} = {Invert} }}";
+        return $"{base.ToString()} - {{ {nameof(BitPosition)} = {BitPosition}, {nameof(Invert)} = {Invert} }}";
     }
 }
 
@@ -2805,7 +2801,7 @@ public enum MrfConditionType : ushort
 
     public override string ToExpressionString(MrfFile mrf)
     {
-        return (Invert ? "!" : "") + $"trigger({FindBitName(mrf)})";
+        return $"{(Invert ? "!" : "")}trigger({FindBitName(mrf)})";
     }
 }
 [TC(typeof(EXP))] public sealed class MrfConditionMoveNetworkFlag : MrfConditionBitTestBase
@@ -2815,7 +2811,7 @@ public enum MrfConditionType : ushort
 
     public override string ToExpressionString(MrfFile mrf)
     {
-        return (Invert ? "!" : "") + $"flag({FindBitName(mrf)})";
+        return $"{(Invert ? "!" : "")}flag({FindBitName(mrf)})";
     }
 }
 [TC(typeof(EXP))] public sealed class MrfConditionParameterGreaterThan : MrfConditionWithParameterAndValueBase
@@ -2887,7 +2883,7 @@ public enum MrfConditionType : ushort
 
     public override string ToExpressionString(MrfFile mrf)
     {
-        return (Invert ? "!" : "") + $"event('{ParameterName}')";
+        return $"{(Invert ? "!" : "")}event('{ParameterName}')";
     }
 }
 [TC(typeof(EXP))] public sealed class MrfConditionBoolParameterExists : MrfConditionWithParameterAndBoolValueBase
@@ -2899,7 +2895,7 @@ public enum MrfConditionType : ushort
 
     public override string ToExpressionString(MrfFile mrf)
     {
-        return (Invert ? "!" : "") + $"exists('{ParameterName}')";
+        return $"{(Invert ? "!" : "")}exists('{ParameterName}')";
     }
 }
 [TC(typeof(EXP))] public sealed class MrfConditionBoolParameterEquals : MrfConditionWithParameterAndBoolValueBase
@@ -2960,7 +2956,7 @@ public enum MrfConditionType : ushort
 
     public override string ToString()
     {
-        return SourceParameterName.ToString() + " - " + TargetNodeIndex.ToString() + " - " + TargetNodeParameterId.ToString() + " - " + TargetNodeParameterExtraArg.ToString();
+        return $"{SourceParameterName} - {TargetNodeIndex} - {TargetNodeParameterId} - {TargetNodeParameterExtraArg}";
     }
 }
 
@@ -3006,7 +3002,7 @@ public enum MrfConditionType : ushort
 
     public override string ToString()
     {
-        return NodeIndex.ToString() + " - " + NodeEventId.ToString() + " - " + ParameterName.ToString();
+        return $"{NodeIndex} - {NodeEventId} - {ParameterName}";
     }
 }
 
@@ -3057,7 +3053,7 @@ public enum MrfConditionType : ushort
 
     public override string ToString()
     {
-        return TargetParameterName.ToString() + " - " + SourceNodeIndex.ToString() + " - " + SourceNodeParameterId.ToString() + " - " + SourceNodeParameterExtraArg.ToString();
+        return $"{TargetParameterName} - {SourceNodeIndex} - {SourceNodeParameterId} - {SourceNodeParameterExtraArg}";
     }
 }
 
@@ -3189,7 +3185,7 @@ public enum MrfOperatorType : uint
 
     public override string ToString()
     {
-        return Type + " " + FloatUtil.ToString(Value);
+        return $"{Type} {FloatUtil.ToString(Value)}";
     }
 }
 
@@ -3221,7 +3217,7 @@ public enum MrfOperatorType : uint
 
     public override string ToString()
     {
-        return Type + " '" + ParameterName + "'";
+        return $"{Type} '{ParameterName}'";
     }
 }
 
@@ -3317,7 +3313,8 @@ public enum MrfOperatorType : uint
 
     public override string ToString()
     {
-        return Type + " (" + FloatUtil.ToString(Min) + ".." + FloatUtil.ToString(Max) + ") -> [" + string.Join(",", Ranges.AsEnumerable()) + "]";
+        return
+            $"{Type} ({FloatUtil.ToString(Min)}..{FloatUtil.ToString(Max)}) -> [{string.Join(",", Ranges.AsEnumerable())}]";
     }
 }
 
@@ -3361,7 +3358,7 @@ public enum MrfOperatorType : uint
 
     public override string ToString()
     {
-        return FloatUtil.ToString(Percent) + " - (" + FloatUtil.ToString(Min) + ".." + FloatUtil.ToString(Min+Length) + ")";
+        return $"{FloatUtil.ToString(Percent)} - ({FloatUtil.ToString(Min)}..{FloatUtil.ToString(Min + Length)})";
     }
 }
 
@@ -3470,8 +3467,8 @@ public enum MrfOperatorType : uint
 
     public override string ToString()
     {
-        return NodeIndex.ToString() + " - " + NodeParameterId.ToString() + " - " + StackSize.ToString() + " - " + NodeParameterExtraArg.ToString() + " - " +
-               (Operators?.Length ?? 0).ToString() + " operators";
+        return
+            $"{NodeIndex} - {NodeParameterId} - {StackSize} - {NodeParameterExtraArg} - {(Operators?.Length ?? 0)} operators";
     }
 }
     
@@ -3720,7 +3717,7 @@ public enum MrfOperatorType : uint
 
     public override string ToString()
     {
-        return base.ToString() + " - " + FallbackNodeOffset.ToString();
+        return $"{base.ToString()} - {FallbackNodeOffset}";
     }
 }
 
@@ -4533,7 +4530,7 @@ public enum MrfClipContainerType : uint
         
     public override string ToString()
     {
-        return Name.ToString() + " - " + FloatUtil.ToString(Value) + " | " + ValueParameterName.ToString();
+        return $"{Name} - {FloatUtil.ToString(Value)} | {ValueParameterName}";
     }
 }
 
@@ -4634,7 +4631,7 @@ public enum MrfClipContainerType : uint
 
     public override string ToString()
     {
-        return base.ToString() + " - " + NodeParameterName.ToString();
+        return $"{base.ToString()} - {NodeParameterName}";
     }
 }
 

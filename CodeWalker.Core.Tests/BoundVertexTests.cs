@@ -41,12 +41,17 @@ public class BoundVertexTests
             Materials = [new BoundMaterial_s()],
             PolygonMaterialIndices = new byte[100],
         };
-        geometry.Polygons = Enumerable.Range(0, 100).Select(i =>
+        geometry.Polygons = Enumerable.Range(0, 100).Select(BoundPolygon (i) =>
         {
-            var polygon = new BoundPolygonCapsule { capsuleIndex1 = (ushort)(i * 2), capsuleIndex2 = (ushort)(i * 2 + 1), capsuleRadius = 0.1f };
-            polygon.Owner = geometry;
-            polygon.Index = i;
-            return (BoundPolygon)polygon;
+            var polygon = new BoundPolygonCapsule
+            {
+                capsuleIndex1 = (ushort)(i * 2),
+                capsuleIndex2 = (ushort)(i * 2 + 1),
+                capsuleRadius = 0.1f,
+                Owner = geometry,
+                Index = i
+            };
+            return polygon;
         }).ToArray();
         return geometry;
     }

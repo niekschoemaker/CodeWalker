@@ -192,7 +192,7 @@ namespace CodeWalker.Project.Panels
             public override string ToString()
             {
                 if (Entity == null) return Location.ToString();
-                return Location.ToString() + ": " + Entity.ToString();
+                return $"{Location}: {Entity}";
             }
         }
 

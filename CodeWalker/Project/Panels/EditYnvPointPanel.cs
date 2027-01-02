@@ -32,7 +32,7 @@ namespace CodeWalker.Project.Panels
 
         private void UpdateFormTitle()
         {
-            Text = "Nav Point " + YnvPoint.Index.ToString();
+            Text = $"Nav Point {YnvPoint.Index}";
         }
 
 

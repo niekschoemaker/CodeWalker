@@ -87,19 +87,19 @@ public class Renderer
     public bool markerdepthclip = Settings.Default.MarkerDepthClip;
 
 
-    private RenderLodManager LodManager = new RenderLodManager();
+    private RenderLodManager LodManager = new();
 
-    private List<YmapEntityDef> renderworldentities = new List<YmapEntityDef>(); //used when rendering world view.
-    private List<RenderableEntity> renderworldrenderables = new List<RenderableEntity>();
-    private Dictionary<BaseArchetype, Renderable> ArchetypeRenderables = new Dictionary<BaseArchetype, Renderable>();
-    private Dictionary<YmapEntityDef, Renderable> RequiredParents = new Dictionary<YmapEntityDef, Renderable>();
-    private List<YmapEntityDef> RenderEntities = new List<YmapEntityDef>();
+    private List<YmapEntityDef> renderworldentities = new(); //used when rendering world view.
+    private List<RenderableEntity> renderworldrenderables = new();
+    private Dictionary<BaseArchetype, Renderable> ArchetypeRenderables = new();
+    private Dictionary<YmapEntityDef, Renderable> RequiredParents = new();
+    private List<YmapEntityDef> RenderEntities = new();
 
-    public Dictionary<uint, YmapEntityDef> HideEntities = new Dictionary<uint, YmapEntityDef>();//dictionary of entities to hide, for cutscenes to use 
+    public Dictionary<uint, YmapEntityDef> HideEntities = new();//dictionary of entities to hide, for cutscenes to use 
 
     public bool ShowScriptedYmaps = true;
-    public List<YmapFile> VisibleYmaps = new List<YmapFile>();
-    public List<YmapEntityDef> VisibleMlos = new List<YmapEntityDef>();
+    public List<YmapFile> VisibleYmaps = new();
+    public List<YmapEntityDef> VisibleMlos = new();
 
     public rage__eLodType renderworldMaxLOD = rage__eLodType.LODTYPES_DEPTH_ORPHANHD;
     public float renderworldLodDistMult = 1.0f;
@@ -122,8 +122,8 @@ public class Renderer
     public bool rendercollisionmeshlayerdrawable = true;
 
     public bool renderskeletons = false;
-    private List<RenderSkeletonItem> renderskeletonlist = new List<RenderSkeletonItem>();
-    private List<VertexTypePC> skeletonLineVerts = new List<VertexTypePC>();
+    private List<RenderSkeletonItem> renderskeletonlist = new();
+    private List<VertexTypePC> skeletonLineVerts = new();
 
     public bool renderhdtextures = true;
 
@@ -137,37 +137,37 @@ public class Renderer
     public bool renderboundsclip = Settings.Default.BoundsDepthClip;
     public float renderboundsmaxrad = 20000.0f;
     public float renderboundsmaxdist = 10000.0f;
-    public List<MapBox> BoundingBoxes = new List<MapBox>();
-    public List<MapSphere> BoundingSpheres = new List<MapSphere>();
-    public List<MapSphere> HilightSpheres = new List<MapSphere>();
-    public List<MapBox> HilightBoxes = new List<MapBox>();
-    public List<MapBox> SelectionBoxes = new List<MapBox>();
-    public List<MapBox> WhiteBoxes = new List<MapBox>();
-    public List<MapSphere> SelectionSpheres = new List<MapSphere>();
-    public List<MapSphere> WhiteSpheres = new List<MapSphere>();
-    public List<VertexTypePC> SelectionLineVerts = new List<VertexTypePC>();
-    public List<VertexTypePC> SelectionTriVerts = new List<VertexTypePC>();
+    public List<MapBox> BoundingBoxes = new();
+    public List<MapSphere> BoundingSpheres = new();
+    public List<MapSphere> HilightSpheres = new();
+    public List<MapBox> HilightBoxes = new();
+    public List<MapBox> SelectionBoxes = new();
+    public List<MapBox> WhiteBoxes = new();
+    public List<MapSphere> SelectionSpheres = new();
+    public List<MapSphere> WhiteSpheres = new();
+    public List<VertexTypePC> SelectionLineVerts = new();
+    public List<VertexTypePC> SelectionTriVerts = new();
 
 
-    private YmapEntityDef SelectedCarGenEntity = new YmapEntityDef(); //placeholder entity object for drawing cars
+    private YmapEntityDef SelectedCarGenEntity = new(); //placeholder entity object for drawing cars
 
     public DrawableBase SelectedDrawable = null;
-    public Dictionary<DrawableBase, bool> SelectionDrawableDrawFlags = new Dictionary<DrawableBase, bool>();
-    public Dictionary<DrawableModel, bool> SelectionModelDrawFlags = new Dictionary<DrawableModel, bool>();
-    public Dictionary<DrawableGeometry, bool> SelectionGeometryDrawFlags = new Dictionary<DrawableGeometry, bool>();
+    public Dictionary<DrawableBase, bool> SelectionDrawableDrawFlags = new();
+    public Dictionary<DrawableModel, bool> SelectionModelDrawFlags = new();
+    public Dictionary<DrawableGeometry, bool> SelectionGeometryDrawFlags = new();
     public bool SelectionFlagsTestAll = false; //to test all renderables for draw flags; for model form
 
 
 
 
-    public List<RenderedDrawable> RenderedDrawables = new List<RenderedDrawable>(); //queued here for later hit tests...
-    public List<RenderedBoundComposite> RenderedBoundComps = new List<RenderedBoundComposite>();
+    public List<RenderedDrawable> RenderedDrawables = new(); //queued here for later hit tests...
+    public List<RenderedBoundComposite> RenderedBoundComps = new();
     public bool RenderedDrawablesListEnable = false; //whether or not to add rendered drawables to the list
     public bool RenderedBoundCompsListEnable = false; //whether or not to add rendered bound comps to the list
 
 
-    private List<YtdFile> tryGetRenderableSDtxds = new List<YtdFile>();
-    private List<YtdFile> tryGetRenderableHDtxds = new List<YtdFile>();
+    private List<YtdFile> tryGetRenderableSDtxds = new();
+    private List<YtdFile> tryGetRenderableHDtxds = new();
 
 
 
@@ -427,6 +427,10 @@ public class Renderer
 
 
 
+    public void Invalidate(DrawableBase drawable)
+    {
+        _renderableCache.Invalidate(drawable);
+    }
     public void Invalidate(Bounds bounds)
     {
         _renderableCache.Invalidate(bounds);
@@ -3955,15 +3959,16 @@ public class RenderLodManager
     public Camera Camera = null;
     public Vector3 Position = Vector3.Zero;
 
-    public Dictionary<MetaHash, YmapFile> CurrentYmaps = new Dictionary<MetaHash, YmapFile>();
-    private List<MetaHash> RemoveYmaps = new List<MetaHash>();
-    public Dictionary<YmapEntityDef, YmapEntityDef> RootEntities = new Dictionary<YmapEntityDef, YmapEntityDef>();
-    public List<YmapEntityDef> VisibleLeaves = new List<YmapEntityDef>();
+    public Dictionary<MetaHash, YmapFile> CurrentYmaps = new();
+    private List<MetaHash> RemoveYmaps = new();
+    private HashSet<YmapFile> RemoveYmapsSet = new();
+    public Dictionary<YmapEntityDef, YmapEntityDef> RootEntities = new();
+    public List<YmapEntityDef> VisibleLeaves = new();
 
-    public Dictionary<uint, YmapLODLight> LodLightsDict = new Dictionary<uint, YmapLODLight>();
-    public HashSet<YmapEntityDef.LightInstance> VisibleLights = new HashSet<YmapEntityDef.LightInstance>();
-    public HashSet<YmapEntityDef.LightInstance> VisibleLightsPrev = new HashSet<YmapEntityDef.LightInstance>();
-    public HashSet<YmapLODLights> UpdateLodLights = new HashSet<YmapLODLights>();
+    public Dictionary<uint, YmapLODLight> LodLightsDict = new();
+    public HashSet<YmapEntityDef.LightInstance> VisibleLights = new();
+    public HashSet<YmapEntityDef.LightInstance> VisibleLightsPrev = new();
+    public HashSet<YmapLODLights> UpdateLodLights = new();
 
     public void Update(Dictionary<MetaHash, YmapFile> ymaps, Camera camera, float elapsed)
     {
@@ -3986,12 +3991,26 @@ public class RenderLodManager
         }
 
         RemoveYmaps.Clear();
+        RemoveYmapsSet.Clear();
         foreach (var kvp in CurrentYmaps)
         {
             YmapFile ymap = null;
             if (!ymaps.TryGetValue(kvp.Key, out ymap) || (ymap != kvp.Value) || (ymap.IsScripted && !ShowScriptedYmaps) || (ymap.LodManagerUpdate))
             {
                 RemoveYmaps.Add(kvp.Key);
+                RemoveYmapsSet.Add(kvp.Value);
+            }
+        }
+        var removedCount = -1; //their child ymaps have to be added again too, to link the entities to their LOD parents
+        while (RemoveYmapsSet.Count > 0 && RemoveYmapsSet.Count != removedCount)
+        {
+            removedCount = RemoveYmapsSet.Count;
+            foreach (var kvp in CurrentYmaps)
+            {
+                if (kvp.Value.Parent != null && RemoveYmapsSet.Contains(kvp.Value.Parent) && RemoveYmapsSet.Add(kvp.Value))
+                {
+                    RemoveYmaps.Add(kvp.Key);
+                }
             }
         }
         foreach (var remYmap in RemoveYmaps)

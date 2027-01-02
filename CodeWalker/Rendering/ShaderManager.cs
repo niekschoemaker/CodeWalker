@@ -55,9 +55,9 @@ namespace CodeWalker.Rendering
 
         public bool shadows = Settings.Default.Shadows;
         public Shadowmap? Shadowmap { get; set; }
-        List<RenderableGeometryInst> shadowcasters = new List<RenderableGeometryInst>();
-        List<RenderableGeometryInst> shadowbatch = new List<RenderableGeometryInst>();
-        List<ShaderBatch> shadowbatches = new List<ShaderBatch>();
+        List<RenderableGeometryInst> shadowcasters = new();
+        List<RenderableGeometryInst> shadowbatch = new();
+        List<ShaderBatch> shadowbatches = new();
         int shadowcastercount = 0; //total casters rendered
 
         public bool deferred = Settings.Default.Deferred;
@@ -69,14 +69,14 @@ namespace CodeWalker.Rendering
         private bool disposed = false;
 
 
-        public List<ShaderRenderBucket> RenderBuckets = new List<ShaderRenderBucket>();
-        public List<RenderableBoundGeometryInst> RenderBoundGeoms = new List<RenderableBoundGeometryInst>();
-        public List<RenderableInstanceBatchInst> RenderInstBatches = new List<RenderableInstanceBatchInst>();
-        public List<RenderableLightInst> RenderLights = new List<RenderableLightInst>();
-        public List<RenderableLODLights> RenderLODLights = new List<RenderableLODLights>();
-        public List<RenderableDistantLODLights> RenderDistLODLights = new List<RenderableDistantLODLights>();
-        public List<RenderablePathBatch> RenderPathBatches = new List<RenderablePathBatch>();
-        public List<RenderableWaterQuad> RenderWaterQuads = new List<RenderableWaterQuad>();
+        public List<ShaderRenderBucket> RenderBuckets = new();
+        public List<RenderableBoundGeometryInst> RenderBoundGeoms = new();
+        public List<RenderableInstanceBatchInst> RenderInstBatches = new();
+        public List<RenderableLightInst> RenderLights = new();
+        public List<RenderableLODLights> RenderLODLights = new();
+        public List<RenderableDistantLODLights> RenderDistLODLights = new();
+        public List<RenderablePathBatch> RenderPathBatches = new();
+        public List<RenderableWaterQuad> RenderWaterQuads = new();
 
         public bool AnisotropicFiltering = true;
         public WorldRenderMode RenderMode = WorldRenderMode.Default;
@@ -88,7 +88,7 @@ namespace CodeWalker.Rendering
         public float CurrentElapsedTime = 0;
 
         private Camera Camera;
-        public ShaderGlobalLights GlobalLights = new ShaderGlobalLights();
+        public ShaderGlobalLights GlobalLights = new();
         public bool PathsDepthClip = true;//false;//
 
         private GameFileCache GameFileCache;
@@ -1050,26 +1050,26 @@ namespace CodeWalker.Rendering
 
         public override string ToString()
         {
-            return ShaderFile.ToString() + ": " + ShaderName.ToString();
+            return $"{ShaderFile}: {ShaderName}";
         }
     }
     public class ShaderRenderBucket
     {
         public int Index;
-        public Dictionary<ShaderKey, ShaderBatch> Batches = new Dictionary<ShaderKey, ShaderBatch>();
+        public Dictionary<ShaderKey, ShaderBatch> Batches = new();
 
-        public List<ShaderBatch> BasicBatches = new List<ShaderBatch>();
-        public List<ShaderBatch> DecalBatches = new List<ShaderBatch>();
-        public List<ShaderBatch> WaterBatches = new List<ShaderBatch>();
-        public List<ShaderBatch> Water2Batches = new List<ShaderBatch>();
-        public List<ShaderBatch> AlphaBatches = new List<ShaderBatch>();
-        public List<ShaderBatch> GlassBatches = new List<ShaderBatch>();
-        public List<ShaderBatch> CutoutBatches = new List<ShaderBatch>();
-        public List<ShaderBatch> TerrainBatches = new List<ShaderBatch>();
-        public List<ShaderBatch> TreesLodBatches = new List<ShaderBatch>();
-        public List<ShaderBatch> CableBatches = new List<ShaderBatch>();
-        public List<ShaderBatch> ClothBatches = new List<ShaderBatch>();
-        public List<ShaderBatch> VehicleBatches = new List<ShaderBatch>();
+        public List<ShaderBatch> BasicBatches = new();
+        public List<ShaderBatch> DecalBatches = new();
+        public List<ShaderBatch> WaterBatches = new();
+        public List<ShaderBatch> Water2Batches = new();
+        public List<ShaderBatch> AlphaBatches = new();
+        public List<ShaderBatch> GlassBatches = new();
+        public List<ShaderBatch> CutoutBatches = new();
+        public List<ShaderBatch> TerrainBatches = new();
+        public List<ShaderBatch> TreesLodBatches = new();
+        public List<ShaderBatch> CableBatches = new();
+        public List<ShaderBatch> ClothBatches = new();
+        public List<ShaderBatch> VehicleBatches = new();
 
 
         public ShaderRenderBucket(int index)
@@ -1410,7 +1410,7 @@ namespace CodeWalker.Rendering
     public class ShaderBatch
     {
         public ShaderKey Key;
-        public List<RenderableGeometryInst> Geometries = new List<RenderableGeometryInst>();
+        public List<RenderableGeometryInst> Geometries = new();
 
         public ShaderBatch(ShaderKey key)
         {

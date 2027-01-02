@@ -23,15 +23,15 @@ public sealed class Timecycle
     public float moon_wobble_freq { get; set; }
     public float moon_wobble_amp { get; set; }
     public float moon_wobble_offset { get; set; }
-    public List<TimecycleSample> Samples { get; set; } = new List<TimecycleSample>();
-    public List<string> Regions { get; set; } = new List<string>();
+    public List<TimecycleSample> Samples { get; set; } = new();
+    public List<string> Regions { get; set; } = new();
 
     public float CurrentHour { get; set; } = 0;
     public int CurrentSampleIndex { get; set; } = 0;
     public float CurrentSampleBlend { get; set; } = 1.0f;
     public float NextSampleBlend { get; set; } = 0.0f;
-    public Vector3 CurrentSunDirection { get; set; } = new Vector3(0, 0, 1);
-    public Vector3 CurrentMoonDirection { get; set; } = new Vector3(0, 0, -1);
+    public Vector3 CurrentSunDirection { get; set; } = new(0, 0, 1);
+    public Vector3 CurrentMoonDirection { get; set; } = new(0, 0, -1);
 
     public void Init(GameFileCache gameFileCache)
     {

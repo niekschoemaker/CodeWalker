@@ -42,7 +42,7 @@ namespace CodeWalker.Project.Panels
 
         private void UpdateFormTitle()
         {
-            Text = "LodLight: " + (CurrentLodLight?.Index.ToString() ?? "(none)");
+            Text = $"LodLight: {(CurrentLodLight?.Index.ToString() ?? "(none)")}";
         }
 
 
@@ -245,10 +245,10 @@ namespace CodeWalker.Project.Panels
                     var wf = ProjectForm.WorldForm;
                     if (wf != null)
                     {
-                        wf.BeginInvoke(new Action(() =>
+                        wf.BeginInvoke(() =>
                         {
                             wf.SetWidgetPosition(CurrentLodLight.Position, true);
-                        }));
+                        });
                     }
                 }
             }
@@ -270,10 +270,10 @@ namespace CodeWalker.Project.Panels
                     var wf = ProjectForm.WorldForm;
                     if (wf != null)
                     {
-                        wf.BeginInvoke(new Action(() =>
+                        wf.BeginInvoke(() =>
                         {
                             wf.SetWidgetRotation(CurrentLodLight.Orientation, true);
-                        }));
+                        });
                     }
                 }
             }

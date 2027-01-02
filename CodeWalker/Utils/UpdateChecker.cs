@@ -68,7 +68,7 @@ public static class UpdateChecker
             catch (Exception ex)
             {
                 // e.g. no internet connection; not worth bothering the user with
-                Trace.TraceWarning("Checking for updates failed: " + ex);
+                Trace.TraceWarning($"Checking for updates failed: {ex}");
             }
         };
     }
@@ -119,8 +119,8 @@ public static class UpdateChecker
         }
         catch (Exception ex)
         {
-            Trace.TraceError("Installing the update failed: " + ex);
-            MessageBox.Show("The update could not be installed.\n" + ex.Message, "CodeWalker update", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            Trace.TraceError($"Installing the update failed: {ex}");
+            MessageBox.Show($"The update could not be installed.\n{ex.Message}", "CodeWalker update", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -195,7 +195,7 @@ public static class UpdateChecker
             catch (Exception ex)
             {
                 if (cancellation.IsCancellationRequested) return;
-                Trace.TraceError("Downloading the update failed: " + ex);
+                Trace.TraceError($"Downloading the update failed: {ex}");
                 if (downloadPage.BoundDialog != null) downloadPage.Navigate(new TaskDialogPage
                 {
                     Caption = "CodeWalker update",
@@ -248,7 +248,7 @@ public static class UpdateChecker
     {
         while (GetOtherProcesses() is { Count: > 0 } others)
         {
-            var message = "Close these programs to install the update:\n\n" + string.Join("\n", others);
+            var message = $"Close these programs to install the update:\n\n{string.Join("\n", others)}";
             if (MessageBox.Show(owner, message, "CodeWalker update", MessageBoxButtons.RetryCancel, MessageBoxIcon.Warning) != DialogResult.Retry)
             {
                 return false;

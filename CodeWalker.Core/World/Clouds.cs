@@ -18,7 +18,7 @@ public sealed class Clouds
     public Weather Weather;
     public Timecycle Timecycle;
     public Dictionary<string, CloudAnimSetting> AnimSettings { get; set; }
-    public CloudAnimOverrides AnimOverrides = new CloudAnimOverrides();
+    public CloudAnimOverrides AnimOverrides = new();
 
     public CloudHatManager HatManager;
     public CloudSettingsMap SettingsMap;
@@ -314,18 +314,18 @@ public sealed class CloudSettingsMap
 public sealed class CloudSettingsMapItem
 {
     public string Name { get; set; }
-    public CloudSettingsMapCloudList CloudList { get; set; } = new CloudSettingsMapCloudList();
-    public CloudSettingsMapKeyData CloudColor { get; set; } = new CloudSettingsMapKeyData();
-    public CloudSettingsMapKeyData CloudLightColor { get; set; } = new CloudSettingsMapKeyData();
-    public CloudSettingsMapKeyData CloudAmbientColor { get; set; } = new CloudSettingsMapKeyData();
-    public CloudSettingsMapKeyData CloudSkyColor { get; set; } = new CloudSettingsMapKeyData();
-    public CloudSettingsMapKeyData CloudBounceColor { get; set; } = new CloudSettingsMapKeyData();
-    public CloudSettingsMapKeyData CloudEastColor { get; set; } = new CloudSettingsMapKeyData();
-    public CloudSettingsMapKeyData CloudWestColor { get; set; } = new CloudSettingsMapKeyData();
-    public CloudSettingsMapKeyData CloudScaleFillColors { get; set; } = new CloudSettingsMapKeyData();
-    public CloudSettingsMapKeyData CloudDensityShift_Scale_ScatteringConst_Scale { get; set; } = new CloudSettingsMapKeyData();
-    public CloudSettingsMapKeyData CloudPiercingLightPower_Strength_NormalStrength_Thickness { get; set; } = new CloudSettingsMapKeyData();
-    public CloudSettingsMapKeyData CloudScaleDiffuseFillAmbient_WrapAmount { get; set; } = new CloudSettingsMapKeyData();
+    public CloudSettingsMapCloudList CloudList { get; set; } = new();
+    public CloudSettingsMapKeyData CloudColor { get; set; } = new();
+    public CloudSettingsMapKeyData CloudLightColor { get; set; } = new();
+    public CloudSettingsMapKeyData CloudAmbientColor { get; set; } = new();
+    public CloudSettingsMapKeyData CloudSkyColor { get; set; } = new();
+    public CloudSettingsMapKeyData CloudBounceColor { get; set; } = new();
+    public CloudSettingsMapKeyData CloudEastColor { get; set; } = new();
+    public CloudSettingsMapKeyData CloudWestColor { get; set; } = new();
+    public CloudSettingsMapKeyData CloudScaleFillColors { get; set; } = new();
+    public CloudSettingsMapKeyData CloudDensityShift_Scale_ScatteringConst_Scale { get; set; } = new();
+    public CloudSettingsMapKeyData CloudPiercingLightPower_Strength_NormalStrength_Thickness { get; set; } = new();
+    public CloudSettingsMapKeyData CloudScaleDiffuseFillAmbient_WrapAmount { get; set; } = new();
 
     public void Init(XmlNode xml)
     {

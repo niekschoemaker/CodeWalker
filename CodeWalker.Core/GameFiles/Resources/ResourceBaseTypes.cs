@@ -469,7 +469,7 @@ public abstract class ListBase<T> : ResourceSystemBlock, ICustomTypeDescriptor, 
         private ListBase<T> collection = null;
         private int index = -1;
 
-        public ListBasePropertyDescriptor(ListBase<T> coll, int i) : base("#" + i.ToString(), null)
+        public ListBasePropertyDescriptor(ListBase<T> coll, int i) : base($"#{i}", null)
         {
             collection = coll;
             index = i;
@@ -512,7 +512,7 @@ public abstract class ListBase<T> : ResourceSystemBlock, ICustomTypeDescriptor, 
 
         public override string Name
         {
-            get { return "#" + index.ToString(); }
+            get { return $"#{index}"; }
         }
 
         public override Type PropertyType
@@ -904,7 +904,7 @@ public sealed class ResourceSimpleList64_s<T> : ResourceSystemBlock, IResourceNo
 
     public override string ToString()
     {
-        return "(Count: " + EntriesCount.ToString() + ")";
+        return $"(Count: {EntriesCount})";
     }
 }
 [TypeConverter(typeof(ExpandableObjectConverter))] public sealed class ResourceSimpleList64_ushort : ResourceSystemBlock, IResourceNoCacheBlock
@@ -982,7 +982,7 @@ public sealed class ResourceSimpleList64_s<T> : ResourceSystemBlock, IResourceNo
 
     public override string ToString()
     {
-        return "(Count: " + EntriesCount.ToString() + ")";
+        return $"(Count: {EntriesCount})";
     }
 }
 [TypeConverter(typeof(ExpandableObjectConverter))] public sealed class ResourceSimpleList64_uint : ResourceSystemBlock, IResourceNoCacheBlock
@@ -1060,7 +1060,7 @@ public sealed class ResourceSimpleList64_s<T> : ResourceSystemBlock, IResourceNo
 
     public override string ToString()
     {
-        return "(Count: " + EntriesCount.ToString() + ")";
+        return $"(Count: {EntriesCount})";
     }
 }
 [TypeConverter(typeof(ExpandableObjectConverter))] public sealed class ResourceSimpleList64_ulong : ResourceSystemBlock, IResourceNoCacheBlock
@@ -1138,7 +1138,7 @@ public sealed class ResourceSimpleList64_s<T> : ResourceSystemBlock, IResourceNo
 
     public override string ToString()
     {
-        return "(Count: " + EntriesCount.ToString() + ")";
+        return $"(Count: {EntriesCount})";
     }
 }
 [TypeConverter(typeof(ExpandableObjectConverter))] public sealed class ResourceSimpleList64_float : ResourceSystemBlock, IResourceNoCacheBlock
@@ -1216,12 +1216,12 @@ public sealed class ResourceSimpleList64_s<T> : ResourceSystemBlock, IResourceNo
 
     public override string ToString()
     {
-        return "(Count: " + EntriesCount.ToString() + ")";
+        return $"(Count: {EntriesCount})";
     }
 }
 
 
-[TypeConverter(typeof(ExpandableObjectConverter))] public sealed class ResourcePointerArray64<T> : ResourceSystemBlock, IList<T>, IResourceBlock<int> where T : IResourceSystemBlock, new()
+[TypeConverter(typeof(ExpandableObjectConverter))] public sealed class ResourcePointerArray64<T> : ResourceSystemBlock, IList<T>, IResourceBlock<int> where T : class, IResourceSystemBlock, new()
 {
 
     public int GetNonEmptyNumber()
@@ -1237,7 +1237,11 @@ public sealed class ResourceSimpleList64_s<T> : ResourceSystemBlock, IResourceNo
 
 
     public ulong[]? DataPointers { get; set; }
-    public T[]? DataItems { get; set; }
+
+    /// <summary>
+    /// The items, where null is an empty slot: normal in hash tables, padded arrays and the bounds of a yft.
+    /// </summary>
+    public T?[]? DataItems { get; set; }
 
     public bool ManualReferenceOverride = false;//use this if the items are embedded in something else
 
@@ -1375,7 +1379,7 @@ public sealed class ResourceSimpleList64_s<T> : ResourceSystemBlock, IResourceNo
 
 }
 
-[TypeConverter(typeof(ExpandableObjectConverter))] public sealed class ResourcePointerList64<T> : ResourceSystemBlock, IList<T> where T : IResourceSystemBlock, new()
+[TypeConverter(typeof(ExpandableObjectConverter))] public sealed class ResourcePointerList64<T> : ResourceSystemBlock, IList<T> where T : class, IResourceSystemBlock, new()
 {
     public override long BlockLength => 16;
 
@@ -1388,7 +1392,9 @@ public sealed class ResourceSimpleList64_s<T> : ResourceSystemBlock, IResourceNo
     //public ResourcePointerArray64<T> Entries;
 
     public ulong[]? DataPointers { get; private set; }
-    public T[]? DataItems { get; set; }
+
+    /// <summary>The items, where null is an empty slot, as in the embedded textures of some yft files.</summary>
+    public T?[]? DataItems { get; set; }
 
     public bool ManualCountOverride = false; //use this to manually specify the count
     public bool ManualReferenceOverride = false; //use this if the items are embedded in something else

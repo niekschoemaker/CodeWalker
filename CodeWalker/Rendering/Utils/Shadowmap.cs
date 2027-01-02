@@ -25,7 +25,7 @@ namespace CodeWalker.Rendering
         ID3D11DepthStencilState DepthRenderDS;
         Viewport DepthRenderVP;
         GpuVarsBuffer<ShadowmapVars> ShadowVars;
-        RenderTargetSwitch RTS = new RenderTargetSwitch();
+        RenderTargetSwitch RTS = new();
         public List<ShadowmapCascade> Cascades;
         Matrix4x4 SceneCamView;
         Matrix4x4 LightView;
@@ -405,14 +405,14 @@ namespace CodeWalker.Rendering
 
         static readonly Vector3[] vExtentsMap =
         {
-            new Vector3(1.0f, 1.0f, -1.0f),
-            new Vector3( -1.0f, 1.0f, -1.0f ),
-            new Vector3(1.0f, -1.0f, -1.0f ),
-            new Vector3( -1.0f, -1.0f, -1.0f ),
-            new Vector3( 1.0f, 1.0f, 1.0f ),
-            new Vector3( -1.0f, 1.0f, 1.0f ),
-            new Vector3( 1.0f, -1.0f, 1.0f ),
-            new Vector3( -1.0f, -1.0f, 1.0f )
+            new(1.0f, 1.0f, -1.0f),
+            new( -1.0f, 1.0f, -1.0f ),
+            new(1.0f, -1.0f, -1.0f ),
+            new( -1.0f, -1.0f, -1.0f ),
+            new( 1.0f, 1.0f, 1.0f ),
+            new( -1.0f, 1.0f, 1.0f ),
+            new( 1.0f, -1.0f, 1.0f ),
+            new( -1.0f, -1.0f, 1.0f )
         };
         void CreateAABBPoints(ref Vector4[] vAABBPoints, Vector3 vCenter, Vector3 vExtents)
         {
@@ -429,12 +429,12 @@ namespace CodeWalker.Rendering
         static readonly Vector4[] HomogeneousPoints =
         {
             // Corners of the projection frustum in homogeneous space.
-            new Vector4( 1.0f,  0.0f, 1.0f, 1.0f ),   // right (at far plane)
-            new Vector4( -1.0f,  0.0f, 1.0f, 1.0f ),   // left
-		    new Vector4( 0.0f,  1.0f, 1.0f, 1.0f ),   // top
-		    new Vector4( 0.0f, -1.0f, 1.0f, 1.0f ),   // bottom
-		    new Vector4( 0.0f, 0.0f, 0.0f, 1.0f ),     // near
-		    new Vector4( 0.0f, 0.0f, 1.0f, 1.0f )      // far
+            new( 1.0f,  0.0f, 1.0f, 1.0f ),   // right (at far plane)
+            new( -1.0f,  0.0f, 1.0f, 1.0f ),   // left
+		    new( 0.0f,  1.0f, 1.0f, 1.0f ),   // top
+		    new( 0.0f, -1.0f, 1.0f, 1.0f ),   // bottom
+		    new( 0.0f, 0.0f, 0.0f, 1.0f ),     // near
+		    new( 0.0f, 0.0f, 1.0f, 1.0f )      // far
 	    };
         void ComputeFrustumFromProjection(out ShadowmapFrustum sf, Matrix4x4 pProjection)
         {

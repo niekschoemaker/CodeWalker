@@ -16,8 +16,8 @@ namespace CodeWalker.Utils
         public static readonly string OutputPath = Environment.GetEnvironmentVariable("CODEWALKER_EXPLORER_BENCHMARK");
         public static bool Enabled => !string.IsNullOrEmpty(OutputPath);
 
-        private static readonly object SyncRoot = new object();
-        private static readonly List<Stage> Stages = new List<Stage>();
+        private static readonly object SyncRoot = new();
+        private static readonly List<Stage> Stages = new();
         private static double usableMs;
 
         private sealed record Stage(string Name, double Ms, double AllocatedMB, int Gen0, int Gen1, int Gen2);

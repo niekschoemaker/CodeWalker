@@ -45,7 +45,7 @@ namespace CodeWalker.Tools
         {
             GTAFolder.UpdateGTAFolder(false);
             FolderTextBox.Text = GTAFolder.CurrentGTAFolder;
-            ExeTextBox.Text = GTAFolder.CurrentGTAFolder + @"\GTA5.exe";
+            ExeTextBox.Text = $@"{GTAFolder.CurrentGTAFolder}\GTA5.exe";
         }
 
         private void ExeBrowseButton_Click(object sender, EventArgs e)
@@ -69,7 +69,7 @@ namespace CodeWalker.Tools
             {
                 if (InvokeRequired)
                 {
-                    Invoke(new Action(() => { UpdateStatus(text); }));
+                    Invoke(() => { UpdateStatus(text); });
                 }
                 else
                 {
@@ -118,7 +118,7 @@ namespace CodeWalker.Tools
 
                     UpdateStatus("Saving found keys...");
 
-                    Settings.Default.Key = Convert.ToBase64String(GTA5Keys.PC_AES_KEY);
+                    Settings.Default.Key = Convert.ToBase64String(GTA5Keys.PcAesKey);
                     Settings.Default.Save();
                     //GTA5Keys.SaveToPath();
 
@@ -128,7 +128,7 @@ namespace CodeWalker.Tools
                 }
                 catch (Exception ex)
                 {
-                    UpdateStatus("Error - " + ex.ToString());
+                    UpdateStatus($"Error - {ex}");
 
                     InProgress = false;
                 }

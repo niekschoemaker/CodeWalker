@@ -40,7 +40,7 @@ namespace CodeWalker.GameFiles;
     public RbfStructure current { get; set; }
     public Stack<RbfStructure> stack { get; set; }
     public List<RbfEntryDescription> descriptors { get; set; }
-    public Dictionary<string, int> outDescriptors { get; private set; } = new Dictionary<string, int>();
+    public Dictionary<string, int> outDescriptors { get; private set; } = new();
 
 
     public void Load(byte[] data)
@@ -74,7 +74,7 @@ namespace CodeWalker.GameFiles;
             {
                 var b = reader.ReadByte();
                 if (b != 0xFF)
-                    throw new Exception("Expected 0xFF but was " + b.ToString("X2"));
+                    throw new Exception($"Expected 0xFF but was {b:X2}");
 
                 if (stack.Count > 0)
                 {
@@ -91,7 +91,7 @@ namespace CodeWalker.GameFiles;
             {
                 var b = reader.ReadByte();
                 if (b != 0xFF)
-                    throw new Exception("Expected 0xFF but was " + b.ToString("X2"));
+                    throw new Exception($"Expected 0xFF but was {b:X2}");
 
                 var dataLength = reader.ReadInt32();
                 var data = reader.ReadBytes(dataLength);
@@ -290,7 +290,7 @@ namespace CodeWalker.GameFiles;
 {
     public string Name { get; set; }
     public int Type { get; set; }
-    public override string ToString() { return Name + ": " + Type.ToString(); }
+    public override string ToString() { return $"{Name}: {Type}"; }
 }
 [TypeConverter(typeof(ExpandableObjectConverter))] public interface IRbfType
 {
@@ -310,7 +310,7 @@ namespace CodeWalker.GameFiles;
         writer.Write(Value.Length);
         writer.Write(Value);
     }
-    public override string ToString() { return Name + ": " + Value.ToString(); }
+    public override string ToString() { return $"{Name}: {Value}"; }
 }
 [TypeConverter(typeof(ExpandableObjectConverter))] public sealed class RbfUint32 : IRbfType
 {
@@ -322,7 +322,7 @@ namespace CodeWalker.GameFiles;
         file.WriteRecordId(this, writer);
         writer.Write(Value);
     }
-    public override string ToString() { return Name + ": " + Value.ToString(); }
+    public override string ToString() { return $"{Name}: {Value}"; }
 }
 [TypeConverter(typeof(ExpandableObjectConverter))] public sealed class RbfBoolean : IRbfType
 {
@@ -333,7 +333,7 @@ namespace CodeWalker.GameFiles;
     {
         file.WriteRecordId(this, writer);
     }
-    public override string ToString() { return Name + ": " + Value.ToString(); }
+    public override string ToString() { return $"{Name}: {Value}"; }
 }
 [TypeConverter(typeof(ExpandableObjectConverter))] public sealed class RbfFloat : IRbfType
 {
@@ -345,7 +345,7 @@ namespace CodeWalker.GameFiles;
         file.WriteRecordId(this, writer);
         writer.Write(Value);
     }
-    public override string ToString() { return Name + ": " + Value.ToString(); }
+    public override string ToString() { return $"{Name}: {Value}"; }
 }
 [TypeConverter(typeof(ExpandableObjectConverter))] public sealed class RbfFloat3 : IRbfType
 {
@@ -374,16 +374,16 @@ namespace CodeWalker.GameFiles;
         writer.Write((short)Value.Length);
         writer.Write(Encoding.ASCII.GetBytes(Value));
     }
-    public override string ToString() { return Name + ": " + Value.ToString(); }
+    public override string ToString() { return $"{Name}: {Value}"; }
 }
 [TypeConverter(typeof(ExpandableObjectConverter))] public sealed class RbfStructure : IRbfType
 {
     public string Name { get; set; }
-    public List<IRbfType> Children { get; set; } = new List<IRbfType>();
-    public List<IRbfType> Attributes { get; set; } = new List<IRbfType>();
+    public List<IRbfType> Children { get; set; } = new();
+    public List<IRbfType> Attributes { get; set; } = new();
     internal int PendingAttributes { get; set; }
     public byte DataType => 0;
-    public override string ToString() { return Name + ": {" + Children.Count.ToString() + "}"; }
+    public override string ToString() { return $"{Name}: {{{Children.Count}}}"; }
     public IRbfType FindChild(string name)
     {
         foreach (var child in Children)

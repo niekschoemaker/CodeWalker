@@ -105,7 +105,7 @@ namespace CodeWalker.Project.Panels
                 EntityAddToProjectButton.Enabled = CurrentEntity.Ymap != null ? !ProjectForm.YmapExistsInProject(CurrentEntity.Ymap) : !ProjectForm.YtypExistsInProject(CurrentEntity.MloParent?.Archetype?.Ytyp);
                 EntityDeleteButton.Enabled = !EntityAddToProjectButton.Enabled;
                 EntityArchetypeTextBox.Text = e.archetypeName.ToString();
-                EntityArchetypeHashLabel.Text = "# " + e.archetypeName.Hash.ToString();
+                EntityArchetypeHashLabel.Text = $"# {e.archetypeName.Hash}";
                 EntityFlagsTextBox.Text = e.flags.ToString();
                 EntityGuidTextBox.Text = e.guid.ToString();
                 EntityPositionTextBox.Text = FloatUtil.GetVector3String(e.position);
@@ -252,7 +252,7 @@ namespace CodeWalker.Project.Panels
                 hash = JenkHash.GenHash(name);
                 JenkIndex.Ensure(name);
             }
-            EntityArchetypeHashLabel.Text = "# " + hash.ToString();
+            EntityArchetypeHashLabel.Text = $"# {hash}";
 
             var arch = ProjectForm.GameFileCache.GetArchetype(hash);
             if (arch == null)
@@ -394,10 +394,10 @@ namespace CodeWalker.Project.Panels
                     var wf = ProjectForm.WorldForm;
                     if (wf != null)
                     {
-                        wf.BeginInvoke(new Action(() =>
+                        wf.BeginInvoke(() =>
                         {
                             wf.SetWidgetPosition(CurrentEntity.WidgetPosition, true);
-                        }));
+                        });
                     }
                 }
             }
@@ -416,10 +416,10 @@ namespace CodeWalker.Project.Panels
                     CurrentEntity.SetOrientationRaw(q);
                     ProjectItemChanged();
                     var wf = ProjectForm.WorldForm;
-                    wf?.BeginInvoke(new Action(() =>
+                    wf?.BeginInvoke(() =>
                     {
                         wf.SetWidgetRotation(CurrentEntity.WidgetOrientation, true);
-                    }));
+                    });
                 }
             }
 
@@ -442,10 +442,10 @@ namespace CodeWalker.Project.Panels
                     var wf = ProjectForm.WorldForm;
                     if (wf != null)
                     {
-                        wf.BeginInvoke(new Action(() =>
+                        wf.BeginInvoke(() =>
                         {
                             wf.SetWidgetScale(newscale, true);
-                        }));
+                        });
                     }
                 }
             }
@@ -467,10 +467,10 @@ namespace CodeWalker.Project.Panels
                     var wf = ProjectForm.WorldForm;
                     if (wf != null)
                     {
-                        wf.BeginInvoke(new Action(() =>
+                        wf.BeginInvoke(() =>
                         {
                             wf.SetWidgetScale(newscale, true);
-                        }));
+                        });
                     }
                 }
             }
@@ -677,13 +677,13 @@ namespace CodeWalker.Project.Panels
                     var wf = ProjectForm.WorldForm;
                     if (wf != null)
                     {
-                        wf.BeginInvoke(new Action(() =>
+                        wf.BeginInvoke(() =>
                         {
                             bool editpivot = wf.EditEntityPivot;
                             wf.EditEntityPivot = true;
                             wf.SetWidgetPosition(CurrentEntity.WidgetPosition, true);
                             wf.EditEntityPivot = editpivot;
-                        }));
+                        });
                     }
                 }
             }
@@ -703,13 +703,13 @@ namespace CodeWalker.Project.Panels
                     var wf = ProjectForm.WorldForm;
                     if (wf != null)
                     {
-                        wf.BeginInvoke(new Action(() =>
+                        wf.BeginInvoke(() =>
                         {
                             bool editpivot = wf.EditEntityPivot;
                             wf.EditEntityPivot = true;
                             wf.SetWidgetRotation(CurrentEntity.WidgetOrientation, true);
                             wf.EditEntityPivot = editpivot;
-                        }));
+                        });
                     }
                 }
             }

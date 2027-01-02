@@ -62,7 +62,7 @@ namespace CodeWalker.World
             MouseSelectCheckBox.Checked = enable;
         }
 
-        public void SetSelection(MapSelection item)
+        public void SetSelection(in MapSelection item)
         {
             Selection = item;
 
@@ -221,12 +221,12 @@ namespace CodeWalker.World
             for (int mi = 0; mi < models.Length; mi++)
             {
                 var model = models[mi];
-                string mprefix = prefix + " " + (mi + 1).ToString();
-                var mnode = SelDrawableModelsTreeView.Nodes.Add(mprefix + " " + model.ToString());
+                string mprefix = $"{prefix} {(mi + 1)}";
+                var mnode = SelDrawableModelsTreeView.Nodes.Add($"{mprefix} {model}");
                 mnode.Tag = model;
                 mnode.Checked = check;
 
-                var tmnode = SelDrawableTexturesTreeView.Nodes.Add(mprefix + " " + model.ToString());
+                var tmnode = SelDrawableTexturesTreeView.Nodes.Add($"{mprefix} {model}");
                 tmnode.Tag = model;
 
                 if (model.Geometries == null) continue;
@@ -259,7 +259,7 @@ namespace CodeWalker.World
                                 {
                                     tstr = string.Format("{0} ({1}x{2}, embedded)", tex.Name, t.Width, t.Height);
                                 }
-                                var tnode = tgnode.Nodes.Add(hash.ToString().Trim() + ": " + tstr);
+                                var tnode = tgnode.Nodes.Add($"{hash.ToString().Trim()}: {tstr}");
                                 tnode.Tag = tex;
                             }
                         }
@@ -342,11 +342,11 @@ namespace CodeWalker.World
                 }
 
                 SelDrawableTexturePictureBox.Image = bmp;
-                SelTextureDimensionsLabel.Text = w.ToString() + " x " + h.ToString();
+                SelTextureDimensionsLabel.Text = $"{w} x {h}";
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Error reading texture mip:\n" + ex.ToString());
+                MessageBox.Show($"Error reading texture mip:\n{ex}");
                 SelDrawableTexturePictureBox.Image = null;
             }
         }
@@ -429,7 +429,7 @@ namespace CodeWalker.World
                     if (ytd != null)
                     {
                         int tries = 0;
-                        while (!ytd.Loaded && (tries < 500)) //wait upto ~5 sec
+                        while (ytd.IsLoadPending && (tries < 500)) //wait upto ~5 sec
                         {
                             System.Threading.Thread.Sleep(10);
                             tries++;
@@ -457,7 +457,7 @@ namespace CodeWalker.World
                 if (ytd != null)
                 {
                     int tries = 0;
-                    while (!ytd.Loaded && (tries < 500)) //wait upto ~5 sec
+                    while (ytd.IsLoadPending && (tries < 500)) //wait upto ~5 sec
                     {
                         System.Threading.Thread.Sleep(10);
                         tries++;
@@ -580,7 +580,7 @@ namespace CodeWalker.World
 
             foreach (var tex in texs)
             {
-                string fpath = folderpath + tex.Name + ".dds";
+                string fpath = $"{folderpath}{tex.Name}.dds";
                 byte[] dds = DDSIO.GetDDSFile(tex);
                 File.WriteAllBytes(fpath, dds);
             }
@@ -590,7 +590,7 @@ namespace CodeWalker.World
         private void SaveTextureButton_Click(object sender, EventArgs e)
         {
             if (currentTex == null) return;
-            string fname = currentTex.Name + ".dds";
+            string fname = $"{currentTex.Name}.dds";
             SaveFileDialog.FileName = fname;
             if (SaveFileDialog.ShowDialog() != DialogResult.OK) return;
             string fpath = SaveFileDialog.FileName;

@@ -217,8 +217,8 @@ public sealed class HeightmapFile : GameFile, PackedFile
         }
         HmapXml.ValueTag(sb, indent, "Width", Width.ToString());
         HmapXml.ValueTag(sb, indent, "Height", Height.ToString());
-        HmapXml.SelfClosingTag(sb, indent, "BBMin " + FloatUtil.GetVector3XmlString(BBMin));
-        HmapXml.SelfClosingTag(sb, indent, "BBMax " + FloatUtil.GetVector3XmlString(BBMax));
+        HmapXml.SelfClosingTag(sb, indent, $"BBMin {FloatUtil.GetVector3XmlString(BBMin)}");
+        HmapXml.SelfClosingTag(sb, indent, $"BBMax {FloatUtil.GetVector3XmlString(BBMax)}");
         HmapXml.WriteRawArray(sb, InvertImage(MaxHeights, Width, Height), indent, "MaxHeights", "", HmapXml.FormatHexByte, Width);
         HmapXml.WriteRawArray(sb, InvertImage(MinHeights, Width, Height), indent, "MinHeights", "", HmapXml.FormatHexByte, Width);
     }
@@ -305,7 +305,7 @@ public sealed class HeightmapFile : GameFile, PackedFile
 
         public override string ToString()
         {
-            return Start.ToString() + ", " + Count.ToString() + ", " + DataOffset.ToString();
+            return $"{Start}, {Count}, {DataOffset}";
         }
     }
 

@@ -375,7 +375,7 @@ namespace CodeWalker.GameFiles;
     public void WriteXml(StringBuilder sb, int indent, string ddsfolder)
     {
         YftXml.StringTag(sb, indent, "Name", YftXml.XmlEscape(Name));
-        YftXml.SelfClosingTag(sb, indent, "BoundingSphereCenter " + FloatUtil.GetVector3XmlString(BoundingSphereCenter));
+        YftXml.SelfClosingTag(sb, indent, $"BoundingSphereCenter {FloatUtil.GetVector3XmlString(BoundingSphereCenter)}");
         YftXml.ValueTag(sb, indent, "BoundingSphereRadius", FloatUtil.ToString(BoundingSphereRadius));
         YftXml.ValueTag(sb, indent, "UnknownB0", Unknown_B0h.ToString());
         YftXml.ValueTag(sb, indent, "UnknownB8", Unknown_B8h.ToString());
@@ -899,13 +899,13 @@ namespace CodeWalker.GameFiles;
         YftXml.WriteRawArray(sb, FragMatrix.ToArray(), indent, "Matrix", "", FloatUtil.ToString, 3);
         if ((FragMatrices != null) && (FragMatrices.Length > 0))
         {
-            YftXml.OpenTag(sb, indent, "Matrices capacity=\"" + FragMatrices.Length.ToString() + "\"");
+            YftXml.OpenTag(sb, indent, $"Matrices capacity=\"{FragMatrices.Length}\"");
             var cind = indent + 1;
             var cnt = Math.Min(FragMatrices.Length, FragMatricesCount);
             for (int i = 0; i < cnt; i++)
             {
                 var idx = ((FragMatricesInds != null) && (i < FragMatricesInds.Length)) ? FragMatricesInds[i] : 0;
-                YftXml.OpenTag(sb, cind, "Item id=\"" + idx.ToString() + "\"");
+                YftXml.OpenTag(sb, cind, $"Item id=\"{idx}\"");
                 YftXml.WriteRawArrayContent(sb, FragMatrices[i].ToArray(), cind + 1, FloatUtil.ToString, 3);
                 YftXml.CloseTag(sb, cind, "Item");
             }
@@ -1065,7 +1065,7 @@ namespace CodeWalker.GameFiles;
     }
     public void WriteXml(StringBuilder sb, int indent, string name)
     {
-        var tag = name + " unk=\"" + Unknown_12h.ToString() + "\"";
+        var tag = $"{name} unk=\"{Unknown_12h}\"";
         if ((Items != null) && (Items.Length > 0))
         {
             YftXml.OpenTag(sb, indent, tag);
@@ -1227,7 +1227,7 @@ namespace CodeWalker.GameFiles;
         YftXml.ValueTag(sb, indent, "Thickness", FloatUtil.ToString(Thickness));
         YftXml.ValueTag(sb, indent, "UnkFloat18", FloatUtil.ToString(UnkFloat18));
         YftXml.ValueTag(sb, indent, "UnkFloat19", FloatUtil.ToString(UnkFloat19));
-        YftXml.SelfClosingTag(sb, indent, "Tangent " + FloatUtil.GetVector3XmlString(Tangent));
+        YftXml.SelfClosingTag(sb, indent, $"Tangent {FloatUtil.GetVector3XmlString(Tangent)}");
         VertexDeclaration?.WriteXml(sb, indent, "Layout");
     }
     public void ReadXml(XmlNode node)
@@ -1274,7 +1274,7 @@ namespace CodeWalker.GameFiles;
         public uint Offset { get; set; }
         public override string ToString()
         {
-            return ItemID.ToString() + ": " + Offset.ToString();
+            return $"{ItemID}: {Offset}";
         }
     }
     [TypeConverter(typeof(ExpandableObjectConverter))] public sealed class Window
@@ -1586,7 +1586,7 @@ namespace CodeWalker.GameFiles;
 
         public override string ToString()
         {
-            return ItemID.ToString() + ": " + UnkUshort1.ToString() + ": " + ShatterMapWidth.ToString() + ": " + ItemDataCount.ToString() + ": " + ItemDataByteLength.ToString() + ": " + UnkUshort3.ToString();
+            return $"{ItemID}: {UnkUshort1}: {ShatterMapWidth}: {ItemDataCount}: {ItemDataByteLength}: {UnkUshort3}";
         }
     }
     [TypeConverter(typeof(ExpandableObjectConverter))] public sealed class WindowShatterMapRow
@@ -1817,7 +1817,7 @@ namespace CodeWalker.GameFiles;
 
         public override string ToString()
         {
-            return Start1.ToString() + ": " + End1.ToString() + ", " + Start2.ToString() + ": " + End2.ToString();
+            return $"{Start1}: {End1}, {Start2}: {End2}";
         }
     }
 
@@ -2257,6 +2257,11 @@ namespace CodeWalker.GameFiles;
             for (int i = 0; i < Children.DataItems.Length; i++)
             {
                 var child = Children.DataItems[i];
+                if (child is null)
+                {
+                    reader.AddWarning($"Physics child {i} is missing.");
+                    continue;
+                }
                 child.OwnerFragPhysLod = this;
                 child.OwnerFragPhysIndex = i;
 
@@ -2280,7 +2285,14 @@ namespace CodeWalker.GameFiles;
             //since the group name pointers should point at the names embedded in the groups themselves.
             for (int i = 0; i < Groups.DataItems.Length; i++)
             {
-                Groups.DataItems[i].Name = GroupNames.data_items[i];
+                if (Groups.DataItems[i] is { } group)
+                {
+                    group.Name = GroupNames.data_items[i];
+                }
+                else
+                {
+                    reader.AddWarning($"Physics group {i} is missing, so this file can't be saved.");
+                }
             }
         }
 
@@ -2447,15 +2459,15 @@ namespace CodeWalker.GameFiles;
         YftXml.ValueTag(sb, indent, "Unknown14", FloatUtil.ToString(Unknown_14h));
         YftXml.ValueTag(sb, indent, "Unknown18", FloatUtil.ToString(Unknown_18h));
         YftXml.ValueTag(sb, indent, "Unknown1C", FloatUtil.ToString(Unknown_1Ch));
-        YftXml.SelfClosingTag(sb, indent, "PositionOffset " + FloatUtil.GetVector3XmlString(PositionOffset));
-        YftXml.SelfClosingTag(sb, indent, "Unknown40 " + FloatUtil.GetVector3XmlString(Unknown_40h));
-        YftXml.SelfClosingTag(sb, indent, "Unknown50 " + FloatUtil.GetVector3XmlString(Unknown_50h));
-        YftXml.SelfClosingTag(sb, indent, "DampingLinearC " + FloatUtil.GetVector3XmlString(DampingLinearC));
-        YftXml.SelfClosingTag(sb, indent, "DampingLinearV " + FloatUtil.GetVector3XmlString(DampingLinearV));
-        YftXml.SelfClosingTag(sb, indent, "DampingLinearV2 " + FloatUtil.GetVector3XmlString(DampingLinearV2));
-        YftXml.SelfClosingTag(sb, indent, "DampingAngularC " + FloatUtil.GetVector3XmlString(DampingAngularC));
-        YftXml.SelfClosingTag(sb, indent, "DampingAngularV " + FloatUtil.GetVector3XmlString(DampingAngularV));
-        YftXml.SelfClosingTag(sb, indent, "DampingAngularV2 " + FloatUtil.GetVector3XmlString(DampingAngularV2));
+        YftXml.SelfClosingTag(sb, indent, $"PositionOffset {FloatUtil.GetVector3XmlString(PositionOffset)}");
+        YftXml.SelfClosingTag(sb, indent, $"Unknown40 {FloatUtil.GetVector3XmlString(Unknown_40h)}");
+        YftXml.SelfClosingTag(sb, indent, $"Unknown50 {FloatUtil.GetVector3XmlString(Unknown_50h)}");
+        YftXml.SelfClosingTag(sb, indent, $"DampingLinearC {FloatUtil.GetVector3XmlString(DampingLinearC)}");
+        YftXml.SelfClosingTag(sb, indent, $"DampingLinearV {FloatUtil.GetVector3XmlString(DampingLinearV)}");
+        YftXml.SelfClosingTag(sb, indent, $"DampingLinearV2 {FloatUtil.GetVector3XmlString(DampingLinearV2)}");
+        YftXml.SelfClosingTag(sb, indent, $"DampingAngularC {FloatUtil.GetVector3XmlString(DampingAngularC)}");
+        YftXml.SelfClosingTag(sb, indent, $"DampingAngularV {FloatUtil.GetVector3XmlString(DampingAngularV)}");
+        YftXml.SelfClosingTag(sb, indent, $"DampingAngularV2 {FloatUtil.GetVector3XmlString(DampingAngularV2)}");
         if (Archetype1 != null)
         {
             YftXml.OpenTag(sb, indent, "Archetype");
@@ -2873,7 +2885,7 @@ namespace CodeWalker.GameFiles;
                 var j = Joints.DataItems[i];
                 if (j != null)
                 {
-                    YftXml.OpenTag(sb, cind, "Item type=\"" + j.Type.ToString() + "\"");
+                    YftXml.OpenTag(sb, cind, $"Item type=\"{j.Type}\"");
                     j.WriteXml(sb, cind2);
                     YftXml.CloseTag(sb, cind, "Item");
                 }
@@ -3001,8 +3013,8 @@ public enum FragJointType : byte
     {
         switch (type)
         {
-            case FragJointType.DOF1: return new FragPhysJoint1DofType();
-            case FragJointType.DOF3: return new FragPhysJoint3DofType();
+            case FragJointType.DOF1: return new FragPhysJoint1DofType() { Type = FragJointType.DOF1 };
+            case FragJointType.DOF3: return new FragPhysJoint3DofType() { Type = FragJointType.DOF3 };
             default: return null;// throw new Exception("Unknown type");
         }
     }
@@ -3087,15 +3099,15 @@ public enum FragJointType : byte
     public override void WriteXml(StringBuilder sb, int indent)
     {
         base.WriteXml(sb, indent);
-        YftXml.SelfClosingTag(sb, indent, "Unknown20 " + FloatUtil.GetVector4XmlString(Unknown_20h));
-        YftXml.SelfClosingTag(sb, indent, "Unknown30 " + FloatUtil.GetVector4XmlString(Unknown_30h));
-        YftXml.SelfClosingTag(sb, indent, "Unknown40 " + FloatUtil.GetVector4XmlString(Unknown_40h));
-        YftXml.SelfClosingTag(sb, indent, "Unknown50 " + FloatUtil.GetVector4XmlString(Unknown_50h));
-        YftXml.SelfClosingTag(sb, indent, "Unknown60 " + FloatUtil.GetVector4XmlString(Unknown_60h));
-        YftXml.SelfClosingTag(sb, indent, "Unknown70 " + FloatUtil.GetVector4XmlString(Unknown_70h));
-        YftXml.SelfClosingTag(sb, indent, "Unknown80 " + FloatUtil.GetVector4XmlString(Unknown_80h));
-        YftXml.SelfClosingTag(sb, indent, "Unknown90 " + FloatUtil.GetVector4XmlString(Unknown_90h));
-        YftXml.SelfClosingTag(sb, indent, "UnknownA0 " + FloatUtil.GetVector4XmlString(Unknown_A0h));
+        YftXml.SelfClosingTag(sb, indent, $"Unknown20 {FloatUtil.GetVector4XmlString(Unknown_20h)}");
+        YftXml.SelfClosingTag(sb, indent, $"Unknown30 {FloatUtil.GetVector4XmlString(Unknown_30h)}");
+        YftXml.SelfClosingTag(sb, indent, $"Unknown40 {FloatUtil.GetVector4XmlString(Unknown_40h)}");
+        YftXml.SelfClosingTag(sb, indent, $"Unknown50 {FloatUtil.GetVector4XmlString(Unknown_50h)}");
+        YftXml.SelfClosingTag(sb, indent, $"Unknown60 {FloatUtil.GetVector4XmlString(Unknown_60h)}");
+        YftXml.SelfClosingTag(sb, indent, $"Unknown70 {FloatUtil.GetVector4XmlString(Unknown_70h)}");
+        YftXml.SelfClosingTag(sb, indent, $"Unknown80 {FloatUtil.GetVector4XmlString(Unknown_80h)}");
+        YftXml.SelfClosingTag(sb, indent, $"Unknown90 {FloatUtil.GetVector4XmlString(Unknown_90h)}");
+        YftXml.SelfClosingTag(sb, indent, $"UnknownA0 {FloatUtil.GetVector4XmlString(Unknown_A0h)}");
     }
     public override void ReadXml(XmlNode node)
     {
@@ -3131,8 +3143,8 @@ public enum FragJointType : byte
     public Vector4 Unknown_90h { get; set; }
     public Vector4 Unknown_A0h { get; set; }
     public Vector4 Unknown_B0h { get; set; } // 0x00000000
-    public Vector4 Unknown_C0h { get; set; } = new Vector4( 1e8f); // 0x4CBEBC20  1e8f
-    public Vector4 Unknown_D0h { get; set; } = new Vector4(-1e8f); // 0xCCBEBC20 -1e8f
+    public Vector4 Unknown_C0h { get; set; } = new( 1e8f); // 0x4CBEBC20  1e8f
+    public Vector4 Unknown_D0h { get; set; } = new(-1e8f); // 0xCCBEBC20 -1e8f
     public Vector4 Unknown_E0h { get; set; } // 0x00000000
 
     public override void Read(ResourceDataReader reader)
@@ -3204,15 +3216,15 @@ public enum FragJointType : byte
     public override void WriteXml(StringBuilder sb, int indent)
     {
         base.WriteXml(sb, indent);
-        YftXml.SelfClosingTag(sb, indent, "Unknown20 " + FloatUtil.GetVector4XmlString(Unknown_20h));
-        YftXml.SelfClosingTag(sb, indent, "Unknown30 " + FloatUtil.GetVector4XmlString(Unknown_30h));
-        YftXml.SelfClosingTag(sb, indent, "Unknown40 " + FloatUtil.GetVector4XmlString(Unknown_40h));
-        YftXml.SelfClosingTag(sb, indent, "Unknown50 " + FloatUtil.GetVector4XmlString(Unknown_50h));
-        YftXml.SelfClosingTag(sb, indent, "Unknown60 " + FloatUtil.GetVector4XmlString(Unknown_60h));
-        YftXml.SelfClosingTag(sb, indent, "Unknown70 " + FloatUtil.GetVector4XmlString(Unknown_70h));
-        YftXml.SelfClosingTag(sb, indent, "Unknown80 " + FloatUtil.GetVector4XmlString(Unknown_80h));
-        YftXml.SelfClosingTag(sb, indent, "Unknown90 " + FloatUtil.GetVector4XmlString(Unknown_90h));
-        YftXml.SelfClosingTag(sb, indent, "UnknownA0 " + FloatUtil.GetVector4XmlString(Unknown_A0h));
+        YftXml.SelfClosingTag(sb, indent, $"Unknown20 {FloatUtil.GetVector4XmlString(Unknown_20h)}");
+        YftXml.SelfClosingTag(sb, indent, $"Unknown30 {FloatUtil.GetVector4XmlString(Unknown_30h)}");
+        YftXml.SelfClosingTag(sb, indent, $"Unknown40 {FloatUtil.GetVector4XmlString(Unknown_40h)}");
+        YftXml.SelfClosingTag(sb, indent, $"Unknown50 {FloatUtil.GetVector4XmlString(Unknown_50h)}");
+        YftXml.SelfClosingTag(sb, indent, $"Unknown60 {FloatUtil.GetVector4XmlString(Unknown_60h)}");
+        YftXml.SelfClosingTag(sb, indent, $"Unknown70 {FloatUtil.GetVector4XmlString(Unknown_70h)}");
+        YftXml.SelfClosingTag(sb, indent, $"Unknown80 {FloatUtil.GetVector4XmlString(Unknown_80h)}");
+        YftXml.SelfClosingTag(sb, indent, $"Unknown90 {FloatUtil.GetVector4XmlString(Unknown_90h)}");
+        YftXml.SelfClosingTag(sb, indent, $"UnknownA0 {FloatUtil.GetVector4XmlString(Unknown_A0h)}");
         //YftXml.SelfClosingTag(sb, indent, "UnknownB0 " + FloatUtil.GetVector4XmlString(Unknown_B0h));
         //YftXml.SelfClosingTag(sb, indent, "UnknownC0 " + FloatUtil.GetVector4XmlString(Unknown_C0h));
         //YftXml.SelfClosingTag(sb, indent, "UnknownD0 " + FloatUtil.GetVector4XmlString(Unknown_D0h));
@@ -3543,8 +3555,8 @@ public enum FragJointType : byte
         YftXml.ValueTag(sb, indent, "Unknown4C", FloatUtil.ToString(Unknown_4Ch));
         YftXml.ValueTag(sb, indent, "Unknown50", FloatUtil.ToString(Unknown_50h));
         YftXml.ValueTag(sb, indent, "Unknown54", FloatUtil.ToString(Unknown_54h));
-        YftXml.SelfClosingTag(sb, indent, "InertiaTensor " + FloatUtil.GetVector3XmlString(InertiaTensor));
-        YftXml.SelfClosingTag(sb, indent, "InertiaTensorInv " + FloatUtil.GetVector3XmlString(InertiaTensorInv));
+        YftXml.SelfClosingTag(sb, indent, $"InertiaTensor {FloatUtil.GetVector3XmlString(InertiaTensor)}");
+        YftXml.SelfClosingTag(sb, indent, $"InertiaTensorInv {FloatUtil.GetVector3XmlString(InertiaTensorInv)}");
         if (Bound != null)
         {
             Bounds.WriteXmlNode(Bound, sb, indent);
@@ -3811,8 +3823,8 @@ public enum FragJointType : byte
         YftXml.ValueTag(sb, indent, "PristineMass", FloatUtil.ToString(PristineMass));
         YftXml.ValueTag(sb, indent, "DamagedMass", FloatUtil.ToString(DamagedMass));
         YftXml.ValueTag(sb, indent, "UnkFloat", FloatUtil.ToString(UnkFloatFromParent));
-        YftXml.SelfClosingTag(sb, indent, "UnkVec " + FloatUtil.GetVector4XmlString(UnkVecFromParent));
-        YftXml.SelfClosingTag(sb, indent, "InertiaTensor " + FloatUtil.GetVector4XmlString(InertiaTensorFromParent));
+        YftXml.SelfClosingTag(sb, indent, $"UnkVec {FloatUtil.GetVector4XmlString(UnkVecFromParent)}");
+        YftXml.SelfClosingTag(sb, indent, $"InertiaTensor {FloatUtil.GetVector4XmlString(InertiaTensorFromParent)}");
         if (EvtSet != null)
         {
             YftXml.SelfClosingTag(sb, indent, "EventSet");
@@ -4308,7 +4320,7 @@ public enum FragJointType : byte
 
     public override string ToString()
     {
-        return "(Count: " + ((data_items != null) ? data_items.Length : 0).ToString() + ")";
+        return $"(Count: {((data_items != null) ? data_items.Length : 0)})";
     }
 
 }
@@ -4364,7 +4376,7 @@ public enum FragJointType : byte
 
 public sealed class UintStringBuilder
 {
-    public StringBuilder sb = new StringBuilder();
+    public StringBuilder sb = new();
 
     public void Add(uint u)
     {

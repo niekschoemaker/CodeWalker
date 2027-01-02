@@ -15,8 +15,8 @@ namespace CodeWalker.Tools
     {
         private GameFileCache GameFileCache { get; set; }
 
-        private List<string> NameComboItems = new List<string>();
-        private Dictionary<string, RelData> NameComboLookup = new Dictionary<string, RelData>();
+        private List<string> NameComboItems = new();
+        private Dictionary<string, RelData> NameComboLookup = new();
 
 
         public AudioExplorerForm(GameFileCache gfc)
@@ -61,7 +61,7 @@ namespace CodeWalker.Tools
             TypeComboBox.Items.Add("(All types)");
             void addTypeItem(string filetype, object item)
             {
-                var str = filetype + " : " + item.ToString();
+                var str = $"{filetype} : {item}";
                 TypeComboBox.Items.Add(str);
             }
             foreach (var e in Enum.GetValues<Dat4ConfigType>()) addTypeItem("Config", e);
@@ -167,7 +167,7 @@ namespace CodeWalker.Tools
                         break;
                 }
             }
-            return str + " : " + typeid;
+            return $"{str} : {typeid}";
         }
 
         private IEnumerable<MetaHash> GetUniqueHashes(MetaHash[] hashes, RelData item)

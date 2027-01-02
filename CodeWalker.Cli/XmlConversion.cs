@@ -138,7 +138,8 @@ internal static class XmlConversion
             {
                 var originals = GetSkeletons(original);
                 var skipped = skeletons.Sum(s => originals.TryGetValue(s.Key, out var o) ? s.Value.CopyTransformations(o) : s.Value.Bones?.Items?.Length ?? 0);
-                note = $"bone matrices from {originalPath}" + (skipped > 0 ? $", except for {skipped} bones that are new or moved" : "");
+                note =
+                    $"bone matrices from {originalPath}{(skipped > 0 ? $", except for {skipped} bones that are new or moved" : "")}";
             }
             else
             {

@@ -47,7 +47,7 @@ namespace CodeWalker.Project.Panels
         private void UpdateFormTitle()
         {
             var sn = CurrentPathNode.StreetName.Hash == 0 ? "Path node" : CurrentPathNode?.StreetName.ToString() ?? string.Empty;
-            Text = sn + " " + CurrentPathNode.NodeID.ToString();
+            Text = $"{sn} {CurrentPathNode.NodeID}";
         }
 
         public void UpdateYndNodeUI()
@@ -94,11 +94,12 @@ namespace CodeWalker.Project.Panels
                 PathNodeNodeIDUpDown.Value = n.NodeID;
                 PathNodePositionTextBox.Text = FloatUtil.GetVector3String(CurrentPathNode.Position);
                 PathNodeStreetHashTextBox.Text = n.StreetName.Hash.ToString();
-                PathNodeStreetNameLabel.Text = "Name: " + ((n.StreetName.Hash == 0) ? "[None]" : (string.IsNullOrEmpty(streetname) ? "[Not found]" : streetname));
+                PathNodeStreetNameLabel.Text =
+                    $"Name: {((n.StreetName.Hash == 0) ? "[None]" : (string.IsNullOrEmpty(streetname) ? "[Not found]" : streetname))}";
 
                 UpdatePathNodeFlagsUI(true, true);
 
-                PathNodeLinkCountLabel.Text = "Link Count: " + CurrentPathNode.LinkCount.ToString();
+                PathNodeLinkCountLabel.Text = $"Link Count: {CurrentPathNode.LinkCount}";
                 PathNodeLinksListBox.Items.Clear();
                 if (CurrentPathNode.Links != null)
                 {
@@ -653,7 +654,7 @@ namespace CodeWalker.Project.Panels
 
             if (linknode == null)
             {
-                PathNodeLinkageStatusLabel.Text = "Unable to find node " + areaid.ToString() + ":" + nodeid.ToString() + ".";
+                PathNodeLinkageStatusLabel.Text = $"Unable to find node {areaid}:{nodeid}.";
             }
             else
             {
@@ -781,7 +782,8 @@ namespace CodeWalker.Project.Panels
             uint hash;
             uint.TryParse(PathNodeStreetHashTextBox.Text, out hash);
             var streetname = GlobalText.TryGetString(hash);
-            PathNodeStreetNameLabel.Text = "Name: " + ((hash == 0) ? "[None]" : (string.IsNullOrEmpty(streetname) ? "[Not found]" : streetname));
+            PathNodeStreetNameLabel.Text =
+                $"Name: {((hash == 0) ? "[None]" : (string.IsNullOrEmpty(streetname) ? "[Not found]" : streetname))}";
 
             lock (ProjectForm.ProjectSyncRoot)
             {

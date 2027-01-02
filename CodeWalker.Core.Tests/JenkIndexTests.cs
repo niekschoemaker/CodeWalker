@@ -128,11 +128,11 @@ public class JenkIndexTests
     [Fact]
     public void EnsureLower_handles_non_ascii_text_longer_than_the_stack_buffer()
     {
-        var text = Unique(new string('A', 200) + "É" + new string('B', 200));
+        var text = Unique($"{new string('A', 200)}É{new string('B', 200)}");
 
         Assert.False(JenkIndex.EnsureLower(text));
 
-        Assert.Equal(new string('a', 200) + "É" + text[201..].ToLowerInvariant(),
+        Assert.Equal($"{new string('a', 200)}É{text[201..].ToLowerInvariant()}",
             JenkIndex.TryGetString(JenkHash.GenHashLower(text)));
     }
 }

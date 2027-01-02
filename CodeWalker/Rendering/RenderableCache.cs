@@ -162,6 +162,7 @@ public sealed class RenderableCache
     public RenderableWaterQuad? GetRenderableWaterQuad(WaterQuad? quad) => _waterquads.Get(quad);
 
 
+    public void Invalidate(DrawableBase drawable) => _renderables.Invalidate(drawable);
     public void Invalidate(Bounds bounds) => _boundcomps.Invalidate(bounds);
     public void Invalidate(BasePathData path) => _pathbatches.Invalidate(path);
     public void Invalidate(YmapGrassInstanceBatch batch) => _instbatches.Invalidate(batch);

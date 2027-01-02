@@ -107,22 +107,20 @@ internal static class ReferenceConversions
         { return null; }
 
         int byteoffset = (int)ptroffset;
-        int itemoffset = byteoffset / itemsize;
 
         int curi = 0;
         while (itemsleft > 0)
         {
-            int blockcount = ptrblock.DataLength / itemsize;
-            int itemcount = blockcount - itemoffset;
+            int itemcount = (ptrblock.DataLength - byteoffset) / itemsize; //the original rounded the offset down to a whole item
             if (itemcount > itemsleft)
             { itemcount = itemsleft; }
             for (int i = 0; i < itemcount; i++)
             {
-                int offset = (itemoffset + i) * itemsize;
+                int offset = byteoffset + (i * itemsize);
                 int index = curi + i;
                 items[index] = ConvertData<T>(ptrblock.Data, offset);
             }
-            itemoffset = 0;
+            byteoffset = 0;
             curi += itemcount;
             itemsleft -= itemcount;
             if (itemsleft <= 0)
@@ -253,7 +251,7 @@ internal static class ReferenceConversions
                 return ConvertData<T>(block.Data);
             }
         }
-        throw new Exception("Couldn't find " + name.ToString() + " block.");
+        throw new Exception($"Couldn't find {name} block.");
     }
     public static string[] GetStrings(Meta meta)
     {
@@ -585,7 +583,7 @@ internal static class ReferenceConversions
         { return null; }
 
         var doffset = block.Offset + offset;
-        return Encoding.ASCII.GetString(data, doffset, length);
+        return Encoding.Latin1.GetString(data, doffset, length); //the original used ASCII, which loses accented characters
     }
     public static string PsoGetString(PsoFile pso, DataBlockPointer ptr)
     {

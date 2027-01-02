@@ -87,8 +87,10 @@ public static class LogConsole
             Console.SetError(new ConsoleWriter(Console.Error, LogLevel.Error));
 
             AppDomain.CurrentDomain.FirstChanceException += OnFirstChanceException;
-            AppDomain.CurrentDomain.UnhandledException += (s, e) => Trace.TraceError("Unhandled exception: " + e.ExceptionObject);
-            TaskScheduler.UnobservedTaskException += (s, e) => Trace.TraceError("Unobserved task exception: " + e.Exception);
+            AppDomain.CurrentDomain.UnhandledException += (s, e) => Trace.TraceError(
+                $"Unhandled exception: {e.ExceptionObject}");
+            TaskScheduler.UnobservedTaskException += (s, e) => Trace.TraceError(
+                $"Unobserved task exception: {e.Exception}");
             Application.ThreadException += OnThreadException;
         }
     }
@@ -170,7 +172,7 @@ public static class LogConsole
             }
             catch (Exception ex)
             {
-                batch.Add("[failed to log an entry: " + ex.Message + "]");
+                batch.Add($"[failed to log an entry: {ex.Message}]");
             }
             finally
             {
@@ -228,7 +230,7 @@ public static class LogConsole
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                Trace.TraceError("Unhandled exception: " + ex);
+                Trace.TraceError($"Unhandled exception: {ex}");
             }
         }
     }
@@ -270,7 +272,7 @@ public static class LogConsole
 
     private static void OnThreadException(object sender, ThreadExceptionEventArgs e)
     {
-        Trace.TraceError("Unhandled exception: " + e.Exception);
+        Trace.TraceError($"Unhandled exception: {e.Exception}");
 
         // what WinForms shows when nothing handles this event
         using var dialog = new ThreadExceptionDialog(e.Exception);

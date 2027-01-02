@@ -83,7 +83,7 @@ namespace CodeWalker.Rendering
         public bool Deferred = false;
 
 
-        private Dictionary<VertexType, ID3D11InputLayout> layouts = new Dictionary<VertexType, ID3D11InputLayout>();
+        private Dictionary<VertexType, ID3D11InputLayout> layouts = new();
 
         public CableShader(ID3D11Device device)
         {

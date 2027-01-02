@@ -51,7 +51,7 @@ namespace CodeWalker.GameFiles;
             {
                 foreach (var s in Shaders.DataItems)
                 {
-                    c += s.ParameterCount;
+                    c += s?.ParameterCount ?? 0;
                 }
             }
             return c;
@@ -83,6 +83,13 @@ namespace CodeWalker.GameFiles;
             this.ShadersPointer, // offset
             this.ShadersCount1
         );
+
+        // The geometries refer to shaders by index, so a missing one has to keep its place.
+        var shaders = Shaders?.DataItems;
+        for (int i = 0; i < (shaders?.Length ?? 0); i++)
+        {
+            if (shaders![i] is null) reader.AddWarning($"Shader {i} is missing.");
+        }
 
         //if (Unknown_4h != 1)
         //{ }
@@ -139,7 +146,7 @@ namespace CodeWalker.GameFiles;
         {
             TextureDictionary = TextureDictionary.ReadXmlNode(tnode, ddsfolder);
         }
-        var shaders = XmlMeta.ReadItemArray<ShaderFX>(node, "Shaders");
+        var shaders = XmlMeta.ReadItemArrayNullable<ShaderFX>(node, "Shaders");
         if (shaders != null)
         {
             Shaders = new ResourcePointerArray64<ShaderFX>();
@@ -255,7 +262,7 @@ namespace CodeWalker.GameFiles;
 
             G9_ParamInfos = reader.ReadBlockAt<ShaderParamInfosG9>(G9_ParamInfosPointer);
             ParametersList = reader.ReadBlockAt<ShaderParametersBlock, (int, ShaderFX)>(ParametersPointer, (0, this));
-            FileName = JenkHash.GenHash(Name.ToCleanString() + ".sps");//TODO: get mapping from G9_Preset to legacy FileName
+            FileName = JenkHash.GenHash($"{Name.ToCleanString()}.sps");//TODO: get mapping from G9_Preset to legacy FileName
 
             if (G9_UnknownParamsPointer != 0)
             { }
@@ -554,7 +561,7 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return Name.ToString() + " (" + FileName.ToString() + ")";
+        return $"{Name} ({FileName})";
     }
 
 }
@@ -588,7 +595,7 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return (Data != null) ? Data.ToString() : (DataType.ToString() + ": " + DataPointer.ToString());
+        return (Data != null) ? Data.ToString() : (DataType + ": " + DataPointer);
     }
 }
 
@@ -1125,7 +1132,7 @@ namespace CodeWalker.GameFiles;
             if (param.DataType == 0) typestr = "Texture";
             else if (param.DataType == 1) typestr = "Vector";
             else if (param.DataType > 1) typestr = "Array";
-            var otstr = "Item name=\"" + name.ToString() + "\" type=\"" + typestr + "\"";
+            var otstr = $"Item name=\"{name}\" type=\"{typestr}\"";
 
             if (param.DataType == 0)
             {
@@ -1144,7 +1151,7 @@ namespace CodeWalker.GameFiles;
             {
                 if (param.Data is Vector4 vec)
                 {
-                    YdrXml.SelfClosingTag(sb, indent, otstr + " " + FloatUtil.GetVector4XmlString(vec));
+                    YdrXml.SelfClosingTag(sb, indent, $"{otstr} {FloatUtil.GetVector4XmlString(vec)}");
                 }
                 else
                 {
@@ -1158,7 +1165,7 @@ namespace CodeWalker.GameFiles;
                     YdrXml.OpenTag(sb, indent, otstr);
                     foreach (var vec in arr)
                     {
-                        YdrXml.SelfClosingTag(sb, cind, "Value " + FloatUtil.GetVector4XmlString(vec));
+                        YdrXml.SelfClosingTag(sb, cind, $"Value {FloatUtil.GetVector4XmlString(vec)}");
                     }
                     YdrXml.CloseTag(sb, indent, "Item");
                 }
@@ -2799,10 +2806,10 @@ enum EPedBoneId : ushort
         YdrXml.ValueTag(sb, indent, "ParentIndex", ParentIndex.ToString());
         YdrXml.ValueTag(sb, indent, "SiblingIndex", NextSiblingIndex.ToString());
         YdrXml.StringTag(sb, indent, "Flags", Flags.ToString());
-        YdrXml.SelfClosingTag(sb, indent, "Translation " + FloatUtil.GetVector3XmlString(Translation));
-        YdrXml.SelfClosingTag(sb, indent, "Rotation " + FloatUtil.GetVector4XmlString(Rotation.ToVector4()));
-        YdrXml.SelfClosingTag(sb, indent, "Scale " + FloatUtil.GetVector3XmlString(Scale));
-        YdrXml.SelfClosingTag(sb, indent, "TransformUnk " + FloatUtil.GetVector4XmlString(TransformUnk));
+        YdrXml.SelfClosingTag(sb, indent, $"Translation {FloatUtil.GetVector3XmlString(Translation)}");
+        YdrXml.SelfClosingTag(sb, indent, $"Rotation {FloatUtil.GetVector4XmlString(Rotation.ToVector4())}");
+        YdrXml.SelfClosingTag(sb, indent, $"Scale {FloatUtil.GetVector3XmlString(Scale)}");
+        YdrXml.SelfClosingTag(sb, indent, $"TransformUnk {FloatUtil.GetVector4XmlString(TransformUnk)}");
     }
     public void ReadXml(XmlNode node)
     {
@@ -2832,7 +2839,7 @@ enum EPedBoneId : ushort
 
     public override string ToString()
     {
-        return Tag.ToString() + ": " + Name;
+        return $"{Tag}: {Name}";
     }
 
 
@@ -3132,8 +3139,8 @@ enum EPedBoneId : ushort
     {
         YdrXml.ValueTag(sb, indent, "BoneId", BoneId.ToString());
         YdrXml.ValueTag(sb, indent, "UnknownA", Unknown_Ah.ToString());
-        YdrXml.SelfClosingTag(sb, indent, "Min " + FloatUtil.GetVector3XmlString(Min));
-        YdrXml.SelfClosingTag(sb, indent, "Max " + FloatUtil.GetVector3XmlString(Max));
+        YdrXml.SelfClosingTag(sb, indent, $"Min {FloatUtil.GetVector3XmlString(Min)}");
+        YdrXml.SelfClosingTag(sb, indent, $"Max {FloatUtil.GetVector3XmlString(Max)}");
     }
     public void ReadXml(XmlNode node)
     {
@@ -3163,8 +3170,8 @@ enum EPedBoneId : ushort
     public void WriteXml(StringBuilder sb, int indent)
     {
         YdrXml.ValueTag(sb, indent, "BoneId", BoneId.ToString());
-        YdrXml.SelfClosingTag(sb, indent, "Min " + FloatUtil.GetVector3XmlString(Min));
-        YdrXml.SelfClosingTag(sb, indent, "Max " + FloatUtil.GetVector3XmlString(Max));
+        YdrXml.SelfClosingTag(sb, indent, $"Min {FloatUtil.GetVector3XmlString(Min)}");
+        YdrXml.SelfClosingTag(sb, indent, $"Max {FloatUtil.GetVector3XmlString(Max)}");
     }
     public void ReadXml(XmlNode node)
     {
@@ -3226,38 +3233,28 @@ public sealed class DrawableModelsBlock : ResourceSystemBlock, IResourceBlock<Dr
         var medPointer = (Owner?.DrawableModelsMediumPointer ?? 0);
         var lowPointer = (Owner?.DrawableModelsLowPointer ?? 0);
         var vlowPointer = (Owner?.DrawableModelsVeryLowPointer ?? 0);
-        var extraPointer = (pos != highPointer) ? pos : 0;
+        // The block starts with the first list there is, which isn't the high one when that's missing.
+        var extraPointer = (pos != highPointer && pos != medPointer && pos != lowPointer && pos != vlowPointer) ? pos : 0;
 
-        if (highPointer != 0)
-        {
-            HighHeader = reader.ReadStructAt<ResourcePointerListHeader>((long)highPointer);
-            HighPointers = reader.ReadUlongsAt(HighHeader.Pointer, HighHeader.Capacity, false);
-            High = reader.ReadBlocks<DrawableModel>(HighPointers);
-        }
-        if (medPointer != 0)
-        {
-            MedHeader = reader.ReadStructAt<ResourcePointerListHeader>((long)medPointer);
-            MedPointers = reader.ReadUlongsAt(MedHeader.Pointer, MedHeader.Capacity, false);
-            Med = reader.ReadBlocks<DrawableModel>(MedPointers);
-        }
-        if (lowPointer != 0)
-        {
-            LowHeader = reader.ReadStructAt<ResourcePointerListHeader>((long)lowPointer);
-            LowPointers = reader.ReadUlongsAt(LowHeader.Pointer, LowHeader.Capacity, false);
-            Low = reader.ReadBlocks<DrawableModel>(LowPointers);
-        }
-        if (vlowPointer != 0)
-        {
-            VLowHeader = reader.ReadStructAt<ResourcePointerListHeader>((long)vlowPointer);
-            VLowPointers = reader.ReadUlongsAt(VLowHeader.Pointer, VLowHeader.Capacity, false);
-            VLow = reader.ReadBlocks<DrawableModel>(VLowPointers);
-        }
-        if (extraPointer != 0)
-        {
-            ExtraHeader = reader.ReadStructAt<ResourcePointerListHeader>((long)extraPointer);
-            ExtraPointers = reader.ReadUlongsAt(ExtraHeader.Pointer, ExtraHeader.Capacity, false);
-            Extra = reader.ReadBlocks<DrawableModel>(ExtraPointers);
-        }
+        (HighHeader, HighPointers, High) = ReadModels(reader, highPointer, "high");
+        (MedHeader, MedPointers, Med) = ReadModels(reader, medPointer, "medium");
+        (LowHeader, LowPointers, Low) = ReadModels(reader, lowPointer, "low");
+        (VLowHeader, VLowPointers, VLow) = ReadModels(reader, vlowPointer, "very low");
+        (ExtraHeader, ExtraPointers, Extra) = ReadModels(reader, extraPointer, "extra");
+    }
+
+    private static (ResourcePointerListHeader, ulong[]?, DrawableModel[]?) ReadModels(ResourceDataReader reader, ulong position, string lod)
+    {
+        if (position == 0)
+            return default;
+
+        var header = reader.ReadStructAt<ResourcePointerListHeader>((long)position);
+        var pointers = reader.ReadUlongsAt(header.Pointer, header.Count, false); //not Capacity, which can include unused entries
+        pointers = reader.RemoveNullPointers(pointers, $"{lod} detail model(s)");
+        if (pointers is { Length: 0 })
+            pointers = null;
+
+        return (header, pointers, reader.ReadBlocks<DrawableModel>(pointers));
     }
 
     public override void Write(ResourceDataWriter writer)
@@ -3375,50 +3372,42 @@ public sealed class DrawableModelsBlock : ResourceSystemBlock, IResourceBlock<Dr
 
     public long GetHighPointer()
     {
-        if (High is null)
+        return GetListPointer(0);
+    }
+
+    // Any of the lists can be missing, also between two others.
+    private long GetListPointer(int index)
+    {
+        ReadOnlySpan<DrawableModel[]?> lists = [High, Med, Low, VLow, Extra];
+        if (lists[index] is null)
             return 0;
 
-        return FilePosition;
+        var p = FilePosition;
+        foreach (var list in lists[..index])
+        {
+            p += ListLength(list, p);
+        }
+        return p + Pad(p);
     }
 
     public long GetMedPointer()
     {
-        if (Med is null)
-            return 0;
-
-        var p = FilePosition;
-        p += ListLength(High, p);
-        p += Pad(p);
-        return p;
+        return GetListPointer(1);
     }
 
     public long GetLowPointer()
     {
-        if (Low is null)
-            return 0;
-
-        var p = GetMedPointer();
-        p += ListLength(Med, p);
-        p += Pad(p);
-        return p;
+        return GetListPointer(2);
     }
 
     public long GetVLowPointer()
     {
-        if (VLow == null) return 0;
-        var p = GetLowPointer();
-        p += ListLength(Low, p);
-        p += Pad(p);
-        return p;
+        return GetListPointer(3);
     }
 
     public long GetExtraPointer()
     {
-        if (Extra == null) return 0;
-        var p = GetVLowPointer();
-        p += ListLength(VLow, p);
-        p += Pad(p);
-        return p;
+        return GetListPointer(4);
     }
 
 }
@@ -3542,6 +3531,7 @@ public sealed class DrawableModel : ResourceSystemBlock, IMetaXmlItem
         ShaderMapping = reader.ReadUshortsAt(ShaderMappingPointer, GeometriesCount1, false);
         GeometryPointers = reader.ReadUlongsAt(GeometriesPointer, GeometriesCount1, false);
         BoundsData = reader.ReadStructsAt<AABB_s>(BoundsPointer, (uint)(GeometriesCount1 > 1 ? GeometriesCount1 + 1 : GeometriesCount1), false);
+        RemoveMissingGeometries(reader);
         Geometries = reader.ReadBlocks<DrawableGeometry>(GeometryPointers);
 
         if (Geometries is not null)
@@ -3556,6 +3546,32 @@ public sealed class DrawableModel : ResourceSystemBlock, IMetaXmlItem
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// Leaves out the geometries with a null pointer that broken tools write, with their shader and bounds.
+    /// </summary>
+    private void RemoveMissingGeometries(ResourceDataReader reader)
+    {
+        var pointers = GeometryPointers;
+        if (pointers is null || !pointers.Contains(0ul))
+            return;
+
+        var kept = Enumerable.Range(0, pointers.Length).Where(i => pointers[i] != 0).ToArray();
+        GeometryPointers = kept.Length > 0 ? reader.RemoveNullPointers(pointers, "geometry(s) from a model") : null;
+        if (kept.Length == 0)
+            reader.AddWarning("A model has no geometries, as all of them are missing.");
+
+        ShaderMapping = kept.Length > 0 && ShaderMapping is { } shaders ? Array.ConvertAll(kept, i => shaders[i]) : null;
+
+        // With more than one geometry, the first bounds are those of the whole model.
+        BoundsData = (kept.Length, BoundsData) switch
+        {
+            (0, _) or (_, null) => null,
+            (1, var bounds) => [bounds[kept[0] + 1]],
+            (_, var bounds) => [bounds[0], .. kept.Select(i => bounds[i + 1])],
+        };
+        GeometriesCount1 = GeometriesCount2 = GeometriesCount3 = (ushort)kept.Length;
     }
 
     public override void Write(ResourceDataWriter writer)
@@ -3575,7 +3591,7 @@ public sealed class DrawableModel : ResourceSystemBlock, IMetaXmlItem
         off += (GeometriesCount1 * 8); //Geometries pointers
         off += pad(off);
         BoundsPointer = (ulong)off;
-        off += (BoundsData.Length) * 32; //BoundsData
+        off += (BoundsData?.Length ?? 0) * 32; //BoundsData
         GeometryPointers = new ulong[GeometriesCount1];
         for (int i = 0; i < GeometriesCount1; i++)
         {
@@ -3621,7 +3637,7 @@ public sealed class DrawableModel : ResourceSystemBlock, IMetaXmlItem
             writer.Write(GeometryPointers[i]);
         }
         writer.WritePadding(16);
-        for (int i = 0; i < BoundsData.Length; i++)
+        for (int i = 0; i < (BoundsData?.Length ?? 0); i++)
         {
             writer.WriteStruct(BoundsData[i]);
         }
@@ -3662,7 +3678,7 @@ public sealed class DrawableModel : ResourceSystemBlock, IMetaXmlItem
         var shids = new List<ushort>();
         var min = new Vector4(float.MaxValue);
         var max = new Vector4(float.MinValue);
-        var geoms = XmlMeta.ReadItemArray<DrawableGeometry>(node, "Geometries");
+        var geoms = XmlMeta.ReadItemArrayWithoutEmpty<DrawableGeometry>(node, "Geometries");
         if (geoms != null)
         {
             Geometries = geoms;
@@ -3716,7 +3732,7 @@ public sealed class DrawableModel : ResourceSystemBlock, IMetaXmlItem
 
     public override string ToString()
     {
-        return $"({Geometries?.Length ?? 0} geometr{((Geometries?.Length ?? 0) != 1 ? "ies)" : "y)")}, {Geometries.Sum(p => p?.VerticesCount ?? 0)} vertices";
+        return $"({Geometries?.Length ?? 0} geometr{((Geometries?.Length ?? 0) != 1 ? "ies)" : "y)")}, {Geometries?.Sum(p => p.VerticesCount) ?? 0} vertices";
     }
 
 }
@@ -5042,7 +5058,7 @@ public sealed class VertexDeclaration : ResourceSystemBlock
     }
     public void WriteXml(StringBuilder sb, int indent, string name)
     {
-        YdrXml.OpenTag(sb, indent, name + " type=\"" + Types.ToString() + "\"");
+        YdrXml.OpenTag(sb, indent, $"{name} type=\"{Types}\"");
 
         for (int k = 0; k < 16; k++)
         {
@@ -5316,8 +5332,20 @@ public sealed class VertexDeclaration : ResourceSystemBlock
                 break;
         }
 
+        //the formats say what each component really is, eg. Half2 texcoords that the given types have as Float2
+        var types = (ulong)vdtypes;
+        for (int i = 0; i < g9types.Length; i++)
+        {
+            if (g9types[i] == 0) continue;
+            var lci = GetLegacyComponentIndex(i, vdtypes);
+            if (lci < 0) continue;
+            var type = GetLegacyComponentType((VertexDeclarationG9ElementFormat)g9types[i], lci);
+            if (type == VertexComponentType.Nothing) continue;
+            types = (types & ~(0xFUL << (lci * 4))) | ((ulong)type << (lci * 4));
+        }
+
         var vd = new VertexDeclaration();
-        vd.Types = vdtypes;
+        vd.Types = (VertexDeclarationTypes)types;
         vd.Flags = vdflags;
         vd.UpdateCountAndStride();
         if (vd.Count != g9cnt)
@@ -5378,6 +5406,16 @@ public sealed class VertexDeclaration : ResourceSystemBlock
             default: return VertexComponentType.Float4;
         }
     }
+    /// <summary>The inverse of GetGen9ComponentType. Nothing if the format isn't known.</summary>
+    private static VertexComponentType GetLegacyComponentType(VertexDeclarationG9ElementFormat f, int lci) => f switch
+    {
+        VertexDeclarationG9ElementFormat.R16G16_FLOAT => VertexComponentType.Half2,
+        VertexDeclarationG9ElementFormat.R16G16B16A16_FLOAT => VertexComponentType.Half4,
+        VertexDeclarationG9ElementFormat.R8G8B8A8_UINT => (lci == 2) ? VertexComponentType.Colour : VertexComponentType.UByte4, //2=bone indices
+        VertexDeclarationG9ElementFormat.R32G32B32_FLOAT or VertexDeclarationG9ElementFormat.R32G32B32A32_FLOAT
+            or VertexDeclarationG9ElementFormat.R8G8B8A8_UNORM or VertexDeclarationG9ElementFormat.R32G32_TYPELESS => GetLegacyComponentType(f),
+        _ => VertexComponentType.Nothing,
+    };
     public static int GetLegacyComponentIndex(int i, VertexDeclarationTypes vdtypes)
     {
         if (vdtypes != VertexDeclarationTypes.GTAV1)
@@ -5947,7 +5985,7 @@ public enum LightType : byte
 
     public void WriteXml(StringBuilder sb, int indent)
     {
-        YdrXml.SelfClosingTag(sb, indent, "Position " + FloatUtil.GetVector3XmlString(Position));
+        YdrXml.SelfClosingTag(sb, indent, $"Position {FloatUtil.GetVector3XmlString(Position)}");
         YdrXml.SelfClosingTag(sb, indent, string.Format("Colour r=\"{0}\" g=\"{1}\" b=\"{2}\"", ColorR, ColorG, ColorB));
         YdrXml.ValueTag(sb, indent, "Flashiness", Flashiness.ToString());
         YdrXml.ValueTag(sb, indent, "Intensity", FloatUtil.ToString(Intensity));
@@ -5958,7 +5996,7 @@ public enum LightType : byte
         YdrXml.ValueTag(sb, indent, "TimeFlags", TimeFlags.ToString());
         YdrXml.ValueTag(sb, indent, "Falloff", FloatUtil.ToString(Falloff));
         YdrXml.ValueTag(sb, indent, "FalloffExponent", FloatUtil.ToString(FalloffExponent));
-        YdrXml.SelfClosingTag(sb, indent, "CullingPlaneNormal " + FloatUtil.GetVector3XmlString(CullingPlaneNormal));
+        YdrXml.SelfClosingTag(sb, indent, $"CullingPlaneNormal {FloatUtil.GetVector3XmlString(CullingPlaneNormal)}");
         YdrXml.ValueTag(sb, indent, "CullingPlaneOffset", FloatUtil.ToString(CullingPlaneOffset));
         YdrXml.ValueTag(sb, indent, "Unknown45", Unknown_45h.ToString());
         YdrXml.ValueTag(sb, indent, "Unknown46", Unknown_46h.ToString());
@@ -5977,11 +6015,11 @@ public enum LightType : byte
         YdrXml.ValueTag(sb, indent, "ShadowNearClip", FloatUtil.ToString(ShadowNearClip));
         YdrXml.ValueTag(sb, indent, "CoronaIntensity", FloatUtil.ToString(CoronaIntensity));
         YdrXml.ValueTag(sb, indent, "CoronaZBias", FloatUtil.ToString(CoronaZBias));
-        YdrXml.SelfClosingTag(sb, indent, "Direction " + FloatUtil.GetVector3XmlString(Direction));
-        YdrXml.SelfClosingTag(sb, indent, "Tangent " + FloatUtil.GetVector3XmlString(Tangent));
+        YdrXml.SelfClosingTag(sb, indent, $"Direction {FloatUtil.GetVector3XmlString(Direction)}");
+        YdrXml.SelfClosingTag(sb, indent, $"Tangent {FloatUtil.GetVector3XmlString(Tangent)}");
         YdrXml.ValueTag(sb, indent, "ConeInnerAngle", FloatUtil.ToString(ConeInnerAngle));
         YdrXml.ValueTag(sb, indent, "ConeOuterAngle", FloatUtil.ToString(ConeOuterAngle));
-        YdrXml.SelfClosingTag(sb, indent, "Extent " + FloatUtil.GetVector3XmlString(Extent));
+        YdrXml.SelfClosingTag(sb, indent, $"Extent {FloatUtil.GetVector3XmlString(Extent)}");
         YdrXml.StringTag(sb, indent, "ProjectedTextureHash", YdrXml.HashString(ProjectedTextureHash));
     }
     public void ReadXml(XmlNode node)
@@ -6175,6 +6213,10 @@ public class DrawableBase : ResourceFileBase
         this.Skeleton = reader.ReadBlockAt<Skeleton>(this.SkeletonPointer);
         this.Joints = reader.ReadBlockAt<Joints>(this.JointsPointer);
         this.DrawableModels = reader.ReadBlockAt<DrawableModelsBlock, DrawableBase>((DrawableModelsPointer == 0) ? DrawableModelsHighPointer : DrawableModelsPointer, this);
+        if (DrawableModels is { High: null, Med: null, Low: null, VLow: null, Extra: null })
+        {
+            DrawableModels = null;
+        }
 
         AllModels = null!;
         VertexDecls = null!;
@@ -6227,8 +6269,8 @@ public class DrawableBase : ResourceFileBase
     {
         YdrXml.SelfClosingTag(sb, indent, $"BoundingSphereCenter {FloatUtil.GetVector3XmlString(BoundingCenter)}");
         YdrXml.ValueTag(sb, indent, "BoundingSphereRadius", FloatUtil.ToString(BoundingSphereRadius));
-        YdrXml.SelfClosingTag(sb, indent, "BoundingBoxMin " + FloatUtil.GetVector3XmlString(BoundingBoxMin));
-        YdrXml.SelfClosingTag(sb, indent, "BoundingBoxMax " + FloatUtil.GetVector3XmlString(BoundingBoxMax));
+        YdrXml.SelfClosingTag(sb, indent, $"BoundingBoxMin {FloatUtil.GetVector3XmlString(BoundingBoxMin)}");
+        YdrXml.SelfClosingTag(sb, indent, $"BoundingBoxMax {FloatUtil.GetVector3XmlString(BoundingBoxMax)}");
         YdrXml.ValueTag(sb, indent, "LodDistHigh", FloatUtil.ToString(LodDistHigh));
         YdrXml.ValueTag(sb, indent, "LodDistMed", FloatUtil.ToString(LodDistMed));
         YdrXml.ValueTag(sb, indent, "LodDistLow", FloatUtil.ToString(LodDistLow));
@@ -6309,11 +6351,11 @@ public class DrawableBase : ResourceFileBase
             Joints.ReadXml(jnode);
         }
         this.DrawableModels = new DrawableModelsBlock();
-        this.DrawableModels.High = XmlMeta.ReadItemArray<DrawableModel>(node, "DrawableModelsHigh");
-        this.DrawableModels.Med = XmlMeta.ReadItemArray<DrawableModel>(node, "DrawableModelsMedium");
-        this.DrawableModels.Low = XmlMeta.ReadItemArray<DrawableModel>(node, "DrawableModelsLow");
-        this.DrawableModels.VLow = XmlMeta.ReadItemArray<DrawableModel>(node, "DrawableModelsVeryLow");
-        this.DrawableModels.Extra = XmlMeta.ReadItemArray<DrawableModel>(node, "DrawableModelsX");
+        this.DrawableModels.High = XmlMeta.ReadItemArrayWithoutEmpty<DrawableModel>(node, "DrawableModelsHigh");
+        this.DrawableModels.Med = XmlMeta.ReadItemArrayWithoutEmpty<DrawableModel>(node, "DrawableModelsMedium");
+        this.DrawableModels.Low = XmlMeta.ReadItemArrayWithoutEmpty<DrawableModel>(node, "DrawableModelsLow");
+        this.DrawableModels.VLow = XmlMeta.ReadItemArrayWithoutEmpty<DrawableModel>(node, "DrawableModelsVeryLow");
+        this.DrawableModels.Extra = XmlMeta.ReadItemArrayWithoutEmpty<DrawableModel>(node, "DrawableModelsX");
         if (DrawableModels.BlockLength == 0)
         {
             DrawableModels = null;
@@ -6383,9 +6425,11 @@ public class DrawableBase : ResourceFileBase
     public Dictionary<ulong, VertexDeclaration> BuildVertexDecls()
     {
         var vds = new Dictionary<ulong, VertexDeclaration>();
-        foreach (DrawableModel model in AllModels)
+        foreach (var model in AllModels)
         {
-            if (model.Geometries == null) continue;
+            if (model.Geometries == null)
+                continue;
+
             foreach (var geom in model.Geometries)
             {
                 var info = geom.VertexBuffer.Info;
@@ -6580,8 +6624,6 @@ public class DrawableBase : ResourceFileBase
     public string Name { get; set; }
     public Bounds Bound { get; set; }
 
-    public string ErrorMessage { get; set; }
-
 
     private string_r NameBlock = null;//only used when saving..
 
@@ -6605,7 +6647,9 @@ public class DrawableBase : ResourceFileBase
         {
 
             // read reference data
-            this.Name = reader.ReadStringAt(this.NamePointer);
+            // the few old (version 164) models in the game have a small number here instead of a pointer, and no name
+            var hasName = reader.FileEntry?.Version != 164 || this.NamePointer >= 0x50000000;
+            this.Name = hasName ? reader.ReadStringAt(this.NamePointer) : null;
             this.Bound = reader.ReadBlockAt<Bounds>(this.BoundPointer);
             if (Bound != null)
             {
@@ -6615,7 +6659,7 @@ public class DrawableBase : ResourceFileBase
         }
         catch (Exception ex) 
         {
-            ErrorMessage = ex.ToString();
+            reader.AddWarning($"The name or collision can't be read, and will be lost when saving: {ex.Message}");
         }
 
         if (UnkPointer != 0)

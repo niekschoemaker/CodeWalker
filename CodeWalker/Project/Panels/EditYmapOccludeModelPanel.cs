@@ -65,7 +65,7 @@ namespace CodeWalker.Project.Panels
 
         private void UpdateFormTitle()
         {
-            Text = "OccludeModel: " + (CurrentOccludeModel?.Index.ToString() ?? "(none)");
+            Text = $"OccludeModel: {(CurrentOccludeModel?.Index.ToString() ?? "(none)")}";
         }
 
 

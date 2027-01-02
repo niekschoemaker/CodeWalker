@@ -209,7 +209,7 @@ public static partial class Xml
             //convert hash_12ABC to Unk_12345
             var substr = val.Substring(5);
             var uval = Convert.ToUInt32(substr, 16);
-            val = "Unk_" + uval.ToString();
+            val = $"Unk_{uval}";
         }
         if (!Enum.TryParse(val, out T enumval))
         {

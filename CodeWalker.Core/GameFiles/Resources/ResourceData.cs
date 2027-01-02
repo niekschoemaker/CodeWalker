@@ -89,7 +89,11 @@ public sealed class ResourceDataReader : DataReader
         FileEntry = resentry;
         var systemSize = resentry.SystemSize;
         var graphicsSize = resentry.GraphicsSize;
-        
+        if (data.Length < systemSize + graphicsSize)
+        {
+            throw new InvalidDataException($"The file has {data.Length} bytes of data instead of {systemSize + graphicsSize}. It's damaged, or couldn't be decompressed.");
+        }
+
         this._systemStream = new MemoryStream(data, 0, systemSize);
         this._graphicsStream = new MemoryStream(data, systemSize, graphicsSize);
         Position = 0x50000000;
@@ -263,11 +267,11 @@ public sealed class ResourceDataReader : DataReader
     /// <summary>
     /// Reads a block at a specified position.
     /// </summary>
-    public T ReadBlockAt<T>(ulong position) where T : IResourceBlock, new()
+    public T? ReadBlockAt<T>(ulong position) where T : class, IResourceBlock, new()
     {
         if (position == 0)
         {
-            return default;
+            return null;
         }
 
         var positionBackup = Position;
@@ -282,11 +286,11 @@ public sealed class ResourceDataReader : DataReader
     /// <summary>
     /// Reads a block that needs arguments from its parent at a specified position.
     /// </summary>
-    public T ReadBlockAt<T, TArgs>(ulong position, TArgs args) where T : IResourceBlock<TArgs>, new()
+    public T? ReadBlockAt<T, TArgs>(ulong position, TArgs args) where T : class, IResourceBlock<TArgs>, new()
     {
         if (position == 0)
         {
-            return default;
+            return null;
         }
 
         var positionBackup = Position;
@@ -301,23 +305,45 @@ public sealed class ResourceDataReader : DataReader
     /// <summary>
     /// Reads a block that takes an element count or byte length at a specified position.
     /// </summary>
-    public T ReadBlockAt<T>(ulong position, int count) where T : IResourceBlock<int>, new()
+    public T? ReadBlockAt<T>(ulong position, int count) where T : class, IResourceBlock<int>, new()
         => ReadBlockAt<T, int>(position, count);
 
+    /// <summary>
+    /// Reads the block at each of the pointers, which can't be null: use <see cref="RemoveNullPointers"/> first.
+    /// </summary>
     [return: NotNullIfNotNull(nameof(pointers))]
-    public T[]? ReadBlocks<T>(ulong[]? pointers) where T : IResourceBlock, new()
+    public T[]? ReadBlocks<T>(ulong[]? pointers) where T : class, IResourceBlock, new()
     {
         if (pointers is null)
             return null;
-        
-        var count = pointers.Length;
-        var items = new T[count];
-        for (int i = 0; i < count; i++)
+
+        var items = new T[pointers.Length];
+        for (int i = 0; i < items.Length; i++)
         {
-            items[i] = ReadBlockAt<T>(pointers[i]);
+            items[i] = ReadBlockAt<T>(pointers[i]) ?? throw new InvalidDataException($"{typeof(T).Name} {i} of {items.Length} is missing.");
         }
         return items;
     }
+
+    /// <summary>
+    /// Leaves out the null pointers that broken tools write, and adds a warning when there are any.
+    /// </summary>
+    /// <param name="description">What the pointers are to, for the warning.</param>
+    [return: NotNullIfNotNull(nameof(pointers))]
+    public ulong[]? RemoveNullPointers(ulong[]? pointers, string description)
+    {
+        var missing = pointers.AsSpan().Count(0ul);
+        if (missing == 0)
+            return pointers;
+
+        AddWarning($"Removed {missing} missing {description}.");
+        return Array.FindAll(pointers!, p => p != 0);
+    }
+
+    /// <summary>What was wrong with the file but didn't stop it from being read, or null when it's fine.</summary>
+    public List<string>? Warnings { get; private set; }
+
+    public void AddWarning(string message) => (Warnings ??= []).Add(message);
     
     public byte[]? ReadBytesAt(ulong position, uint count, bool cache = true)
     {
@@ -384,7 +410,8 @@ public sealed class ResourceDataReader : DataReader
     
     public ulong[]? ReadUlongsAt(ulong position, uint count, bool cache = true)
     {
-        if ((position <= 0) || (count == 0)) return null;
+        if (position <= 0 || count == 0)
+            return null;
         
         var length = count * 8;
         byte[] data = ReadBytesAt(position, length, false);
@@ -441,7 +468,7 @@ public sealed class ResourceDataReader : DataReader
         var length = (int)count * structsize;
         byte[] data = ReadBytes(length);
 
-        return MemoryMarshal.Cast<byte, T>(data.AsSpan(0, length)).ToArray();
+        return [.. MemoryMarshal.Cast<byte, T>(data.AsSpan(0, length))];
     }
 
     public T ReadStruct<T>() where T : struct

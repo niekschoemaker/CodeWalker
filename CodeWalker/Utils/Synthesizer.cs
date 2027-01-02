@@ -26,13 +26,13 @@ namespace CodeWalker.Utils
         
         private Dat10Synth.Instruction[] instructions;
         private bool stop;
-        private Random rnd = new Random();
+        private Random rnd = new();
 
         private IXAudio2 xAudio2;
         private IXAudio2MasteringVoice masteringVoice;
         private WaveFormat waveFormat;
         private IXAudio2SourceVoice sourceVoice;
-        private readonly Queue<AudioBuffer> submittedBuffers = new Queue<AudioBuffer>(); // buffers XAudio2 hasn't finished with
+        private readonly Queue<AudioBuffer> submittedBuffers = new(); // buffers XAudio2 hasn't finished with
         private bool disposed;
 
         public event EventHandler Stopped;
@@ -958,7 +958,7 @@ namespace CodeWalker.Utils
                         frameFinished = true;
                         break;
                     default:
-                        throw new NotImplementedException(inst.Opcode.ToString() + " (line " + (insti + 1).ToString() + ")");
+                        throw new NotImplementedException($"{inst.Opcode} (line {(insti + 1)})");
                 }
             }
 

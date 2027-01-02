@@ -998,5 +998,41 @@ namespace CodeWalker.Properties {
                 this["UpdateOnQuit"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool UseRpf9 {
+            get {
+                return ((bool)(this["UseRpf9"]));
+            }
+            set {
+                this["UseRpf9"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string Rpf9Folder {
+            get {
+                return ((string)(this["Rpf9Folder"]));
+            }
+            set {
+                this["Rpf9Folder"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string Rpf9Keys {
+            get {
+                return ((string)(this["Rpf9Keys"]));
+            }
+            set {
+                this["Rpf9Keys"] = value;
+            }
+        }
     }
 }

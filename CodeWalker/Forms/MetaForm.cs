@@ -68,7 +68,7 @@ namespace CodeWalker.Forms
         private void UpdateFormTitle()
         {
             string ro = "";// " [Read-Only]";
-            Text = fileName + " - Meta Editor" + ro + " - CodeWalker by dexyfex";
+            Text = $"{fileName} - Meta Editor{ro} - CodeWalker by dexyfex";
         }
 
         private void UpdateTextBoxFromData()
@@ -160,7 +160,7 @@ namespace CodeWalker.Forms
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("There's something wrong with your XML document:\r\n" + ex.Message, "Unable to parse XML");
+                    MessageBox.Show($"There's something wrong with your XML document:\r\n{ex.Message}", "Unable to parse XML");
                     return;
                 }
                 if (SaveMeta(doc))
@@ -294,7 +294,7 @@ namespace CodeWalker.Forms
         }
         public void LoadMeta(YndFile ynd)
         {
-            var fn = ((ynd?.RpfFileEntry?.Name) ?? "") + ".xml";
+            var fn = $"{((ynd?.RpfFileEntry?.Name) ?? "")}.xml";
             Xml = MetaXml.GetXml(ynd, out fn);
             FileName = fn;
             RawPropertyGrid.SelectedObject = ynd;
@@ -308,7 +308,7 @@ namespace CodeWalker.Forms
         }
         public void LoadMeta(YldFile yld)
         {
-            var fn = ((yld?.RpfFileEntry?.Name) ?? "") + ".xml";
+            var fn = $"{((yld?.RpfFileEntry?.Name) ?? "")}.xml";
             Xml = MetaXml.GetXml(yld, out fn);
             FileName = fn;
             RawPropertyGrid.SelectedObject = yld;
@@ -322,7 +322,7 @@ namespace CodeWalker.Forms
         }
         public void LoadMeta(YedFile yed)
         {
-            var fn = ((yed?.RpfFileEntry?.Name) ?? "") + ".xml";
+            var fn = $"{((yed?.RpfFileEntry?.Name) ?? "")}.xml";
             Xml = MetaXml.GetXml(yed, out fn);
             FileName = fn;
             RawPropertyGrid.SelectedObject = yed;
@@ -336,7 +336,7 @@ namespace CodeWalker.Forms
         }
         public void LoadMeta(CacheDatFile cachedat)
         {
-            var fn = ((cachedat?.FileEntry?.Name) ?? "") + ".xml";
+            var fn = $"{((cachedat?.FileEntry?.Name) ?? "")}.xml";
             Xml = MetaXml.GetXml(cachedat, out fn, "");
             FileName = fn;
             RawPropertyGrid.SelectedObject = cachedat;
@@ -350,7 +350,7 @@ namespace CodeWalker.Forms
         }
         public void LoadMeta(HeightmapFile heightmap)
         {
-            var fn = ((heightmap?.RpfFileEntry?.Name) ?? "") + ".xml";
+            var fn = $"{((heightmap?.RpfFileEntry?.Name) ?? "")}.xml";
             Xml = HmapXml.GetXml(heightmap);
             FileName = fn;
             RawPropertyGrid.SelectedObject = heightmap;
@@ -364,7 +364,7 @@ namespace CodeWalker.Forms
         }
         public void LoadMeta(YpdbFile ypdb)
         {
-            var fn = ((ypdb?.RpfFileEntry?.Name) ?? "") + ".xml";
+            var fn = $"{((ypdb?.RpfFileEntry?.Name) ?? "")}.xml";
             Xml = MetaXml.GetXml(ypdb, out fn);
             FileName = fn;
             RawPropertyGrid.SelectedObject = ypdb;
@@ -378,7 +378,7 @@ namespace CodeWalker.Forms
         }
         public void LoadMeta(YfdFile yfd)
         {
-            var fn = ((yfd?.RpfFileEntry?.Name) ?? "") + ".xml";
+            var fn = $"{((yfd?.RpfFileEntry?.Name) ?? "")}.xml";
             Xml = MetaXml.GetXml(yfd, out fn);
             FileName = fn;
             RawPropertyGrid.SelectedObject = yfd;
@@ -392,7 +392,7 @@ namespace CodeWalker.Forms
         }
         public void LoadMeta(MrfFile mrf)
         {
-            var fn = ((mrf?.RpfFileEntry?.Name) ?? "") + ".xml";
+            var fn = $"{((mrf?.RpfFileEntry?.Name) ?? "")}.xml";
             Xml = MrfXml.GetXml(mrf);
             FileName = fn;
             RawPropertyGrid.SelectedObject = mrf;
@@ -425,11 +425,11 @@ namespace CodeWalker.Forms
 #endif
             {
 
-                data = XmlMeta.GetData(doc, metaFormat, string.Empty);
+                data = XmlMeta.GetData(doc, metaFormat, string.Empty, rpfFileEntry);
 
                 if (data == null)
                 {
-                    MessageBox.Show("Schema not supported.", "Cannot import " + XmlMeta.GetXMLFormatName(metaFormat));
+                    MessageBox.Show("Schema not supported.", $"Cannot import {XmlMeta.GetXMLFormatName(metaFormat)}");
                     return false;
                 }
 
@@ -437,7 +437,7 @@ namespace CodeWalker.Forms
 #if !DEBUG
             catch (Exception ex)
             {
-                MessageBox.Show("Exception encountered!\r\n" + ex.ToString(), "Cannot convert XML");
+                MessageBox.Show($"Exception encountered!\r\n{ex}", "Cannot convert XML");
                 return false;
             }
 #endif
@@ -465,13 +465,13 @@ namespace CodeWalker.Forms
 
                     modified = false;
 
-                    StatusLabel.Text = metaFormat.ToString() + " file saved successfully at " + DateTime.Now.ToString();
+                    StatusLabel.Text = $"{metaFormat} file saved successfully at {DateTime.Now}";
 
                     return true; //victory!
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("Error saving file to RPF! The RPF archive may be corrupted...\r\n" + ex.ToString(), "Really Bad Error");
+                    MessageBox.Show($"Error saving file to RPF! The RPF archive may be corrupted...\r\n{ex}", "Really Bad Error");
                 }
             }
             else if (!string.IsNullOrEmpty(rpfFileEntry?.Path))
@@ -484,13 +484,13 @@ namespace CodeWalker.Forms
 
                     modified = false;
 
-                    StatusLabel.Text = metaFormat.ToString() + " file saved successfully at " + DateTime.Now.ToString();
+                    StatusLabel.Text = $"{metaFormat} file saved successfully at {DateTime.Now}";
 
                     return true; //victory!
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("Error saving file to filesystem!\r\n" + ex.ToString(), "File I/O Error");
+                    MessageBox.Show($"Error saving file to filesystem!\r\n{ex}", "File I/O Error");
                 }
             }
 

@@ -43,7 +43,7 @@ public class XmlExportBenchmarks
             var frag = yft.Fragment;
             drawables.Add(frag?.Drawable);
             drawables.AddRange(frag?.DrawableArray?.DataItems ?? []);
-            drawables.AddRange(frag?.PhysicsLODGroup?.PhysicsLOD1?.Children?.DataItems?.Select(c => c.Drawable1) ?? []);
+            drawables.AddRange(frag?.PhysicsLODGroup?.PhysicsLOD1?.Children?.DataItems?.Select(c => c!.Drawable1) ?? []);
         }
 
         var geometries = drawables.OfType<DrawableBase>()
@@ -54,8 +54,8 @@ public class XmlExportBenchmarks
         // The hash shows whether two versions export the same text.
         var xml = export();
         var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(xml)))[..16];
-        Console.WriteLine($"// {File}: {entry.Path}, {vertices.Sum(v => v.VertexCount)} vertices, "
-            + $"{indices.Sum(i => i.Indices?.Length ?? 0)} indices, {xml.Length / 1e6:F2}M chars of XML, sha256 {hash}");
+        Console.WriteLine(
+            $"// {File}: {entry.Path}, {vertices.Sum(v => v.VertexCount)} vertices, {indices.Sum(i => i.Indices?.Length ?? 0)} indices, {xml.Length / 1e6:F2}M chars of XML, sha256 {hash}");
     }
 
     [Benchmark]

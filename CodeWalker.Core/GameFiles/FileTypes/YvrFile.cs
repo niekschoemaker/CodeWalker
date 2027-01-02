@@ -37,15 +37,7 @@ public sealed class YvrFile : GameFile, PackedFile
 
         //MemoryUsage = 0;
 
-        try
-        {
-            Records = rd.ReadBlock<VehicleRecordList>();
-
-        }
-        catch (Exception ex)
-        {
-            string err = ex.ToString();
-        }
+        Records = rd.ReadBlock<VehicleRecordList>();
 
 
 

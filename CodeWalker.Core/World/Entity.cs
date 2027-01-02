@@ -54,7 +54,7 @@ public sealed class PedEntity : Entity
     public Vector3 ForwardVec;
 
     public Quaternion CameraOrientation = Quaternion.LookAtLH(Vector3.Zero, Vector3.Up, Vector3.ForwardLH);
-    public Entity CameraEntity = new Entity();
+    public Entity CameraEntity = new();
 
     public bool OnGround = false;
 

@@ -58,20 +58,10 @@ public sealed class YdrFile : GameFile, PackedFile
 
         //MemoryUsage = 0;
 
-#if !DEBUG
-        try
-#endif
-        {
-            Drawable = rd.ReadBlock<Drawable>();
-            Drawable.Owner = this;
-            //MemoryUsage += Drawable.MemoryUsage; //uses decompressed filesize now...
-        }
-#if !DEBUG
-        catch (Exception ex)
-        {
-            string err = ex.ToString();
-        }
-#endif
+        Drawable = rd.ReadBlock<Drawable>();
+        Drawable.Owner = this;
+        //MemoryUsage += Drawable.MemoryUsage; //uses decompressed filesize now...
+        SetLoadWarnings(rd);
 
         Loaded = true;
 

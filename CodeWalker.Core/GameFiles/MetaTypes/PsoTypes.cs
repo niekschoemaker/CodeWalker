@@ -18,8 +18,8 @@ public static class PsoTypes
     //for parsing schema info in PSO files to generate structs for PSO parsing.
     //equivalent of MetaTypes but for PSO.
 
-    public static Dictionary<MetaName, PsoEnumInfo> EnumDict = new Dictionary<MetaName, PsoEnumInfo>();
-    public static Dictionary<MetaName, PsoStructureInfo> StructDict = new Dictionary<MetaName, PsoStructureInfo>();
+    public static Dictionary<MetaName, PsoEnumInfo> EnumDict = new();
+    public static Dictionary<MetaName, PsoStructureInfo> StructDict = new();
 
 
 
@@ -141,7 +141,7 @@ public static class PsoTypes
         {
             var ei = kvp.Value;
             string name = GetSafeName(ei.IndexInfo.NameHash, ei.Type);
-            sbe.AppendLine("public enum " + name + " //Type:" + ei.Type.ToString());
+            sbe.AppendLine($"public enum {name} //Type:{ei.Type}");
             sbe.AppendLine("{");
             foreach (var entry in ei.Entries)
             {
@@ -157,7 +157,7 @@ public static class PsoTypes
         {
             var si = kvp.Value;
             string name = GetSafeName(si.IndexInfo.NameHash, si.Type);
-            sbs.AppendLine("public struct " + name + " //" + si.StructureLength.ToString() + " bytes, Type:" + si.Type.ToString());
+            sbs.AppendLine($"public struct {name} //{si.StructureLength} bytes, Type:{si.Type}");
             sbs.AppendLine("{");
             for (int i = 0; i < si.Entries.Length; i++)
             {
@@ -175,21 +175,22 @@ public static class PsoTypes
                     {
                         if (entry.ReferenceKey >= si.Entries.Length)
                         {
-                            sbs.AppendFormat(fmt, entry.Type.ToString(), sename, entry.DataOffset, entry.ToString() + "  { unexpected key! " + entry.ReferenceKey.ToString() + "}");
+                            sbs.AppendFormat(fmt, entry.Type.ToString(), sename, entry.DataOffset,
+                                $"{entry}  {{ unexpected key! {entry.ReferenceKey}}}");
                             sbs.AppendLine();
                         }
                         else
                         {
                             var structentry = si.Entries[(int)entry.ReferenceKey];
-                            var typename = "Array_" + PsoDataTypes.GetCSharpTypeName(structentry.Type);
-                            sbs.AppendFormat(fmt, typename, sename, entry.DataOffset, entry.ToString() + "  {" + structentry.ToString() + "}");
+                            var typename = $"Array_{PsoDataTypes.GetCSharpTypeName(structentry.Type)}";
+                            sbs.AppendFormat(fmt, typename, sename, entry.DataOffset, $"{entry}  {{{structentry}}}");
                             sbs.AppendLine();
                         }
                     }
                     else if (entry.Type == PsoDataType.Structure)
                     {
                         var typename = GetSafeName((MetaName)entry.ReferenceKey, entry.ReferenceKey);
-                        sbs.AppendFormat(fmt, typename, sename, entry.DataOffset, entry.ToString());
+                        sbs.AppendFormat(fmt, typename, sename, entry.DataOffset, entry);
                         sbs.AppendLine();
                     }
                     else
@@ -280,11 +281,11 @@ public static class PsoTypes
     {
         if (Enum.IsDefined(typeof(MetaName), n))
         {
-            return "MetaName." + n.ToString();
+            return $"MetaName.{n}";
         }
         else
         {
-            return "(MetaName)" + n.ToString();
+            return $"(MetaName){n}";
         }
     }
 
@@ -15814,11 +15815,11 @@ public static class PsoTypes
         string name = namehash.ToString();
         if (string.IsNullOrEmpty(name))
         {
-            name = "Unk_" + key;
+            name = $"Unk_{key}";
         }
         if (!char.IsLetter(name[0]))
         {
-            name = "Unk_" + name;
+            name = $"Unk_{name}";
         }
         return name;
     }
@@ -16127,7 +16128,7 @@ public static class PsoTypes
 
         var doffset = block.Offset + offset;
 
-        string s = Encoding.ASCII.GetString(data, doffset, length);
+        string s = Encoding.Latin1.GetString(data, doffset, length);
 
         //if (meta.Strings == null) return null;
         //if (offset < 0) return null;
@@ -16159,7 +16160,7 @@ public static class PsoTypes
 
         //var doffset = block.Offset + offset;
 
-        //string s = Encoding.ASCII.GetString(data, doffset, length);
+        //string s = Encoding.Latin1.GetString(data, doffset, length);
 
         StringBuilder sb = new StringBuilder();
         var o = block.Offset + offset;
@@ -16212,7 +16213,7 @@ public struct PsoChar64
             b50, b51, b52, b53, b54, b55, b56, b57, b58, b59,
             b60, b61, b62, b63
         };
-        return Encoding.ASCII.GetString(bytes).Replace("\0", string.Empty);
+        return Encoding.Latin1.GetString(bytes).Replace("\0", string.Empty);
     }
 }
 public struct PsoChar32
@@ -16267,7 +16268,7 @@ public struct PsoChar32
             b20, b21, b22, b23, b24, b25, b26, b27, b28, b29,
             b30, b31
         };
-        return Encoding.ASCII.GetString(bytes).Replace("\0", string.Empty);
+        return Encoding.Latin1.GetString(bytes).Replace("\0", string.Empty);
     }
 }
 
@@ -16291,7 +16292,7 @@ public struct PsoChar32
 
     public override string ToString()
     {
-        return BlockID.ToString() + ", " + ItemOffset.ToString();// + ", " + Unk2.ToString();
+        return $"{BlockID}, {ItemOffset}";// + ", " + Unk2.ToString();
     }
 
     public void SwapEnd()
@@ -16343,7 +16344,7 @@ public struct PsoChar32
 
     public override string ToString()
     {
-        return Name.ToString() + ": ybn:" + Bounds.Count1.ToString() + ", wt:" + WeatherTypes.Count1.ToString() + ", flags:" + Flags.ToString() + ", hours:" + HoursOnOff.ToString();
+        return $"{Name}: ybn:{Bounds.Count1}, wt:{WeatherTypes.Count1}, flags:{Flags}, hours:{HoursOnOff}";
     }
 
     public void SwapEnd()
@@ -16366,7 +16367,7 @@ public struct PsoChar32
 
     public override string ToString()
     {
-        return assetType.ToString() + ": " + targetAsset.ToString() + ": " + HDTxd.ToString();
+        return $"{assetType}: {targetAsset}: {HDTxd}";
     }
     public void SwapEnd()
     {
@@ -16383,7 +16384,7 @@ public struct PsoChar32
 
     public override string ToString()
     {
-        return imapName.ToString() + ", " + itypName.ToString() + ", " + packFileName.ToString();
+        return $"{imapName}, {itypName}, {packFileName}";
     }
     public void SwapEnd()
     {
@@ -16403,7 +16404,7 @@ public struct PsoChar32
 
     public override string ToString()
     {
-        return imapName.ToString() + ": " + manifestFlags.ToString() + ": " + itypDepArray.ToString();
+        return $"{imapName}: {manifestFlags}: {itypDepArray}";
     }
     public void SwapEnd()
     {
@@ -16422,7 +16423,7 @@ public struct PsoChar32
 
     public override string ToString()
     {
-        return itypName.ToString() + ": " + manifestFlags.ToString() + ": " + itypDepArray.ToString();
+        return $"{itypName}: {manifestFlags}: {itypDepArray}";
     }
     public void SwapEnd()
     {
@@ -16489,7 +16490,7 @@ public struct PsoChar32
 
     public override string ToString()
     {
-        return Name.ToString() + ", " + AABB.ToString();
+        return $"{Name}, {AABB}";
     }
     public void SwapEnd()
     {

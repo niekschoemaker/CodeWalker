@@ -80,6 +80,12 @@ namespace CodeWalker.Forms
             rpfFileEntry = e;
             modified = false;
         }
+        /// <summary>Generated, view-only text (e.g. a RPF9 file summary): no editing.</summary>
+        public void LoadReadOnlyText(string filename, string filepath, string text)
+        {
+            LoadText(filename, filepath, text, null);
+            MainTextBox.ReadOnly = true;
+        }
         public void LoadGxt2(string filename, string filepath, Gxt2File gxt)
         {
             fileType = TextFileType.GXT2;
@@ -102,7 +108,7 @@ namespace CodeWalker.Forms
 
         private void UpdateFormTitle()
         {
-            Text = fileName + " - " + fileType.ToString() + " Editor - CodeWalker by dexyfex";
+            Text = $"{fileName} - {fileType} Editor - CodeWalker by dexyfex";
         }
 
         private void UpdateTextBoxFromData()
@@ -265,7 +271,7 @@ namespace CodeWalker.Forms
             }
             else if (fileType == TextFileType.Nametable)
             {
-                if (!txt.EndsWith("\n")) txt = txt + "\n";
+                if (!txt.EndsWith("\n")) txt = $"{txt}\n";
                 txt = txt.Replace("\r", "");
                 var lines = txt.Split('\n');
                 foreach (var line in lines)
@@ -305,13 +311,13 @@ namespace CodeWalker.Forms
 
                 modified = false;
 
-                StatusLabel.Text = fileType.ToString() + " file saved successfully at " + DateTime.Now.ToString();
+                StatusLabel.Text = $"{fileType} file saved successfully at {DateTime.Now}";
 
                 return true; //victory!
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Error saving file to RPF! The RPF archive may be corrupted...\r\n" + ex.ToString(), "Really Bad Error");
+                MessageBox.Show($"Error saving file to RPF! The RPF archive may be corrupted...\r\n{ex}", "Really Bad Error");
             }
 
             return false;

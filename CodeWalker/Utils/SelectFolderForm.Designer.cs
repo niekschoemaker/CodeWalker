@@ -38,12 +38,17 @@ namespace CodeWalker.Utils
             this.RememberFolderCheckbox = new System.Windows.Forms.CheckBox();
             this.LegacyRadioButton = new System.Windows.Forms.RadioButton();
             this.EnhancedRadioButton = new System.Windows.Forms.RadioButton();
+            this.Rpf9RadioButton = new System.Windows.Forms.RadioButton();
+            this.KeysLabel = new System.Windows.Forms.Label();
+            this.KeysTextBox = new System.Windows.Forms.TextBox();
+            this.KeysBrowseButton = new System.Windows.Forms.Button();
+            this.KeysHintLabel = new System.Windows.Forms.Label();
             this.SuspendLayout();
             // 
             // OkButton
             // 
             this.OkButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.OkButton.Location = new System.Drawing.Point(319, 128);
+            this.OkButton.Location = new System.Drawing.Point(319, 188);
             this.OkButton.Name = "OkButton";
             this.OkButton.Size = new System.Drawing.Size(75, 23);
             this.OkButton.TabIndex = 64;
@@ -56,9 +61,9 @@ namespace CodeWalker.Utils
             this.label1.AutoSize = true;
             this.label1.Location = new System.Drawing.Point(12, 9);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(157, 13);
+            this.label1.Size = new System.Drawing.Size(158, 13);
             this.label1.TabIndex = 63;
-            this.label1.Text = "Please select your GTAV folder:";
+            this.label1.Text = "Please select your game folder:";
             // 
             // FolderBrowseButton
             // 
@@ -85,7 +90,7 @@ namespace CodeWalker.Utils
             // 
             this.CancelButt.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.CancelButt.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            this.CancelButt.Location = new System.Drawing.Point(238, 128);
+            this.CancelButt.Location = new System.Drawing.Point(238, 188);
             this.CancelButt.Name = "CancelButt";
             this.CancelButt.Size = new System.Drawing.Size(75, 23);
             this.CancelButt.TabIndex = 65;
@@ -96,7 +101,7 @@ namespace CodeWalker.Utils
             // RememberFolderCheckbox
             // 
             this.RememberFolderCheckbox.AutoSize = true;
-            this.RememberFolderCheckbox.Location = new System.Drawing.Point(12, 132);
+            this.RememberFolderCheckbox.Location = new System.Drawing.Point(12, 192);
             this.RememberFolderCheckbox.Name = "RememberFolderCheckbox";
             this.RememberFolderCheckbox.Size = new System.Drawing.Size(118, 17);
             this.RememberFolderCheckbox.TabIndex = 66;
@@ -115,7 +120,8 @@ namespace CodeWalker.Utils
             this.LegacyRadioButton.TabStop = true;
             this.LegacyRadioButton.Text = "GTAV Legacy";
             this.LegacyRadioButton.UseVisualStyleBackColor = true;
-            // 
+            this.LegacyRadioButton.CheckedChanged += new System.EventHandler(this.GameRadioButton_CheckedChanged);
+            //
             // EnhancedRadioButton
             // 
             this.EnhancedRadioButton.AutoSize = true;
@@ -125,15 +131,71 @@ namespace CodeWalker.Utils
             this.EnhancedRadioButton.TabIndex = 68;
             this.EnhancedRadioButton.Text = "GTAV Enhanced";
             this.EnhancedRadioButton.UseVisualStyleBackColor = true;
-            this.EnhancedRadioButton.CheckedChanged += new System.EventHandler(this.EnhancedRadioButton_CheckedChanged);
-            // 
+            this.EnhancedRadioButton.CheckedChanged += new System.EventHandler(this.GameRadioButton_CheckedChanged);
+            //
+            // Rpf9RadioButton
+            //
+            this.Rpf9RadioButton.AutoSize = true;
+            this.Rpf9RadioButton.Location = new System.Drawing.Point(15, 114);
+            this.Rpf9RadioButton.Name = "Rpf9RadioButton";
+            this.Rpf9RadioButton.Size = new System.Drawing.Size(58, 17);
+            this.Rpf9RadioButton.TabIndex = 69;
+            this.Rpf9RadioButton.Text = "RPF9";
+            this.Rpf9RadioButton.UseVisualStyleBackColor = true;
+            this.Rpf9RadioButton.CheckedChanged += new System.EventHandler(this.GameRadioButton_CheckedChanged);
+            //
+            // KeysLabel
+            //
+            this.KeysLabel.AutoSize = true;
+            this.KeysLabel.Location = new System.Drawing.Point(32, 140);
+            this.KeysLabel.Name = "KeysLabel";
+            this.KeysLabel.Size = new System.Drawing.Size(56, 13);
+            this.KeysLabel.TabIndex = 70;
+            this.KeysLabel.Text = "Keys from:";
+            //
+            // KeysTextBox
+            //
+            this.KeysTextBox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.KeysTextBox.Location = new System.Drawing.Point(94, 137);
+            this.KeysTextBox.Name = "KeysTextBox";
+            this.KeysTextBox.Size = new System.Drawing.Size(263, 20);
+            this.KeysTextBox.TabIndex = 71;
+            this.KeysTextBox.TextChanged += new System.EventHandler(this.KeysTextBox_TextChanged);
+            //
+            // KeysBrowseButton
+            //
+            this.KeysBrowseButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.KeysBrowseButton.Location = new System.Drawing.Point(367, 136);
+            this.KeysBrowseButton.Name = "KeysBrowseButton";
+            this.KeysBrowseButton.Size = new System.Drawing.Size(27, 23);
+            this.KeysBrowseButton.TabIndex = 72;
+            this.KeysBrowseButton.Text = "...";
+            this.KeysBrowseButton.UseVisualStyleBackColor = true;
+            this.KeysBrowseButton.Click += new System.EventHandler(this.KeysBrowseButton_Click);
+            //
+            // KeysHintLabel
+            //
+            this.KeysHintLabel.AutoSize = true;
+            this.KeysHintLabel.ForeColor = System.Drawing.SystemColors.GrayText;
+            this.KeysHintLabel.Location = new System.Drawing.Point(91, 161);
+            this.KeysHintLabel.Name = "KeysHintLabel";
+            this.KeysHintLabel.Size = new System.Drawing.Size(300, 13);
+            this.KeysHintLabel.TabIndex = 73;
+            this.KeysHintLabel.Text = "game exe or rpf9_keys.dat (blank = automatic)";
+            //
             // SelectFolderForm
-            // 
+            //
             this.AcceptButton = this.OkButton;
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.CancelButton = this.CancelButt;
-            this.ClientSize = new System.Drawing.Size(406, 163);
+            this.ClientSize = new System.Drawing.Size(406, 223);
+            this.Controls.Add(this.KeysHintLabel);
+            this.Controls.Add(this.KeysBrowseButton);
+            this.Controls.Add(this.KeysTextBox);
+            this.Controls.Add(this.KeysLabel);
+            this.Controls.Add(this.Rpf9RadioButton);
             this.Controls.Add(this.EnhancedRadioButton);
             this.Controls.Add(this.LegacyRadioButton);
             this.Controls.Add(this.RememberFolderCheckbox);
@@ -147,7 +209,7 @@ namespace CodeWalker.Utils
             this.MaximizeBox = false;
             this.MinimumSize = new System.Drawing.Size(422, 152);
             this.Name = "SelectFolderForm";
-            this.Text = "Select GTAV folder - CodeWalker by dexyfex";
+            this.Text = "Select game folder - CodeWalker by dexyfex";
             this.Load += new System.EventHandler(this.SelectFolderForm_Load);
             this.ResumeLayout(false);
             this.PerformLayout();
@@ -165,5 +227,10 @@ namespace CodeWalker.Utils
         private System.Windows.Forms.CheckBox RememberFolderCheckbox;
         private System.Windows.Forms.RadioButton LegacyRadioButton;
         private System.Windows.Forms.RadioButton EnhancedRadioButton;
+        private System.Windows.Forms.RadioButton Rpf9RadioButton;
+        private System.Windows.Forms.Label KeysLabel;
+        private System.Windows.Forms.TextBox KeysTextBox;
+        private System.Windows.Forms.Button KeysBrowseButton;
+        private System.Windows.Forms.Label KeysHintLabel;
     }
 }

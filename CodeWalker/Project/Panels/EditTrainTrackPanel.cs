@@ -81,7 +81,7 @@ namespace CodeWalker.Project.Panels
                 TrainTrackRpfPathTextBox.Text = Track.RpfFileEntry?.Path ?? string.Empty;
                 TrainTrackFilePathTextBox.Text = Track.FilePath;
                 TrainTrackProjectPathTextBox.Text = string.Empty; //todo
-                TrainTrackInfoLabel.Text = Track.StationCount.ToString() + " stations";
+                TrainTrackInfoLabel.Text = $"{Track.StationCount} stations";
                 //populatingui = false;
             }
         }

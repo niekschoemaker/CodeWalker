@@ -19,7 +19,6 @@ public sealed class YldFile : GameFile, PackedFile
     public Dictionary<uint, CharacterCloth>? Dict { get; set; }
 
 
-    public string? LoadException { get; set; }
 
 
     public YldFile() : base(null, GameFileType.Yld)
@@ -42,18 +41,9 @@ public sealed class YldFile : GameFile, PackedFile
             throw new Exception("File entry wasn't a resource! (is it binary data?)");
         }
 
-        ResourceDataReader? rd = null;
-        try
-        {
-            rd = new ResourceDataReader(resentry, data);
-        }
-        catch (Exception ex)
-        {
-            //data = entry.File.DecompressBytes(data); //??
-            LoadException = ex.ToString();
-        }
+        var rd = new ResourceDataReader(resentry, data);
 
-        ClothDictionary = rd?.ReadBlock<ClothDictionary>();
+        ClothDictionary = rd.ReadBlock<ClothDictionary>();
 
 
         if (ClothDictionary != null)
@@ -64,7 +54,7 @@ public sealed class YldFile : GameFile, PackedFile
             int n = Math.Min(hashes.Length, clothes.Length);
             for (int i = 0; i < n; i++)
             {
-                Dict[hashes[i]] = clothes[i];
+                if (clothes[i] is { } cloth) Dict[hashes[i]] = cloth;
             }
         }
 

@@ -1376,7 +1376,7 @@ namespace CodeWalker.GameFiles;
     }
     public void WriteXml(StringBuilder sb, int indent)
     {
-        YptXml.StringTag(sb, indent, "EffectRule", EffectRule?.Name?.Value ?? "");
+        YptXml.StringTag(sb, indent, "EffectRule", EffectRule?.Name?.Value ?? EffectRuleName?.Value ?? ""); //the rule can be in another file
         YptXml.ValueTag(sb, indent, "DurationScalarMin", FloatUtil.ToString(DurationScalarMin));
         YptXml.ValueTag(sb, indent, "PlaybackRateScalarMin", FloatUtil.ToString(PlaybackRateScalarMin));
         YptXml.ValueTag(sb, indent, "ColourTintScalarMin", YptXml.UintString(ColourTintScalarMin));
@@ -1800,7 +1800,7 @@ namespace CodeWalker.GameFiles;
         YptXml.ValueTag(sb, indent, "DrawListID", FloatUtil.ToString(DrawListID));
         YptXml.ValueTag(sb, indent, "IsShortLived", FloatUtil.ToString(IsShortLived));
         YptXml.ValueTag(sb, indent, "HasNoShadows", FloatUtil.ToString(HasNoShadows));
-        RelXml.SelfClosingTag(sb, indent, "VRandomOffsetPos " + FloatUtil.GetVector3XmlString(VRandomOffsetPos));
+        RelXml.SelfClosingTag(sb, indent, $"VRandomOffsetPos {FloatUtil.GetVector3XmlString(VRandomOffsetPos)}");
         YptXml.ValueTag(sb, indent, "PreUpdateTime", FloatUtil.ToString(PreUpdateTime));
         YptXml.ValueTag(sb, indent, "PreUpdateTimeInterval", FloatUtil.ToString(PreUpdateTimeInterval));
         YptXml.ValueTag(sb, indent, "DurationMin", FloatUtil.ToString(DurationMin));
@@ -1815,7 +1815,8 @@ namespace CodeWalker.GameFiles;
         YptXml.ValueTag(sb, indent, "RenderWhenDistanceCulled", FloatUtil.ToString(RenderWhenDistanceCulled));
         YptXml.ValueTag(sb, indent, "UpdateWhenDistanceCulled", FloatUtil.ToString(UpdateWhenDistanceCulled));
         YptXml.ValueTag(sb, indent, "EmitWhenDistanceCulled", FloatUtil.ToString(EmitWhenDistanceCulled));
-        RelXml.SelfClosingTag(sb, indent, "ViewportCullingSphereOffset " + FloatUtil.GetVector3XmlString(ViewportCullingSphereOffset));
+        RelXml.SelfClosingTag(sb, indent,
+            $"ViewportCullingSphereOffset {FloatUtil.GetVector3XmlString(ViewportCullingSphereOffset)}");
         YptXml.ValueTag(sb, indent, "ViewportCullingSphereRadius", FloatUtil.ToString(ViewportCullingSphereRadius));
         YptXml.ValueTag(sb, indent, "DistanceCullingFadeDist", FloatUtil.ToString(DistanceCullingFadeDist));
         YptXml.ValueTag(sb, indent, "DistanceCullingCullDist", FloatUtil.ToString(DistanceCullingCullDist));
@@ -2820,7 +2821,7 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return Name.ToString() + " (" + (Values?.DataItems?.Length ?? 0).ToString() + " values)";
+        return $"{Name} ({(Values?.DataItems?.Length ?? 0)} values)";
     }
 
 
@@ -2948,8 +2949,8 @@ namespace CodeWalker.GameFiles;
     }
     public void WriteXml(StringBuilder sb, int indent)
     {
-        YptXml.SelfClosingTag(sb, indent, "KeyframeTime " + FloatUtil.GetVector4XmlString(KeyframeTime));
-        YptXml.SelfClosingTag(sb, indent, "KeyframeValue " + FloatUtil.GetVector4XmlString(KeyframeValue));
+        YptXml.SelfClosingTag(sb, indent, $"KeyframeTime {FloatUtil.GetVector4XmlString(KeyframeTime)}");
+        YptXml.SelfClosingTag(sb, indent, $"KeyframeValue {FloatUtil.GetVector4XmlString(KeyframeValue)}");
     }
     public void ReadXml(XmlNode node)
     {
@@ -3184,7 +3185,7 @@ public enum ParticleDomainType : byte
 
     public override string ToString()
     {
-        return "Domain: " + DomainType.ToString();
+        return $"Domain: {DomainType}";
     }
 
 }
@@ -3376,7 +3377,7 @@ public enum ParticleBehaviourType : uint
 
     public override string ToString()
     {
-        return "Behaviour: " + Type.ToString();
+        return $"Behaviour: {Type}";
     }
 
 
@@ -4373,7 +4374,7 @@ public sealed class ParticleBehaviourSprite : ParticleBehaviour
     public override void WriteXml(StringBuilder sb, int indent)
     {
         base.WriteXml(sb, indent);
-        RelXml.SelfClosingTag(sb, indent, "AlignAxis " + FloatUtil.GetVector3XmlString(AlignAxis));
+        RelXml.SelfClosingTag(sb, indent, $"AlignAxis {FloatUtil.GetVector3XmlString(AlignAxis)}");
         YptXml.ValueTag(sb, indent, "AlignmentMode", AlignmentMode.ToString());
         YptXml.ValueTag(sb, indent, "FlipChanceU", FloatUtil.ToString(FlipChanceU));
         YptXml.ValueTag(sb, indent, "FlipChanceV", FloatUtil.ToString(FlipChanceV));
@@ -5297,7 +5298,7 @@ public sealed class ParticleBehaviourTrail : ParticleBehaviour
     public override void WriteXml(StringBuilder sb, int indent)
     {
         base.WriteXml(sb, indent);
-        RelXml.SelfClosingTag(sb, indent, "AlignAxis " + FloatUtil.GetVector3XmlString(AlignAxis));
+        RelXml.SelfClosingTag(sb, indent, $"AlignAxis {FloatUtil.GetVector3XmlString(AlignAxis)}");
         YptXml.ValueTag(sb, indent, "AlignmentMode", AlignmentMode.ToString());
         YptXml.ValueTag(sb, indent, "TessellationU", TessellationU.ToString());
         YptXml.ValueTag(sb, indent, "TessellationV", TessellationV.ToString());

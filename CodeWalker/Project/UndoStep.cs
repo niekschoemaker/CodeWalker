@@ -36,7 +36,7 @@ namespace CodeWalker.Project
         public Vector3 StartPosition { get; set; }
         public Vector3 EndPosition { get; set; }
 
-        public MultiPositionUndoStep(MapSelection multiSel, Vector3 startpos, WorldForm wf)
+        public MultiPositionUndoStep(in MapSelection multiSel, Vector3 startpos, WorldForm wf)
         {
             Selection = multiSel;
             StartPosition = startpos;
@@ -72,7 +72,7 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return (Selection.MultipleSelectionItems?.Length ?? 0).ToString() + " items: Position";
+            return $"{(Selection.MultipleSelectionItems?.Length ?? 0)} items: Position";
         }
     }
     public class MultiRotationUndoStep : MultiItemUndoStep
@@ -80,7 +80,7 @@ namespace CodeWalker.Project
         public Quaternion StartRotation { get; set; }
         public Quaternion EndRotation { get; set; }
 
-        public MultiRotationUndoStep(MapSelection multiSel, Quaternion startrot, WorldForm wf)
+        public MultiRotationUndoStep(in MapSelection multiSel, Quaternion startrot, WorldForm wf)
         {
             Selection = multiSel;
             StartRotation = startrot;
@@ -116,7 +116,7 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return (Selection.MultipleSelectionItems?.Length ?? 0).ToString() + " items: Rotation";
+            return $"{(Selection.MultipleSelectionItems?.Length ?? 0)} items: Rotation";
         }
     }
     public class MultiScaleUndoStep : MultiItemUndoStep
@@ -124,7 +124,7 @@ namespace CodeWalker.Project
         public Vector3 StartScale { get; set; }
         public Vector3 EndScale { get; set; }
 
-        public MultiScaleUndoStep(MapSelection multiSel, Vector3 startpos, WorldForm wf)
+        public MultiScaleUndoStep(in MapSelection multiSel, Vector3 startpos, WorldForm wf)
         {
             Selection = multiSel;
             StartScale = startpos;
@@ -160,7 +160,7 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return (Selection.MultipleSelectionItems?.Length ?? 0).ToString() + " items: Scale";
+            return $"{(Selection.MultipleSelectionItems?.Length ?? 0)} items: Scale";
         }
     }
 
@@ -199,7 +199,7 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return (Entity?._CEntityDef.archetypeName.ToString() ?? "") + ": Position";
+            return $"{(Entity?._CEntityDef.archetypeName.ToString() ?? "")}: Position";
         }
     }
     public class EntityRotationUndoStep : UndoStep
@@ -237,7 +237,7 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return (Entity?._CEntityDef.archetypeName.ToString() ?? "") + ": Rotation";
+            return $"{(Entity?._CEntityDef.archetypeName.ToString() ?? "")}: Rotation";
         }
     }
     public class EntityScaleUndoStep : UndoStep
@@ -275,7 +275,7 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return (Entity?._CEntityDef.archetypeName.ToString() ?? "") + ": Scale";
+            return $"{(Entity?._CEntityDef.archetypeName.ToString() ?? "")}: Scale";
         }
     }
 
@@ -314,7 +314,7 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return (Entity?._CEntityDef.archetypeName.ToString() ?? "") + ": Pivot Position";
+            return $"{(Entity?._CEntityDef.archetypeName.ToString() ?? "")}: Pivot Position";
         }
     }
     public class EntityPivotRotationUndoStep : UndoStep
@@ -352,7 +352,7 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return (Entity?._CEntityDef.archetypeName.ToString() ?? "") + ": Pivot Rotation";
+            return $"{(Entity?._CEntityDef.archetypeName.ToString() ?? "")}: Pivot Rotation";
         }
     }
 
@@ -391,7 +391,7 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return "CarGen " + (CarGen?._CCarGen.carModel.ToString() ?? "") + ": Position";
+            return $"CarGen {(CarGen?._CCarGen.carModel.ToString() ?? "")}: Position";
         }
     }
     public class CarGenRotationUndoStep : UndoStep
@@ -428,7 +428,7 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return "CarGen " + (CarGen?._CCarGen.carModel.ToString() ?? "") + ": Rotation";
+            return $"CarGen {(CarGen?._CCarGen.carModel.ToString() ?? "")}: Rotation";
         }
     }
     public class CarGenScaleUndoStep : UndoStep
@@ -465,7 +465,7 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return "CarGen " + (CarGen?._CCarGen.carModel.ToString() ?? "") + ": Scale";
+            return $"CarGen {(CarGen?._CCarGen.carModel.ToString() ?? "")}: Scale";
         }
     }
 
@@ -517,7 +517,7 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return "LodLight " + (LodLight?.Index.ToString() ?? "") + ": Position";
+            return $"LodLight {(LodLight?.Index.ToString() ?? "")}: Position";
         }
     }
     public class LodLightRotationUndoStep : LodLightUndoStep
@@ -555,7 +555,7 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return "LodLight " + (LodLight?.Index.ToString() ?? "") + ": Rotation";
+            return $"LodLight {(LodLight?.Index.ToString() ?? "")}: Rotation";
         }
     }
     public class LodLightScaleUndoStep : LodLightUndoStep
@@ -593,7 +593,7 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return "LodLight " + (LodLight?.Index.ToString() ?? "") + ": Scale";
+            return $"LodLight {(LodLight?.Index.ToString() ?? "")}: Scale";
         }
     }
 
@@ -644,7 +644,7 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return "BoxOccluder " + (BoxOccluder?.Index.ToString() ?? "") + ": Position";
+            return $"BoxOccluder {(BoxOccluder?.Index.ToString() ?? "")}: Position";
         }
     }
     public class BoxOccluderRotationUndoStep : BoxOccluderUndoStep
@@ -682,7 +682,7 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return "BoxOccluder " + (BoxOccluder?.Index.ToString() ?? "") + ": Rotation";
+            return $"BoxOccluder {(BoxOccluder?.Index.ToString() ?? "")}: Rotation";
         }
     }
     public class BoxOccluderScaleUndoStep : BoxOccluderUndoStep
@@ -720,7 +720,7 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return "BoxOccluder " + (BoxOccluder?.Index.ToString() ?? "") + ": Scale";
+            return $"BoxOccluder {(BoxOccluder?.Index.ToString() ?? "")}: Scale";
         }
     }
 
@@ -771,7 +771,7 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return "OccludeModel Triangle " + (OccludeModelTri?.Index.ToString() ?? "") + ": Position";
+            return $"OccludeModel Triangle {(OccludeModelTri?.Index.ToString() ?? "")}: Position";
         }
     }
     public class OccludeModelTriRotationUndoStep : OccludeModelTriUndoStep
@@ -809,7 +809,7 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return "OccludeModel Triangle " + (OccludeModelTri?.Index.ToString() ?? "") + ": Rotation";
+            return $"OccludeModel Triangle {(OccludeModelTri?.Index.ToString() ?? "")}: Rotation";
         }
     }
     public class OccludeModelTriScaleUndoStep : OccludeModelTriUndoStep
@@ -847,7 +847,7 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return "OccludeModel Triangle " + (OccludeModelTri?.Index.ToString() ?? "") + ": Scale";
+            return $"OccludeModel Triangle {(OccludeModelTri?.Index.ToString() ?? "")}: Scale";
         }
     }
 
@@ -856,11 +856,11 @@ namespace CodeWalker.Project
     public class CollisionPositionUndoStep : UndoStep
     {
         public Bounds Bounds { get; set; }
-        public YmapEntityDef Entity { get; set; }
+        public YmapEntityDef? Entity { get; set; }
         public Vector3 StartPosition { get; set; }
         public Vector3 EndPosition { get; set; }
 
-        public CollisionPositionUndoStep(Bounds bounds, YmapEntityDef ent, Vector3 startpos, WorldForm wf)
+        public CollisionPositionUndoStep(Bounds bounds, YmapEntityDef? ent, Vector3 startpos, WorldForm wf)
         {
             Bounds = bounds;
             Entity = ent;
@@ -911,17 +911,17 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return "Collision " + (Bounds?.GetName() ?? "") + ": Position";
+            return $"Collision {(Bounds?.GetName() ?? "")}: Position";
         }
     }
     public class CollisionRotationUndoStep : UndoStep
     {
         public Bounds Bounds { get; set; }
-        public YmapEntityDef Entity { get; set; }
+        public YmapEntityDef? Entity { get; set; }
         public Quaternion StartRotation { get; set; }
         public Quaternion EndRotation { get; set; }
 
-        public CollisionRotationUndoStep(Bounds bounds, YmapEntityDef ent, Quaternion startrot, WorldForm wf)
+        public CollisionRotationUndoStep(Bounds bounds, YmapEntityDef? ent, Quaternion startrot, WorldForm wf)
         {
             Bounds = bounds;
             Entity = ent;
@@ -976,7 +976,7 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return "Collision " + (Bounds?.GetName() ?? "") + ": Rotation";
+            return $"Collision {(Bounds?.GetName() ?? "")}: Rotation";
         }
     }
     public class CollisionScaleUndoStep : UndoStep
@@ -1027,18 +1027,18 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return "Collision " + (Bounds?.GetName() ?? "") + ": Scale";
+            return $"Collision {(Bounds?.GetName() ?? "")}: Scale";
         }
     }
 
     public class CollisionPolyPositionUndoStep : UndoStep
     {
         public BoundPolygon Polygon { get; set; }
-        public YmapEntityDef Entity { get; set; }
+        public YmapEntityDef? Entity { get; set; }
         public Vector3 StartPosition { get; set; }
         public Vector3 EndPosition { get; set; }
 
-        public CollisionPolyPositionUndoStep(BoundPolygon poly, YmapEntityDef ent, Vector3 startpos, WorldForm wf)
+        public CollisionPolyPositionUndoStep(BoundPolygon poly, YmapEntityDef? ent, Vector3 startpos, WorldForm wf)
         {
             Polygon = poly;
             Entity = ent;
@@ -1088,17 +1088,17 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return "Collision Poly " + (Polygon?.Index.ToString() ?? "") + ": Position";
+            return $"Collision Poly {(Polygon?.Index.ToString() ?? "")}: Position";
         }
     }
     public class CollisionPolyRotationUndoStep : UndoStep
     {
         public BoundPolygon Polygon { get; set; }
-        public YmapEntityDef Entity { get; set; }
+        public YmapEntityDef? Entity { get; set; }
         public Quaternion StartRotation { get; set; }
         public Quaternion EndRotation { get; set; }
 
-        public CollisionPolyRotationUndoStep(BoundPolygon poly, YmapEntityDef ent, Quaternion startrot, WorldForm wf)
+        public CollisionPolyRotationUndoStep(BoundPolygon poly, YmapEntityDef? ent, Quaternion startrot, WorldForm wf)
         {
             Polygon = poly;
             Entity = ent;
@@ -1152,7 +1152,7 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return "Collision Poly " + (Polygon?.Index.ToString() ?? "") + ": Rotation";
+            return $"Collision Poly {(Polygon?.Index.ToString() ?? "")}: Rotation";
         }
     }
     public class CollisionPolyScaleUndoStep : UndoStep
@@ -1203,18 +1203,18 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return "Collision Poly " + (Polygon?.Index.ToString() ?? "") + ": Scale";
+            return $"Collision Poly {(Polygon?.Index.ToString() ?? "")}: Scale";
         }
     }
 
     public class CollisionVertexPositionUndoStep : UndoStep
     {
         public BoundVertex Vertex { get; set; }
-        public YmapEntityDef Entity { get; set; }
+        public YmapEntityDef? Entity { get; set; }
         public Vector3 StartPosition { get; set; }
         public Vector3 EndPosition { get; set; }
 
-        public CollisionVertexPositionUndoStep(BoundVertex vertex, YmapEntityDef ent, Vector3 startpos, WorldForm wf)
+        public CollisionVertexPositionUndoStep(BoundVertex vertex, YmapEntityDef? ent, Vector3 startpos, WorldForm wf)
         {
             Vertex = vertex;
             Entity = ent;
@@ -1264,7 +1264,7 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return "Collision Vertex " + (Vertex?.Index.ToString() ?? "") + ": Position";
+            return $"Collision Vertex {(Vertex?.Index.ToString() ?? "")}: Position";
         }
     }
 
@@ -1329,7 +1329,7 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return "PathNode " + (PathNode?._RawData.ToString() ?? "") + ": Position";
+            return $"PathNode {(PathNode?._RawData.ToString() ?? "")}: Position";
         }
     }
 
@@ -1386,7 +1386,7 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return "NavPoint " + (Point?.ToString() ?? "") + ": Position";
+            return $"NavPoint {(Point?.ToString() ?? "")}: Position";
         }
     }
     public class NavPointRotationUndoStep : UndoStep
@@ -1437,7 +1437,7 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return "NavPoint " + (Point?.ToString() ?? "") + ": Rotation";
+            return $"NavPoint {(Point?.ToString() ?? "")}: Rotation";
         }
     }
 
@@ -1492,7 +1492,7 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return "NavPortal " + (Portal?.ToString() ?? "") + ": Position";
+            return $"NavPortal {(Portal?.ToString() ?? "")}: Position";
         }
     }
     public class NavPortalRotationUndoStep : UndoStep
@@ -1543,7 +1543,7 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return "NavPortal " + (Portal?.ToString() ?? "") + ": Rotation";
+            return $"NavPortal {(Portal?.ToString() ?? "")}: Rotation";
         }
     }
 
@@ -1600,7 +1600,7 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return "TrainTrackNode " + (Node?.ToString() ?? "") + ": Position";
+            return $"TrainTrackNode {(Node?.ToString() ?? "")}: Position";
         }
     }
 
@@ -1652,7 +1652,7 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return ScenarioNode.ToString() + ": Position";
+            return $"{ScenarioNode}: Position";
         }
     }
     public class ScenarioNodeRotationUndoStep : UndoStep
@@ -1703,7 +1703,7 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return ScenarioNode.ToString() + ": Rotation";
+            return $"{ScenarioNode}: Rotation";
         }
     }
 
@@ -1742,7 +1742,7 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return "Audio " + (Audio?.GetNameString() ?? "") + ": Position";
+            return $"Audio {(Audio?.GetNameString() ?? "")}: Position";
         }
     }
     public class AudioRotationUndoStep : UndoStep
@@ -1779,7 +1779,7 @@ namespace CodeWalker.Project
 
         public override string ToString()
         {
-            return "Audio " + (Audio?.GetNameString() ?? "") + ": Rotation";
+            return $"Audio {(Audio?.GetNameString() ?? "")}: Rotation";
         }
     }
 

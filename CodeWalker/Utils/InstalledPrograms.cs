@@ -51,17 +51,17 @@ internal static class InstalledPrograms
             var created = File.Exists(createdFile) ? File.ReadAllLines(createdFile) : [];
             foreach (var (name, onDesktop) in programs)
             {
-                var target = Path.Combine(programDir, name + ".exe");
+                var target = Path.Combine(programDir, $"{name}.exe");
                 if (created.Contains(name) || !File.Exists(target)) continue;
 
-                CreateShortcut(Path.Combine(startMenu, name + ".lnk"), target);
-                if (onDesktop) CreateShortcut(Path.Combine(desktop, name + ".lnk"), target);
+                CreateShortcut(Path.Combine(startMenu, $"{name}.lnk"), target);
+                if (onDesktop) CreateShortcut(Path.Combine(desktop, $"{name}.lnk"), target);
                 File.AppendAllLines(createdFile, [name]);
             }
         }
         catch (Exception ex)
         {
-            Trace.TraceError("Updating the shortcuts failed: " + ex);
+            Trace.TraceError($"Updating the shortcuts failed: {ex}");
         }
     }
 
@@ -76,7 +76,7 @@ internal static class InstalledPrograms
             try
             {
                 using var old = new ShellLink(file);
-                var target = programs.Select(p => Path.Combine(programDir, p.Name + ".exe"))
+                var target = programs.Select(p => Path.Combine(programDir, $"{p.Name}.exe"))
                     .FirstOrDefault(path => path.Equals(old.Target, StringComparison.OrdinalIgnoreCase));
                 if (target != null) CreateShortcut(file, target, old);
             }
@@ -121,7 +121,7 @@ internal static class InstalledPrograms
     {
         if (args is not [OpenArgument, var name] || !programs.Any(p => p.Name == name)) return false;
 
-        var path = Path.Combine(AppContext.BaseDirectory, name + ".exe");
+        var path = Path.Combine(AppContext.BaseDirectory, $"{name}.exe");
         if (!File.Exists(path)) return false;
         Process.Start(new ProcessStartInfo(path) { WorkingDirectory = AppContext.BaseDirectory })?.Dispose();
         return true;

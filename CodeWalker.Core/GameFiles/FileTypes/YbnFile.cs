@@ -124,7 +124,7 @@ public sealed class YbnXml : MetaXmlBase
 
     public static string FormatBoundMaterialColour(BoundMaterialColour c) //for use with WriteItemArray
     {
-        return c.R.ToString() + ", " + c.G.ToString() + ", " + c.B.ToString() + ", " + c.A.ToString();
+        return $"{c.R}, {c.G}, {c.B}, {c.A}";
     }
 
 }

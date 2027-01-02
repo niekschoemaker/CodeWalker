@@ -16,7 +16,7 @@ public sealed class PopZones : BasePathData
     public volatile bool Inited = false;
     public GameFileCache? GameFileCache;
 
-    public Dictionary<string, PopZone> Groups = new Dictionary<string, PopZone>();
+    public Dictionary<string, PopZone> Groups = new();
 
     public Vector4[]? GetNodePositions()
     {
@@ -164,11 +164,11 @@ public sealed class PopZone(string nameLabel)
 {
     public string NameLabel { get; set; } = nameLabel;
     public string? Name { get; set; } //lookup from gxt2 with label..?
-    public List<PopZoneBox> Boxes { get; set; } = new List<PopZoneBox>();
+    public List<PopZoneBox> Boxes { get; set; } = new();
 
     public override string ToString()
     {
-        return NameLabel + ": " + Name;
+        return $"{NameLabel}: {Name}";
     }
 }
 
@@ -202,6 +202,6 @@ public sealed class PopZoneBox
 
     public override string ToString()
     {
-        return ID + ": " + NameLabel + ": " + Box.ToString();
+        return $"{ID}: {NameLabel}: {Box}";
     }
 }

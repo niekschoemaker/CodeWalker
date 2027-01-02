@@ -671,7 +671,9 @@ public sealed class TextureDictionary : ResourceFileBase
             G9_Flags = 0x00260208;//TODO...
             if (Name?.ToLowerInvariant()?.StartsWith("script_rt_") ?? false)
             {
-                G9_Flags = 0x00260228;
+                //the render target flag, that the game doesn't accept for block compressed formats
+                var format = (G9_Format != 0) ? G9_Format : GetEnhancedFormat(Format);
+                if (!format.ToString().StartsWith("BC", StringComparison.Ordinal)) G9_Flags = 0x00260228;
             }
         }
         if ((G9_Unknown_23h == 0) && istex)
@@ -689,6 +691,23 @@ public sealed class TextureDictionary : ResourceFileBase
                 //TODO: handle Texture3D!
             }
         }
+
+        PadGen9Data();
+    }
+
+    /// <summary>
+    /// Legacy mip chains can be shorter than G9_BlockCount says, and the game would then read past the end. This has
+    /// to be done before the resource is laid out, as it changes the size of the data block.
+    /// </summary>
+    private void PadGen9Data()
+    {
+        if (Data?.FullData == null) return;
+        var format = (G9_Format != 0) ? G9_Format : GetEnhancedFormat(Format);
+        var expected = (long)GetBlockCount(format, Width, Height, Depth, Levels, G9_Flags, G9_BlockCount) * GetBlockStride(format);
+        if (Data.FullData.LongLength >= expected) return;
+        var padded = new byte[expected];
+        Data.FullData.CopyTo(padded, 0);
+        Data.FullData = padded;
     }
 
 
@@ -758,7 +777,7 @@ public sealed class TextureDictionary : ResourceFileBase
             case TextureFormatG9.BC7_UNORM: return TextureFormat.D3DFMT_BC7;
             case TextureFormatG9.BC7_UNORM_SRGB: return TextureFormat.D3DFMT_BC7;//TODO
             case TextureFormatG9.BC3_UNORM_SRGB: return TextureFormat.D3DFMT_DXT5;//TODO
-            case TextureFormatG9.R16_UNORM: return TextureFormat.D3DFMT_A8;//TODO
+            case TextureFormatG9.R16_UNORM: return TextureFormat.D3DFMT_L16;
             default: return TextureFormat.D3DFMT_A8R8G8B8;
         }
     }
@@ -780,7 +799,7 @@ public sealed class TextureDictionary : ResourceFileBase
             case TextureFormat.D3DFMT_BC7: return TextureFormatG9.BC7_UNORM;
             //case TextureFormat.D3DFMT_BC7: return TextureFormatG9.BC7_UNORM_SRGB;//TODO
             //case TextureFormat.D3DFMT_DXT5: return TextureFormatG9.BC3_UNORM_SRGB;//TODO
-            //case TextureFormat.D3DFMT_A8: return TextureFormatG9.R16_UNORM;//TODO
+            case TextureFormat.D3DFMT_L16: return TextureFormatG9.R16_UNORM;
             default: return TextureFormatG9.B8G8R8A8_UNORM;
         }
     }
@@ -902,7 +921,7 @@ public sealed class TextureDictionary : ResourceFileBase
 
     public override string ToString()
     {
-        return "TextureBase: " + Name;
+        return $"TextureBase: {Name}";
     }
 }
 
@@ -1010,7 +1029,7 @@ public sealed class TextureDictionary : ResourceFileBase
         YtdXml.ValueTag(sb, indent, "Height", Height.ToString());
         YtdXml.ValueTag(sb, indent, "MipLevels", Levels.ToString());
         YtdXml.StringTag(sb, indent, "Format", Format.ToString());
-        YtdXml.StringTag(sb, indent, "FileName", YtdXml.XmlEscape((Name ?? "null") + ".dds"));
+        YtdXml.StringTag(sb, indent, "FileName", YtdXml.XmlEscape($"{(Name ?? "null")}.dds"));
 
         try
         {
@@ -1020,12 +1039,15 @@ public sealed class TextureDictionary : ResourceFileBase
                 {
                     Directory.CreateDirectory(ddsfolder);
                 }
-                var filepath = Path.Combine(ddsfolder, (Name ?? "null") + ".dds");
+                var filepath = Path.Combine(ddsfolder, $"{(Name ?? "null")}.dds");
                 var dds = DDSIO.GetDDSFile(this);
                 File.WriteAllBytes(filepath, dds);
             }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            throw new InvalidOperationException($"Couldn't export texture {Name}: {ex.Message}", ex);
+        }
     }
     public override void ReadXml(XmlNode node, string ddsfolder)
     {
@@ -1059,12 +1081,12 @@ public sealed class TextureDictionary : ResourceFileBase
                 }
                 catch
                 {
-                    throw new Exception("Texture file format not supported:\n" + filepath);
+                    throw new Exception($"Texture file format not supported:\n{filepath}");
                 }
             }
             else
             {
-                throw new Exception("Texture file not found:\n" + filepath);
+                throw new Exception($"Texture file not found:\n{filepath}");
             }
         }
 
@@ -1087,7 +1109,7 @@ public sealed class TextureDictionary : ResourceFileBase
 
     public override string ToString()
     {
-        return "Texture: " + Width.ToString() + "x" + Height.ToString() + ": " + Name;
+        return $"Texture: {Width}x{Height}: {Name}";
     }
 }
 
@@ -1134,6 +1156,7 @@ public enum TextureFormat : uint
     D3DFMT_A8 = 28,
     D3DFMT_A8B8G8R8 = 32,
     D3DFMT_L8 = 50,
+    D3DFMT_L16 = 81, // R16_UNORM
 
     // fourCC
     D3DFMT_DXT1 = 0x31545844,

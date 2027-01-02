@@ -356,8 +356,8 @@ public sealed class WatermapFile : GameFile, PackedFile
 
         public override string ToString()
         {
-            if (Item != null) return Item.ToString() + ": " + Vector.ToString();
-            return Type.ToString() + ": " + ItemIndex.ToString() + ": " + VectorIndex.ToString();
+            if (Item != null) return $"{Item}: {Vector}";
+            return $"{Type}: {ItemIndex}: {VectorIndex}";
         }
     }
     public enum WaterItemType
@@ -451,7 +451,7 @@ public sealed class WatermapFile : GameFile, PackedFile
 
         public override string ToString()
         {
-            return base.ToString() + " : " + VectorCount.ToString();
+            return $"{base.ToString()} : {VectorCount}";
         }
     }
     public sealed class WaterPool : WaterItem

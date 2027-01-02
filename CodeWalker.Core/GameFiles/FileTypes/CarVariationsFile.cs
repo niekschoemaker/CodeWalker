@@ -51,14 +51,7 @@ namespace CodeWalker.GameFiles;
         XmlDocument xdoc = new XmlDocument(XmlUtils.NameTable);
         if (!string.IsNullOrEmpty(Xml))
         {
-            try
-            {
-                xdoc.LoadXml(Xml);
-            }
-            catch (Exception ex)
-            {
-                var msg = ex.Message;
-            }
+            xdoc.LoadXml(Xml);
         }
         else
         { }
@@ -256,6 +249,6 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return Name.ToString() + ": " + Value.ToString();
+        return $"{Name}: {Value}";
     }
 }

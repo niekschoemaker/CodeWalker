@@ -129,10 +129,10 @@ public class MetaTypesConversionTests
     }
 
     [Fact]
-    public void Quirk_ConvertDataArray_rounds_the_offset_down_to_a_whole_item()
+    public void ConvertDataArray_can_start_between_whole_items()
     {
-        var meta = Meta(Block(Uint, 1u, 2u, 3u));
-        Assert.Equal(new uint[] { 2, 3 }, MetaTypes.ConvertDataArray<uint>(meta, Uint, Ptr(1, 6), 2));
+        var meta = Meta(Block(Uint, 0x00020001u, 0x00040003u, 0x00060005u));
+        Assert.Equal(new uint[] { 0x00030002, 0x00050004 }, MetaTypes.ConvertDataArray<uint>(meta, Uint, Ptr(1, 2), 2));
     }
 
     [Fact]

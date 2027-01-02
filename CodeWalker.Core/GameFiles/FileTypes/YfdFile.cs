@@ -15,7 +15,6 @@ public sealed class YfdFile : GameFile, PackedFile
 {
     public FrameFilterDictionary? FrameFilterDictionary { get; set; }
 
-    public string? LoadException { get; set; }
 
 
     public YfdFile() : base(null, GameFileType.Yfd)
@@ -38,18 +37,9 @@ public sealed class YfdFile : GameFile, PackedFile
             throw new Exception("File entry wasn't a resource! (is it binary data?)");
         }
 
-        ResourceDataReader? rd = null;
-        try
-        {
-            rd = new ResourceDataReader(resentry, data);
-        }
-        catch (Exception ex)
-        {
-            //data = entry.File.DecompressBytes(data); //??
-            LoadException = ex.ToString();
-        }
+        var rd = new ResourceDataReader(resentry, data);
 
-        FrameFilterDictionary = rd?.ReadBlock<FrameFilterDictionary>();
+        FrameFilterDictionary = rd.ReadBlock<FrameFilterDictionary>();
 
     }
 

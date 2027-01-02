@@ -919,46 +919,76 @@ public sealed class YmapFile : GameFile, PackedFile
         LodManagerUpdate = true;
     }
 
+    /// <summary>
+    /// Used by the editor to remove an entity. LOD children become orphans, and the parent indexes of the other
+    /// linked entities are updated, also in other ymaps. Returns false if it's not in this ymap or its index was wrong.
+    /// </summary>
     public bool RemoveEntity(YmapEntityDef ent)
     {
-        //used by the editor to remove from the ymap.
-        if (ent == null) return false;
+        if (ent == null || AllEntities == null) return false;
 
-        var res = true;
+        int idx = Array.IndexOf(AllEntities, ent);
+        if (idx < 0) return false;
+        var res = idx == ent.Index; //indexes didn't match.. this shouldn't happen!
 
-        int idx = ent.Index;
-        List<YmapEntityDef> newAllEntities = new List<YmapEntityDef>();
-        List<YmapEntityDef> newRootEntities = new List<YmapEntityDef>();
+        foreach (var child in ent.ChildrenMerged ?? ent.Children ?? [])
+        {
+            child?.SetLodParent(null);
+        }
+        ent.DetachFromLodParent();
+
+        LodManagerOldEntities ??= AllEntities; //keep the first ones if the lod manager didn't get to it yet
+        AllEntities = Array.FindAll(AllEntities, e => e != ent);
+        RemoveRootEntity(ent);
 
         for (int i = 0; i < AllEntities.Length; i++)
         {
-            var oent = AllEntities[i];
-            oent.Index = newAllEntities.Count;
-            if (oent != ent) newAllEntities.Add(oent);
-            else if (i != idx)
+            AllEntities[i].Index = i;
+        }
+        foreach (var oent in AllEntities)
+        {
+            foreach (var child in oent.ChildrenMerged ?? oent.Children ?? [])
             {
-                res = false; //indexes didn't match.. this shouldn't happen!
+                UpdateParentIndex(child);
             }
         }
-        for (int i = 0; i < RootEntities.Length; i++)
+        foreach (var cymap in ChildYmaps ?? []) //children in other ymaps can be linked only by their Parent
         {
-            var oent = RootEntities[i];
-            if (oent != ent) newRootEntities.Add(oent);
+            foreach (var rent in cymap?.RootEntities ?? [])
+            {
+                UpdateParentIndex(rent);
+            }
         }
 
-        if ((AllEntities.Length == newAllEntities.Count) || (RootEntities.Length == newRootEntities.Count))
-        {
-            res = false;
-        }
-
-        LodManagerOldEntities = AllEntities;
-        AllEntities = newAllEntities.ToArray();
-        RootEntities = newRootEntities.ToArray();
-
-        HasChanged = true;
-        LodManagerUpdate = true;
+        SetEntitiesChanged();
 
         return res;
+    }
+
+    private void UpdateParentIndex(YmapEntityDef child)
+    {
+        if (child?.Parent?.Ymap != this) return;
+        if (child._CEntityDef.parentIndex == child.Parent.Index) return;
+        child._CEntityDef.parentIndex = child.Parent.Index;
+        child.Ymap?.SetEntitiesChanged();
+    }
+
+    internal void SetEntitiesChanged()
+    {
+        HasChanged = true;
+        LodManagerUpdate = true;
+    }
+
+    internal void EnsureRootEntity(YmapEntityDef ent)
+    {
+        if (RootEntities != null && Array.IndexOf(RootEntities, ent) >= 0) return;
+        RootEntities = [.. RootEntities ?? [], ent];
+    }
+
+    internal void RemoveRootEntity(YmapEntityDef ent)
+    {
+        if (RootEntities == null) return;
+        RootEntities = Array.FindAll(RootEntities, e => e != ent);
     }
 
 
@@ -1245,7 +1275,7 @@ public sealed class YmapFile : GameFile, PackedFile
     public void SetName(string newname)
     {
         var newnamel = newname.ToLowerInvariant();
-        var newnamex = newname + ".ymap";
+        var newnamex = $"{newname}.ymap";
         var newnamexl = newname.ToLowerInvariant();
         var newhash = JenkHash.GenHash(newnamel);
         JenkIndex.Ensure(newnamel);
@@ -1602,7 +1632,7 @@ public sealed class YmapEntityDef
     public Quaternion Orientation { get; set; }
     public Vector3 Scale { get; set; }
     public bool IsMlo { get; set; }
-    public MloInstanceData MloInstance { get; set; }
+    public MloInstanceData? MloInstance { get; set; }
     public YmapEntityDef MloParent { get; set; }
     public MloInstanceEntitySet MloEntitySet { get; set; }
     public Vector3 MloRefPosition { get; set; }
@@ -1633,7 +1663,11 @@ public sealed class YmapEntityDef
     public LightInstance[]? Lights { get; set; }
     //public uint[] LightHashTest { get; set; }
 
-    public bool LodInParentYmap { get { return ((_CEntityDef.flags >> 3) & 1) > 0; } }
+    public bool LodInParentYmap
+    {
+        get => (_CEntityDef.flags & 8) != 0;
+        set => _CEntityDef.flags = value ? _CEntityDef.flags | 8 : _CEntityDef.flags & ~8u;
+    }
 
 
     public string Name => _CEntityDef.archetypeName.ToString();
@@ -1888,7 +1922,9 @@ public sealed class YmapEntityDef
             Quaternion rel = Quaternion.SafeNormalize(Quaternion.Multiply(mloInv, ori));
             Quaternion inv = Quaternion.SafeNormalize(Quaternion.Invert(rel));
             Orientation = ori;
+            MloRefOrientation = rel;
             _CEntityDef.rotation = inv.ToVector4();
+            UpdateMloArchetype();
         }
         else
         {
@@ -1930,6 +1966,7 @@ public sealed class YmapEntityDef
                 MloRefOrientation = Quaternion.Invert(MloRefOrientation);
             }
             Orientation = Quaternion.Multiply(MloParent.Orientation, MloRefOrientation);
+            UpdateMloArchetype();
         }
         else
         {
@@ -2093,6 +2130,85 @@ public sealed class YmapEntityDef
     }
 
 
+    /// <summary>
+    /// Used by the editor to give this entity another LOD parent, or none when it's null. The parent can be in another
+    /// ymap. Updates everything that depends on it: indexes, child counts, flags and the HD or orphan HD level.
+    /// </summary>
+    public void SetLodParent(YmapEntityDef? parent)
+    {
+        if (parent == Parent) return;
+        for (var p = parent; p != null; p = p.Parent)
+        {
+            if (p == this) throw new ArgumentException("An entity can't be its own LOD ancestor.", nameof(parent));
+        }
+
+        DetachFromLodParent();
+
+        if (parent == null)
+        {
+            if (_CEntityDef.lodLevel == rage__eLodType.LODTYPES_DEPTH_HD)
+            {
+                _CEntityDef.lodLevel = rage__eLodType.LODTYPES_DEPTH_ORPHANHD;
+            }
+        }
+        else
+        {
+            if (_CEntityDef.lodLevel == rage__eLodType.LODTYPES_DEPTH_ORPHANHD)
+            {
+                _CEntityDef.lodLevel = rage__eLodType.LODTYPES_DEPTH_HD;
+            }
+            Parent = parent;
+            ParentName = parent._CEntityDef.archetypeName;
+            parent.LinkChild(this);
+            parent._CEntityDef.numChildren++;
+            parent.Ymap?.SetEntitiesChanged();
+            _CEntityDef.parentIndex = parent.Index;
+            LodInParentYmap = parent.Ymap != Ymap;
+        }
+
+        if (Ymap != null)
+        {
+            if (parent != null && parent.Ymap == Ymap) Ymap.RemoveRootEntity(this);
+            else Ymap.EnsureRootEntity(this); //with a parent in another ymap it's still a root of its own ymap
+            Ymap.SetEntitiesChanged();
+        }
+    }
+
+    internal void DetachFromLodParent()
+    {
+        var parent = Parent;
+        if (parent != null)
+        {
+            if (parent.Children != null) parent.Children = Array.FindAll(parent.Children, c => c != this);
+            if (parent.ChildrenMerged != null) parent.ChildrenMerged = Array.FindAll(parent.ChildrenMerged, c => c != this);
+            if (parent._CEntityDef.numChildren > 0) parent._CEntityDef.numChildren--;
+            parent.Ymap?.SetEntitiesChanged();
+        }
+        Parent = null;
+        ParentName = 0;
+        _CEntityDef.parentIndex = -1;
+        LodInParentYmap = false;
+    }
+
+    /// <summary>
+    /// Makes sure an entity that has this as its LOD parent is in the arrays of children. Those from other ymaps
+    /// aren't added when loading.
+    /// </summary>
+    public void LinkChild(YmapEntityDef child)
+    {
+        var merged = ChildrenMerged ?? Children ?? [];
+        if (child.Ymap == Ymap && (Children == null || Array.IndexOf(Children, child) < 0))
+        {
+            Children = [.. Children ?? [], child];
+        }
+        if (Array.IndexOf(merged, child) < 0)
+        {
+            merged = [.. merged, child];
+        }
+        ChildrenMerged = merged;
+    }
+
+
     public void LodManagerAddChild(YmapEntityDef child)
     {
         LodManagerChildren ??= new List<YmapEntityDef>();
@@ -2107,7 +2223,7 @@ public sealed class YmapEntityDef
     public override string ToString()
     {
         return
-            $"{_CEntityDef}{(ChildList is not null ? " (" + ChildList.Count + " children) " : " ")}{_CEntityDef.lodLevel}";
+            $"{_CEntityDef}{(ChildList is not null ? $" ({ChildList.Count} children) " : " ")}{_CEntityDef.lodLevel}";
     }
 
 

@@ -82,7 +82,7 @@ namespace CodeWalker.GameFiles;
         foreach (var e in TextEntries)
         {
             e.Offset = offset;
-            var d = Encoding.UTF8.GetBytes(e.Text + "\0");
+            var d = Encoding.UTF8.GetBytes($"{e.Text}\0");
             datas.Add(d);
             offset += (uint)d.Length;
             bw.Write(e.Hash);
@@ -158,7 +158,7 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return Convert.ToString(Hash, 16).ToUpper().PadLeft(8, '0') + ": " + Text;
+        return $"{Convert.ToString(Hash, 16).ToUpper().PadLeft(8, '0')}: {Text}";
     }
 }
 
@@ -171,8 +171,8 @@ namespace CodeWalker.GameFiles;
 
 public static class GlobalText
 {
-    public static Dictionary<uint, string> Index = new Dictionary<uint, string>();
-    private static object syncRoot = new object();
+    public static Dictionary<uint, string> Index = new();
+    private static object syncRoot = new();
 
     public static volatile bool FullIndexBuilt = false;
 

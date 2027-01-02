@@ -18,7 +18,7 @@ public sealed class Trains
     public volatile bool Inited = false;
     public GameFileCache? GameFileCache;
 
-    public List<TrainTrack> TrainTracks { get; set; } = new List<TrainTrack>();
+    public List<TrainTrack> TrainTracks { get; set; } = new();
 
 
     public void Init(GameFileCache gameFileCache)
@@ -64,7 +64,7 @@ public sealed class TrainTrack : BasePathData
     public float brakingDist { get; set; }
 
 
-    public List<TrainTrackNode> Nodes { get; set; } = new List<TrainTrackNode>();
+    public List<TrainTrackNode> Nodes { get; set; } = new();
     public int NodeCount { get; set; }
 
 
@@ -163,7 +163,7 @@ public sealed class TrainTrack : BasePathData
         sb.AppendLine(Nodes.Count.ToString());
         foreach (var node in Nodes)
         {
-            var nstr = FloatUtil.GetVector3String(node.Position).Replace(",","") + " " + node.NodeType.ToString();
+            var nstr = $"{FloatUtil.GetVector3String(node.Position).Replace(",", "")} {node.NodeType}";
             sb.AppendLine(nstr);
         }
         string str = sb.ToString();
@@ -386,7 +386,7 @@ public sealed class TrainTrack : BasePathData
 
     public override string ToString()
     {
-        return Name + ": " + filename + " (" + NodeCount.ToString() + " nodes)";
+        return $"{Name}: {filename} ({NodeCount} nodes)";
     }
 }
 
@@ -421,6 +421,6 @@ public sealed class TrainTrackNode : BasePathNode
 
     public override string ToString()
     {
-        return Index.ToString() + ": " + NodeType.ToString();// + ": " + FloatUtil.GetVector3String(Position);
+        return $"{Index}: {NodeType}";// + ": " + FloatUtil.GetVector3String(Position);
     }
 }

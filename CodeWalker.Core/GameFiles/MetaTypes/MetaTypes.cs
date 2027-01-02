@@ -123,7 +123,7 @@ public static class MetaTypes
         {
             var mei = kvp.Value;
             string name = GetSafeName(mei.EnumNameHash, mei.EnumKey);
-            sbe.AppendLine("public enum " + name + " //Key:" + mei.EnumKey.ToString());
+            sbe.AppendLine($"public enum {name} //Key:{mei.EnumKey}");
             sbe.AppendLine("{");
             foreach (var entry in mei.Entries)
             {
@@ -139,7 +139,7 @@ public static class MetaTypes
         {
             var msi = kvp.Value;
             string name = GetSafeName(msi.StructureNameHash, msi.StructureKey);
-            sbs.AppendLine("public struct " + name + " //" + msi.StructureSize.ToString() + " bytes, Key:" + msi.StructureKey.ToString());
+            sbs.AppendLine($"public struct {name} //{msi.StructureSize} bytes, Key:{msi.StructureKey}");
             sbs.AppendLine("{");
             for (int i = 0; i < msi.Entries.Length; i++)
             {
@@ -161,8 +161,9 @@ public static class MetaTypes
                         else
                         {
                             var structentry = msi.Entries[entry.ReferenceTypeIndex];
-                            var typename = "Array_" + MetaStructureEntryDataTypes.GetCSharpTypeName(structentry.DataType);
-                            sbs.AppendFormat(fmt, typename, sename, entry.DataOffset, entry.ToString() + "  {" + structentry.ToString() + "}");
+                            var typename =
+                                $"Array_{MetaStructureEntryDataTypes.GetCSharpTypeName(structentry.DataType)}";
+                            sbs.AppendFormat(fmt, typename, sename, entry.DataOffset, $"{entry}  {{{structentry}}}");
                             sbs.AppendLine();
                         }
                     }
@@ -282,11 +283,11 @@ public static class MetaTypes
     {
         if (Enum.IsDefined(typeof(MetaName), n))
         {
-            return "MetaName." + n.ToString();
+            return $"MetaName.{n}";
         }
         else
         {
-            return "(MetaName)" + n.ToString();
+            return $"(MetaName){n}";
         }
     }
 
@@ -1418,11 +1419,11 @@ public static class MetaTypes
         string name = namehash.ToString();
         if (string.IsNullOrEmpty(name))
         {
-            name = "Unk_" + key;
+            name = $"Unk_{key}";
         }
         if (!char.IsLetter(name[0]))
         {
-            name = "Unk_" + name;
+            name = $"Unk_{name}";
         }
         return name;
     }
@@ -1540,21 +1541,19 @@ public static class MetaTypes
         } //no block or wrong block? shouldn't happen!
 
         int byteoffset = (int)ptroffset;// (ptroffset * 16 + ptrunkval);
-        int itemoffset = byteoffset / itemsize;
 
         int curi = 0;
         while (itemsleft > 0)
         {
-            int blockcount = ptrblock.DataLength / itemsize;
-            int itemcount = blockcount - itemoffset;
+            int itemcount = (ptrblock.DataLength - byteoffset) / itemsize; //the array doesn't have to start at a multiple of the item size
             if (itemcount > itemsleft)
             { itemcount = itemsleft; } //don't try to read too many items..
             if (itemcount > 0) //can be negative when the offset is past the end of the first block
             {
-                var src = ptrblock.Data.AsSpan(itemoffset * itemsize, itemcount * itemsize);
+                var src = ptrblock.Data.AsSpan(byteoffset, itemcount * itemsize);
                 MemoryMarshal.Cast<byte, T>(src).CopyTo(items.AsSpan(curi, itemcount));
             }
-            itemoffset = 0; //start at beginning of next block..
+            byteoffset = 0; //start at beginning of next block..
             curi += itemcount;
             itemsleft -= itemcount;
             if (itemsleft <= 0)
@@ -1704,7 +1703,7 @@ public static class MetaTypes
                 return ConvertData<T>(block.Data);
             }
         }
-        throw new Exception("Couldn't find " + name.ToString() + " block.");
+        throw new Exception($"Couldn't find {name} block.");
     }
     public static string[]? GetStrings(Meta meta)
     {
@@ -2505,7 +2504,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
     {
         get
         {
-            return Index.ToString() + ": " + _Data.roomFrom.ToString() + " to " + _Data.roomTo.ToString();
+            return $"{Index}: {_Data.roomFrom} to {_Data.roomTo}";
         }
     }
 
@@ -2600,7 +2599,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return Name + ": " + (Entities?.Length ?? 0).ToString() + " entities";
+        return $"{Name}: {(Entities?.Length ?? 0)} entities";
     }
 }
 
@@ -2660,7 +2659,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return name.ToString() + ": " + parent.ToString();
+        return $"{name}: {parent}";
     }
 }
 
@@ -2694,7 +2693,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return JenkIndex.GetString(archetypeName) + ": " + JenkIndex.GetString(guid) + ": " + position.ToString();
+        return $"{JenkIndex.GetString(archetypeName)}: {JenkIndex.GetString(guid)}: {position}";
     }
 }
 [TC(typeof(EXP))] public sealed class MCEntityDef : MetaWrapper
@@ -2796,7 +2795,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return ImapLink.ToString() + ", " + PropInstanceList.Count1.ToString() + " props, " + GrassInstanceList.Count1.ToString() + " grasses";
+        return $"{ImapLink}, {PropInstanceList.Count1} props, {GrassInstanceList.Count1} grasses";
     }
 }
 
@@ -2817,7 +2816,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return archetypeName.ToString() + " (" + InstanceList.Count1.ToString() + " instances)";
+        return $"{archetypeName} ({InstanceList.Count1} instances)";
     }
 }
 
@@ -2833,7 +2832,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return Position.ToString() + " : " + Color.ToString() + " : " + Scale.ToString();
+        return $"{Position} : {Color} : {Scale}";
     }
 }
 
@@ -2861,7 +2860,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return name.ToString() + ": startHour " + startHour.ToString() + ", endHour " + endHour.ToString() + ", range " + range.ToString() + ", percentage " + percentage.ToString();
+        return $"{name}: startHour {startHour}, endHour {endHour}, range {range}, percentage {percentage}";
     }
 }
 
@@ -2890,7 +2889,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return carModel.ToString() + ", " + position.ToString() + ", " + popGroup.ToString() + ", " + livery.ToString();
+        return $"{carModel}, {position}, {popGroup}, {livery}";
     }
 }
 
@@ -2959,7 +2958,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return "CExtensionDefParticleEffect - " + name.ToString();
+        return $"CExtensionDefParticleEffect - {name}";
     }
 }
 [TC(typeof(EXP))] public sealed class MCExtensionDefParticleEffect : MetaWrapper
@@ -2996,7 +2995,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return _Data.ToString() + " - " + fxName;
+        return $"{_Data} - {fxName}";
     }
 }
 
@@ -3012,7 +3011,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return "CExtensionDefLightEffect - " + name.ToString();
+        return $"CExtensionDefLightEffect - {name}";
     }
 }
 [TC(typeof(EXP))] public sealed class MCExtensionDefLightEffect : MetaWrapper
@@ -3050,7 +3049,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return _Data.ToString() + " (" + (instances?.Length ?? 0).ToString() + " Attributes)";
+        return $"{_Data} ({(instances?.Length ?? 0)} Attributes)";
     }
 }
 
@@ -3111,7 +3110,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return "CExtensionDefAudioCollisionSettings - " + name.ToString();
+        return $"CExtensionDefAudioCollisionSettings - {name}";
     }
 }
 [TC(typeof(EXP))] public sealed class MCExtensionDefAudioCollisionSettings : MetaWrapper
@@ -3160,7 +3159,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return "CExtensionDefAudioEmitter - " + name.ToString() + ": " + effectHash.ToString() + ": " + offsetPosition.ToString();
+        return $"CExtensionDefAudioEmitter - {name}: {effectHash}: {offsetPosition}";
     }
 }
 [TC(typeof(EXP))] public sealed class MCExtensionDefAudioEmitter : MetaWrapper
@@ -3210,7 +3209,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return "CExtensionDefExplosionEffect - " + name.ToString();
+        return $"CExtensionDefExplosionEffect - {name}";
     }
 }
 [TC(typeof(EXP))] public sealed class MCExtensionDefExplosionEffect : MetaWrapper
@@ -3246,7 +3245,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return _Data.ToString() + " - " + explosionName;
+        return $"{_Data} - {explosionName}";
     }
 }
 
@@ -3273,7 +3272,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return "CExtensionDefLadder - " + name.ToString();
+        return $"CExtensionDefLadder - {name}";
     }
 }
 [TC(typeof(EXP))] public sealed class MCExtensionDefLadder : MetaWrapper
@@ -3318,7 +3317,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return "CExtensionDefBuoyancy - " + name.ToString();
+        return $"CExtensionDefBuoyancy - {name}";
     }
 }
 [TC(typeof(EXP))] public sealed class MCExtensionDefBuoyancy : MetaWrapper
@@ -3368,7 +3367,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return "CExtensionDefExpression - " + name.ToString();
+        return $"CExtensionDefExpression - {name}";
     }
 }
 [TC(typeof(EXP))] public sealed class MCExtensionDefExpression : MetaWrapper
@@ -3442,7 +3441,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return "CExtensionDefLightShaft - " + name.ToString();
+        return $"CExtensionDefLightShaft - {name}";
     }
 }
 [TC(typeof(EXP))] public sealed class MCExtensionDefLightShaft : MetaWrapper
@@ -3495,7 +3494,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return "CExtensionDefDoor - " + name.ToString() + ", " + audioHash.ToString() + ", " + offsetPosition.ToString() + ", " + limitAngle.ToString();
+        return $"CExtensionDefDoor - {name}, {audioHash}, {offsetPosition}, {limitAngle}";
     }
 }
 [TC(typeof(EXP))] public sealed class MCExtensionDefDoor : MetaWrapper
@@ -3557,7 +3556,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return spawnType.ToString() + ": " + name.ToString() + ", " + pedType.ToString();// + ", " + flags.ToString() + ", " + offsetPosition.ToString();
+        return $"{spawnType}: {name}, {pedType}";// + ", " + flags.ToString() + ", " + offsetPosition.ToString();
     }
 }
 [TC(typeof(EXP))] public sealed class MCExtensionDefSpawnPoint : MetaWrapper
@@ -3657,7 +3656,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return "CExtensionDefSpawnPointOverride - " + name.ToString();
+        return $"CExtensionDefSpawnPointOverride - {name}";
     }
 }
 [TC(typeof(EXP))] public sealed class MCExtensionDefSpawnPointOverride : MetaWrapper
@@ -3713,7 +3712,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return "CExtensionDefWindDisturbance - " + name.ToString();
+        return $"CExtensionDefWindDisturbance - {name}";
     }
 }
 [TC(typeof(EXP))] public sealed class MCExtensionDefWindDisturbance : MetaWrapper
@@ -3769,7 +3768,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return "CExtensionDefProcObject - " + name.ToString();
+        return $"CExtensionDefProcObject - {name}";
     }
 }
 [TC(typeof(EXP))] public sealed class MCExtensionDefProcObject : MetaWrapper
@@ -3845,7 +3844,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return "rage__phVerletClothCustomBounds - " + _Data.name.ToString() + " (" + (CollisionData?.Length ?? 0).ToString() + " CollisionData)";
+        return $"rage__phVerletClothCustomBounds - {_Data.name} ({(CollisionData?.Length ?? 0)} CollisionData)";
     }
 }
 
@@ -3899,7 +3898,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return "rage__phCapsuleBoundDef - " + OwnerName;
+        return $"rage__phCapsuleBoundDef - {OwnerName}";
     }
 }
 
@@ -3986,7 +3985,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return "min: " + min.ToString() + ", max: " + max.ToString();
+        return $"min: {min}, max: {max}";
     }
     public void SwapEnd()
     {
@@ -4298,7 +4297,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
             _Data.LookUps = new CScenarioPointLookUps(); //this shouldn't happen...
         }
 
-        mb.AddString("Made with CodeWalker by dexyfex. " + DateTime.Now.ToString());
+        mb.AddString($"Made with CodeWalker by dexyfex. {DateTime.Now}");
 
         return mb.AddItemPtr(MetaName.CScenarioPointRegion, _Data);
     }
@@ -4409,7 +4408,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return LoadSavePoints.Count1.ToString() + " LoadSavePoints, " + MyPoints.Count1.ToString() + " MyPoints";
+        return $"{LoadSavePoints.Count1} LoadSavePoints, {MyPoints.Count1} MyPoints";
     }
 }
 [TC(typeof(EXP))] public sealed class MCScenarioPointContainer : MetaWrapper
@@ -4658,7 +4657,8 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
     public byte IMapId { get { return _Data.iRequiredIMapId; } set { _Data.iRequiredIMapId = value; } }
     public MetaHash IMapName { get; set; }
 
-    public string TimeRange { get { return _Data.iTimeStartOverride.ToString().PadLeft(2, '0') + ":00 - " + _Data.iTimeEndOverride.ToString().PadLeft(2, '0') + ":00"; } }
+    public string TimeRange { get { return
+        $"{_Data.iTimeStartOverride.ToString().PadLeft(2, '0')}:00 - {_Data.iTimeEndOverride.ToString().PadLeft(2, '0')}:00"; } }
     public byte TimeStart { get { return _Data.iTimeStartOverride; } set { _Data.iTimeStartOverride = value; } }
     public byte TimeEnd { get { return _Data.iTimeEndOverride; } set { _Data.iTimeEndOverride = value; } }
     public byte Probability { get { return _Data.iProbability; } set { _Data.iProbability = value; } }
@@ -4717,13 +4717,13 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
     {
         get
         {
-            return (Type?.ToString() ?? "") + ": " + (ModelSet?.ToString() ?? "");
+            return $"{(Type?.ToString() ?? "")}: {(ModelSet?.ToString() ?? "")}";
         }
     }
 
     public override string ToString()
     {
-        return Name + ": " + TimeRange;
+        return $"{Name}: {TimeRange}";
     }
 
 }
@@ -4750,7 +4750,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return EntityType.ToString() + ", " + ScenarioPoints.Count1.ToString() + " ScenarioPoints";
+        return $"{EntityType}, {ScenarioPoints.Count1} ScenarioPoints";
     }
 }
 [TC(typeof(EXP))] public sealed class MCScenarioEntityOverride : MetaWrapper
@@ -4878,7 +4878,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
     {
         get
         {
-            return "CScenarioEntityOverride " + _Data.EntityType.ToString();
+            return $"CScenarioEntityOverride {_Data.EntityType}";
         }
     }
 
@@ -4906,7 +4906,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return Nodes.Count1.ToString() + " Nodes, " + Edges.Count1.ToString() + " Edges, " + Chains.Count1.ToString() + " Chains";
+        return $"{Nodes.Count1} Nodes, {Edges.Count1} Edges, {Chains.Count1} Chains";
     }
 }
 [TC(typeof(EXP))] public sealed class MCScenarioChainingGraph : MetaWrapper
@@ -5092,10 +5092,10 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
             {
                 Nodes = newnodes.ToArray();
 
-                foreach (var e in Edges)
+                foreach (var e in Edges ?? [])
                 {
-                    e.NodeIndexFrom = (ushort)e.NodeFrom.NodeIndex;
-                    e.NodeIndexTo = (ushort)e.NodeTo.NodeIndex;
+                    if (e.NodeFrom != null) e.NodeIndexFrom = (ushort)e.NodeFrom.NodeIndex;
+                    if (e.NodeTo != null) e.NodeIndexTo = (ushort)e.NodeTo.NodeIndex;
                 }
 
             }
@@ -5125,7 +5125,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
                 Edges = newedges.ToArray();
 
                 var remchains = new List<MCScenarioChain>();
-                foreach (var c in Chains)
+                foreach (var c in Chains ?? [])
                 {
                     if (c == null) continue;
                     if (c.RemoveEdge(e))
@@ -5176,7 +5176,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
     {
         get
         {
-            return "CScenarioChainingGraph " + _Data.ToString();
+            return $"CScenarioChainingGraph {_Data}";
         }
     }
     public override string ToString()
@@ -5198,8 +5198,8 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return 
-            ScenarioType.ToString() + ", " + Unk_2602393771.ToString();
+        return
+            $"{ScenarioType}, {Unk_2602393771}";
     }
 }
 [TC(typeof(EXP))] public sealed class MCScenarioChainingNode : MetaWrapper
@@ -5281,7 +5281,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return NodeIndexFrom.ToString() + ", " + NodeIndexTo.ToString() + ", " + Action.ToString() + ", " + NavMode.ToString() + ", " + NavSpeed.ToString();
+        return $"{NodeIndexFrom}, {NodeIndexTo}, {Action}, {NavMode}, {NavSpeed}";
     }
 }
 [TC(typeof(EXP))] public sealed class MCScenarioChainingEdge : MetaWrapper
@@ -5338,7 +5338,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return Action.ToString() + ", " + NavMode.ToString() + ", " + NavSpeed.ToString();
+        return $"{Action}, {NavMode}, {NavSpeed}";
     }
 
 }
@@ -5357,7 +5357,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return Unk_1156691834.ToString() + ": " + EdgeIds.Count1.ToString() + " EdgeIds";
+        return $"{Unk_1156691834}: {EdgeIds.Count1} EdgeIds";
     }
 }
 [TC(typeof(EXP))] public sealed class MCScenarioChain : MetaWrapper
@@ -5719,8 +5719,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
 
     public override string ToString()
     {
-        return Name.ToString() + ", " + StartModel.ToString() + ", " + EndModel.ToString() + ", " + 
-               StartImapFile.ToString() + ", " + EndImapFile.ToString() + ", " + PtFxAssetName.ToString();
+        return $"{Name}, {StartModel}, {EndModel}, {StartImapFile}, {EndImapFile}, {PtFxAssetName}";
     }
 }
 
@@ -6087,7 +6086,7 @@ public struct CBaseArchetypeDef //144 bytes, Key:2411387556
     public override string ToString()
     {
         string r = (ComponentType < 12) ? ComponentTypeNames[ComponentType] : "error";
-        return r + " : " + DrawblData3?.Length.ToString() ?? base.ToString();
+        return $"{r} : {DrawblData3?.Length}" ?? base.ToString();
     }
 }
 
@@ -6318,7 +6317,7 @@ public sealed class MCPVDrawblData : MetaWrapper
 
     public override string ToString()
     {
-        return (ComponentType < 12) ? MCPVComponentData.ComponentTypeNames[ComponentType] + "_" + ComponentIndex.ToString("000") : base.ToString();
+        return (ComponentType < 12) ? $"{MCPVComponentData.ComponentTypeNames[ComponentType]}_{ComponentIndex:000}" : base.ToString();
     }
 }
 

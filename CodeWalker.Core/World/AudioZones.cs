@@ -14,7 +14,7 @@ public sealed class AudioZones
     public volatile bool Inited = false;
     public GameFileCache GameFileCache;
 
-    public Dictionary<RelFile, AudioPlacement[]> PlacementsDict = new Dictionary<RelFile, AudioPlacement[]>();
+    public Dictionary<RelFile, AudioPlacement[]> PlacementsDict = new();
 
 
     public void Init(GameFileCache gameFileCache)

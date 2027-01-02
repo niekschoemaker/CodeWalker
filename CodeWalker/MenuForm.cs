@@ -82,12 +82,12 @@ namespace CodeWalker
                 //MessageBox.Show("Can only open one world view at a time.");
                 if (worldForm != null)
                 {
-                    worldForm.Invoke(new Action(() => { worldForm.Focus(); }));
+                    worldForm.Invoke(() => { worldForm.Focus(); });
                 }
                 return;
             }
 
-            Thread thread = new Thread(new ThreadStart(() => {
+            Thread thread = new Thread(() => {
                 try
                 {
                     worldFormOpen = true;
@@ -103,7 +103,7 @@ namespace CodeWalker
                 {
                     worldFormOpen = false;
                 }
-            }));
+            });
             thread.Start();
         }
 

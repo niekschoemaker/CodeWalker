@@ -16,8 +16,8 @@ public sealed class Cache<TKey, TVal> where TKey : notnull where TVal : Cacheabl
     public double CacheTime = 10.0; //seconds to keep something that's not used
     public DateTime CurrentTime = DateTime.Now;
 
-    private LinkedList<TVal> loadedList = new LinkedList<TVal>();
-    private Dictionary<TKey, LinkedListNode<TVal>> loadedListDict = new Dictionary<TKey, LinkedListNode<TVal>>();
+    private LinkedList<TVal> loadedList = new();
+    private Dictionary<TKey, LinkedListNode<TVal>> loadedListDict = new();
 
     public int Count
     {

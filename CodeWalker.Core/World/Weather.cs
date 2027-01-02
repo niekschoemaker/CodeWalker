@@ -13,9 +13,9 @@ namespace CodeWalker.World;
 public sealed class Weather
 {
 
-    public Dictionary<string, WeatherGpuFx> WeatherGpuFx { get; set; } = new Dictionary<string, WeatherGpuFx>();
-    public Dictionary<string, WeatherType> WeatherTypes { get; set; } = new Dictionary<string, WeatherType>();
-    public List<WeatherCycle> WeatherCycles { get; set; } = new List<WeatherCycle>();
+    public Dictionary<string, WeatherGpuFx> WeatherGpuFx { get; set; } = new();
+    public Dictionary<string, WeatherType> WeatherTypes { get; set; } = new();
+    public List<WeatherCycle> WeatherCycles { get; set; } = new();
     public WeatherValues CurrentValues;
 
     public volatile bool Inited = false;
@@ -395,7 +395,7 @@ public sealed class WeatherCycle
 
     public override string ToString()
     {
-        return CycleName + ", " + TimeMult.ToString();
+        return $"{CycleName}, {TimeMult}";
     }
 }
 

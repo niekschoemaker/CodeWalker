@@ -59,7 +59,7 @@ namespace CodeWalker.Tools
                     var fname = kvp.Key;
                     var idata = kvp.Value;
 
-                    UpdateStatus("Converting " + fname + "...");
+                    UpdateStatus($"Converting {fname}...");
 
                     FbxConverter fc = new FbxConverter();
 
@@ -68,14 +68,14 @@ namespace CodeWalker.Tools
 
                     if (ydr == null)
                     {
-                        UpdateStatus("Converting " + fname + " failed!"); //TODO: error message
+                        UpdateStatus($"Converting {fname} failed!"); //TODO: error message
 
                         continue; //something went wrong..
                     }
 
                     byte[] odata = ydr.Save();
 
-                    OutputFiles.Add(fname + ".ydr", odata);
+                    OutputFiles.Add($"{fname}.ydr", odata);
                 }
 
                 UpdateStatus("Process complete.");
@@ -91,7 +91,7 @@ namespace CodeWalker.Tools
             {
                 if (InvokeRequired)
                 {
-                    BeginInvoke(new Action(() => { ConvertComplete(); }));
+                    BeginInvoke(() => { ConvertComplete(); });
                 }
                 else
                 {
@@ -109,7 +109,7 @@ namespace CodeWalker.Tools
             {
                 if (InvokeRequired)
                 {
-                    BeginInvoke(new Action(() => { UpdateStatus(text); }));
+                    BeginInvoke(() => { UpdateStatus(text); });
                 }
                 else
                 {

@@ -43,7 +43,7 @@ namespace CodeWalker
         public volatile bool kbjump = false;
         public volatile bool kbmoving = false;
 
-        public KeyBindings keyBindings = new KeyBindings(Settings.Default.KeyBindings);
+        public KeyBindings keyBindings = new(Settings.Default.KeyBindings);
 
         public bool CtrlPressed = false;
         public bool ShiftPressed = false;
@@ -313,7 +313,7 @@ namespace CodeWalker
 
         private string GetSettingItem(string name, Keys val)
         {
-            return name + ": " + val.ToString();
+            return $"{name}: {val}";
         }
 
         public KeyBindings Copy()

@@ -85,8 +85,8 @@ namespace CodeWalker.Project.Panels
                 YndProjectPathTextBox.Text = (Ynd != null) ? ProjectForm.CurrentProjectFile.GetRelativePath(Ynd.FilePath) : Ynd.FilePath;
                 YndAreaIDXUpDown.Value = Ynd.CellX;
                 YndAreaIDYUpDown.Value = Ynd.CellY;
-                YndAreaIDInfoLabel.Text = "ID: " + Ynd.AreaID.ToString();
-                YndTotalNodesLabel.Text = "Total Nodes: " + (nd?.NodesCount.ToString() ?? "0");
+                YndAreaIDInfoLabel.Text = $"ID: {Ynd.AreaID}";
+                YndTotalNodesLabel.Text = $"Total Nodes: {(nd?.NodesCount.ToString() ?? "0")}";
                 YndVehicleNodesUpDown.Maximum = nd?.NodesCount ?? 0;
                 YndVehicleNodesUpDown.Value = Math.Min(nd?.NodesCountVehicle ?? 0, YndVehicleNodesUpDown.Maximum);
                 YndPedNodesUpDown.Maximum = nd?.NodesCount ?? 0;

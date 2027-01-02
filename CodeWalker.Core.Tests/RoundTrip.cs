@@ -158,7 +158,7 @@ public static partial class RoundTrip
         static string Hash(string t) => ((t.StartsWith("hash_", StringComparison.OrdinalIgnoreCase) ? HashCandidates(t).Single() : JenkHash.GenHash(t)) & 0x1FFFFFFF).ToString("X8");
 
         var tokens = Tokens(line);
-        return string.Join(' ', tokens.Select(t => SplitExtension(t) is var (stem, ext) ? Hash(stem) + "." + ext : Hash(t)));
+        return string.Join(' ', tokens.Select(t => SplitExtension(t) is var (stem, ext) ? $"{Hash(stem)}.{ext}" : Hash(t)));
     }
 
     /// <summary>
@@ -238,5 +238,5 @@ public static partial class RoundTrip
         return Truncate($"{ex.GetType().Name}: {ex.Message}") + (frame != null ? $" ({frame})" : "");
     }
 
-    private static string Truncate(string s) => s.Length <= 200 ? s : s[..200] + "...";
+    private static string Truncate(string s) => s.Length <= 200 ? s : $"{s[..200]}...";
 }

@@ -12,9 +12,9 @@ namespace CodeWalker.World;
 public sealed class Space
 {
 
-    public LinkedList<Entity> TemporaryEntities = new LinkedList<Entity>();
-    public LinkedList<Entity> PersistentEntities = new LinkedList<Entity>();
-    public List<Entity> EnabledEntities = new List<Entity>(); //built each frame
+    public LinkedList<Entity> TemporaryEntities = new();
+    public LinkedList<Entity> PersistentEntities = new();
+    public List<Entity> EnabledEntities = new(); //built each frame
 
     private GameFileCache GameFileCache = null;
 
@@ -26,26 +26,26 @@ public sealed class Space
 
 
 
-    private Dictionary<MetaHash, MetaHash> interiorLookup = new Dictionary<MetaHash, MetaHash>();
-    private Dictionary<MetaHash, YmfInterior> interiorManifest = new Dictionary<MetaHash, YmfInterior>();
-    private Dictionary<SpaceBoundsKey, CInteriorProxy> interiorProxies = new Dictionary<SpaceBoundsKey, CInteriorProxy>();
-    private Dictionary<MetaHash, YmfMapDataGroup> dataGroupDict = new Dictionary<MetaHash, YmfMapDataGroup>();
-    private Dictionary<MetaHash, MapDataStoreNode> nodedict = new Dictionary<MetaHash, MapDataStoreNode>();
-    private Dictionary<SpaceBoundsKey, BoundsStoreItem> boundsdict = new Dictionary<SpaceBoundsKey, BoundsStoreItem>();
-    private Dictionary<MetaHash, BoundsStoreItem> usedboundsdict = new Dictionary<MetaHash, BoundsStoreItem>();
+    private Dictionary<MetaHash, MetaHash> interiorLookup = new();
+    private Dictionary<MetaHash, YmfInterior> interiorManifest = new();
+    private Dictionary<SpaceBoundsKey, CInteriorProxy> interiorProxies = new();
+    private Dictionary<MetaHash, YmfMapDataGroup> dataGroupDict = new();
+    private Dictionary<MetaHash, MapDataStoreNode> nodedict = new();
+    private Dictionary<SpaceBoundsKey, BoundsStoreItem> boundsdict = new();
+    private Dictionary<MetaHash, BoundsStoreItem> usedboundsdict = new();
 
-    private Dictionary<MetaHash, uint> ymaptimes = new Dictionary<MetaHash, uint>();
-    private Dictionary<MetaHash, MetaHash[]> ymapweathertypes = new Dictionary<MetaHash, MetaHash[]>();
+    private Dictionary<MetaHash, uint> ymaptimes = new();
+    private Dictionary<MetaHash, MetaHash[]> ymapweathertypes = new();
 
     public bool Inited = false;
 
 
     public SpaceNodeGrid NodeGrid;
-    private Dictionary<uint, YndFile> AllYnds = new Dictionary<uint, YndFile>();
+    private Dictionary<uint, YndFile> AllYnds = new();
 
     public SpaceNavGrid NavGrid;
 
-    public List<SpaceEntityCollision> Collisions = new List<SpaceEntityCollision>();
+    public List<SpaceEntityCollision> Collisions = new();
     private bool[] CollisionLayers = new[] { true, false, false };
 
     private int CurrentHour;
@@ -385,7 +385,7 @@ public sealed class Space
             for (int y = 0; y < NodeGrid.CellCountY; y++)
             {
                 var cell = NodeGrid.Cells[x, y];
-                string fname = "nodes" + cell.ID + ".ynd";
+                string fname = $"nodes{cell.ID}.ynd";
                 uint fnhash = JenkHash.GenHash(fname);
                 RpfFileEntry fentry = null;
                 if (yndentries.TryGetValue(fnhash, out fentry))
@@ -846,7 +846,7 @@ public sealed class Space
             for (int y = 0; y < NavGrid.CellCountY; y++)
             {
                 var cell = NavGrid.Cells[x, y];
-                string fname = "navmesh[" + cell.FileX.ToString() + "][" + cell.FileY.ToString() + "].ynv";
+                string fname = $"navmesh[{cell.FileX}][{cell.FileY}].ynv";
                 uint fnhash = JenkHash.GenHash(fname);
                 RpfFileEntry fentry = null;
                 if (ynventries.TryGetValue(fnhash, out fentry))
@@ -1723,8 +1723,10 @@ public sealed class Space
         return res;
     }
 
-    private bool EntityCollisionsEnabled(YmapEntityDef ent)
+    internal static bool EntityCollisionsEnabled(YmapEntityDef ent)
     {
+        if (ent == null)
+        { return false; }
         if ((ent._CEntityDef.lodLevel != rage__eLodType.LODTYPES_DEPTH_ORPHANHD) && (ent._CEntityDef.lodLevel != rage__eLodType.LODTYPES_DEPTH_HD))
         { return false; } //only test HD entities
 
@@ -1755,7 +1757,7 @@ public sealed class SpaceMapDataStore
     public SpaceMapDataStoreNode RootNode;
     public int SplitThreshold = 10;
 
-    public List<MapDataStoreNode> VisibleItems = new List<MapDataStoreNode>();
+    public List<MapDataStoreNode> VisibleItems = new();
 
     public void Init(List<MapDataStoreNode> rootnodes)
     {
@@ -1807,8 +1809,8 @@ public sealed class SpaceMapDataStoreNode
     public SpaceMapDataStore Owner = null;
     public SpaceMapDataStoreNode[] Children = null;
     public List<MapDataStoreNode> Items = null;
-    public Vector3 BBMin = new Vector3(float.MaxValue);
-    public Vector3 BBMax = new Vector3(float.MinValue);
+    public Vector3 BBMin = new(float.MaxValue);
+    public Vector3 BBMax = new(float.MinValue);
     public int Depth = 0;
 
     public void Add(MapDataStoreNode item)
@@ -1974,7 +1976,7 @@ public sealed class SpaceBoundsStore
     public SpaceBoundsStoreNode RootNode;
     public int SplitThreshold = 10;
 
-    public List<BoundsStoreItem> VisibleItems = new List<BoundsStoreItem>();
+    public List<BoundsStoreItem> VisibleItems = new();
 
     public void Init(List<BoundsStoreItem> items)
     {
@@ -2015,8 +2017,8 @@ public sealed class SpaceBoundsStoreNode
     public SpaceBoundsStore Owner = null;
     public SpaceBoundsStoreNode[] Children = null;
     public List<BoundsStoreItem> Items = null;
-    public Vector3 BBMin = new Vector3(float.MaxValue);
-    public Vector3 BBMax = new Vector3(float.MinValue);
+    public Vector3 BBMin = new(float.MaxValue);
+    public Vector3 BBMax = new(float.MinValue);
     public int Depth = 0;
 
     public void Add(BoundsStoreItem item)

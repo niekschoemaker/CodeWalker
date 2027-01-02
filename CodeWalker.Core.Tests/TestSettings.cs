@@ -17,6 +17,9 @@ public sealed class TestSettings
     /// </summary>
     public string? GtaKey { get; init; }
 
+    /// <summary>Folder with RPF9 archives, and the exe or key file for them (CODEWALKER_RPF9_PATH). RPF9 file tests are skipped when unset.</summary>
+    public string? Rpf9Path { get; init; }
+
     /// <summary>Whether GtaPath is an Enhanced (gen9) install, as CodeWalker decides it: by GTA5_Enhanced.exe.</summary>
     public bool IsEnhanced => (GtaPath != null) && File.Exists(Path.Combine(GtaPath, "GTA5_Enhanced.exe"));
 
@@ -58,6 +61,7 @@ public sealed class TestSettings
         {
             GtaPath = gtaPath == null ? null : Path.TrimEndingDirectorySeparator(Path.GetFullPath(gtaPath)),
             GtaKey = Env("CODEWALKER_GTA_KEY") ?? file.GtaKey,
+            Rpf9Path = Env("CODEWALKER_RPF9_PATH") ?? file.Rpf9Path,
             SampleSize = int.TryParse(Env("CODEWALKER_SAMPLE"), out var n) ? n : file.SampleSize,
             MaxFileMB = int.TryParse(Env("CODEWALKER_MAX_FILE_MB"), out var mb) ? mb : file.MaxFileMB,            SnapshotDir = Env("CODEWALKER_SNAPSHOT_DIR") ?? file.SnapshotDir,
             BaselineDir = Env("CODEWALKER_BASELINE_DIR") ?? file.BaselineDir,

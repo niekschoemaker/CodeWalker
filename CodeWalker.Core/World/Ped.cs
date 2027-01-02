@@ -43,7 +43,7 @@ namespace CodeWalker.World;
     public Vector3 Position { get; set; } = Vector3.Zero;
     public Quaternion Rotation { get; set; } = Quaternion.Identity;
 
-    public YmapEntityDef RenderEntity = new YmapEntityDef(); //placeholder entity object for rendering
+    public YmapEntityDef RenderEntity = new(); //placeholder entity object for rendering
 
 
     public void Init(string name, GameFileCache gfc)
@@ -116,7 +116,7 @@ namespace CodeWalker.World;
         if (ClothFilesDict?.TryGetValue(pedhash, out clothFile) ?? false)
         {
             Yld = gfc.GetFileUncached<YldFile>(clothFile);
-            while ((Yld != null) && (!Yld.Loaded))
+            while ((Yld != null) && (Yld.IsLoadPending))
             {
                 Thread.Sleep(1);//kinda hacky
                 gfc.TryLoadEnqueue(Yld);
@@ -125,27 +125,27 @@ namespace CodeWalker.World;
 
 
 
-        while ((Ydd != null) && (!Ydd.Loaded))
+        while ((Ydd != null) && (Ydd.IsLoadPending))
         {
             Thread.Sleep(1);//kinda hacky
             Ydd = gfc.GetYdd(pedhash);
         }
-        while ((Ytd != null) && (!Ytd.Loaded))
+        while ((Ytd != null) && (Ytd.IsLoadPending))
         {
             Thread.Sleep(1);//kinda hacky
             Ytd = gfc.GetYtd(pedhash);
         }
-        while ((Ycd != null) && (!Ycd.Loaded))
+        while ((Ycd != null) && (Ycd.IsLoadPending))
         {
             Thread.Sleep(1);//kinda hacky
             Ycd = gfc.GetYcd(ycdhash);
         }
-        while ((Yed != null) && (!Yed.Loaded))
+        while ((Yed != null) && (Yed.IsLoadPending))
         {
             Thread.Sleep(1);//kinda hacky
             Yed = gfc.GetYed(yedhash);
         }
-        while ((Yft != null) && (!Yft.Loaded))
+        while ((Yft != null) && (Yft.IsLoadPending))
         {
             Thread.Sleep(1);//kinda hacky
             Yft = gfc.GetYft(pedhash);
@@ -248,7 +248,7 @@ namespace CodeWalker.World;
             if (collection.DrawableFiles.TryGetValue(namehash, out var file))
             {
                 var ydd = gfc.GetFileUncached<YddFile>(file);
-                while ((ydd != null) && (!ydd.Loaded))
+                while ((ydd != null) && (ydd.IsLoadPending))
                 {
                     Thread.Sleep(1);//kinda hacky
                     gfc.TryLoadEnqueue(ydd);
@@ -273,7 +273,7 @@ namespace CodeWalker.World;
                 if (collection.TextureFiles.TryGetValue(texhash, out var file))
                 {
                     var ytd = gfc.GetFileUncached<YtdFile>(file);
-                    while ((ytd != null) && (!ytd.Loaded))
+                    while ((ytd != null) && (ytd.IsLoadPending))
                     {
                         Thread.Sleep(1);//kinda hacky
                         gfc.TryLoadEnqueue(ytd);
@@ -296,7 +296,7 @@ namespace CodeWalker.World;
             if (collection.ClothFiles.TryGetValue(namehash, out var file))
             {
                 var yld = gfc.GetFileUncached<YldFile>(file);
-                while ((yld != null) && (!yld.Loaded))
+                while ((yld != null) && (yld.IsLoadPending))
                 {
                     Thread.Sleep(1);//kinda hacky
                     gfc.TryLoadEnqueue(yld);

@@ -300,9 +300,8 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return CenterX.ToString() + ", " + CenterY.ToString() + ", " + SizeX.ToString() + ", " + SizeY.ToString() + ", " +
-               NodeIndex.ToString() + ", " + NodeCount.ToString() + ", " + Short7.ToString() + ", " + Short8.ToString() + ", " +
-               FloatUtil.ToString(Float1) + ", " + Byte1.ToString() + ", " + Byte2.ToString() + ", " + Byte3.ToString() + ", " + Byte4.ToString();
+        return
+            $"{CenterX}, {CenterY}, {SizeX}, {SizeY}, {NodeIndex}, {NodeCount}, {Short7}, {Short8}, {FloatUtil.ToString(Float1)}, {Byte1}, {Byte2}, {Byte3}, {Byte4}";
     }
 }
 
@@ -318,8 +317,7 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return Index.ToString() + " (" + CellX.ToString() + ", " + CellY.ToString() + ") - " +
-               (Paths1?.Length ?? 0).ToString() + ", " + (Paths2?.Length ?? 0).ToString() + " - (" +
-               CellMin.ToString() + " - " + CellMax.ToString() + ")";
+        return
+            $"{Index} ({CellX}, {CellY}) - {(Paths1?.Length ?? 0)}, {(Paths2?.Length ?? 0)} - ({CellMin} - {CellMax})";
     }
 }

@@ -15,7 +15,7 @@ namespace CodeWalker.Project.Panels
         public ProjectForm ProjectForm;
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public ProjectFile Project { get; set; }
+        public ProjectFile? Project { get; set; }
 
         public EditProjectPanel(ProjectForm owner)
         {
@@ -39,7 +39,7 @@ namespace CodeWalker.Project.Panels
 
         private void ProjectNameTextBox_TextChanged(object sender, EventArgs e)
         {
-            if (Project != null)
+            if (Project is not null)
             {
                 if (Project.Name != ProjectNameTextBox.Text)
                 {

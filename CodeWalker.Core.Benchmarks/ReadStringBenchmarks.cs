@@ -31,8 +31,8 @@ public class ReadStringBenchmarks
         count = names.Count;
 
         var lengths = names.Select(n => n.Length).Order().ToArray();
-        Console.WriteLine($"// {count} strings, length median {lengths[count / 2]}, p99 {lengths[(int)(count * 0.99)]}, max {lengths[^1]}, " +
-                          $"{lengths.Count(l => l < 256) * 100.0 / count:F3}% fit the 256 byte chunk with their terminator");
+        Console.WriteLine(
+            $"// {count} strings, length median {lengths[count / 2]}, p99 {lengths[(int)(count * 0.99)]}, max {lengths[^1]}, {lengths.Count(l => l < 256) * 100.0 / count:F3}% fit the 256 byte chunk with their terminator");
 
         var blob = new MemoryStream();
         foreach (var name in names)

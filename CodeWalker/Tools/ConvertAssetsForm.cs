@@ -49,33 +49,33 @@ namespace CodeWalker.Tools
             converter.ProcessSubfolders = SubfoldersCheckbox.Checked;
             converter.OverwriteExisting = OverwriteCheckbox.Checked;
             converter.CopyUnconverted = true;
-            converter.QuestionFunc = new Func<string, string, bool>((msg, title) =>
+            converter.QuestionFunc = (msg, title) =>
             {
                 return MessageBox.Show(msg, title, MessageBoxButtons.YesNo) == DialogResult.Yes;
-            });
-            converter.ErrorAction = new Action<string>((msg) =>
+            };
+            converter.ErrorAction = (msg) =>
             {
                 MessageBox.Show(msg);
-            });
-            converter.LogAction = new Action<string>((msg) =>
+            };
+            converter.LogAction = (msg) =>
             {
-                BeginInvoke(new Action(() =>
+                BeginInvoke(() =>
                 {
-                    LogTextBox.AppendText(msg + "\r\n");
+                    LogTextBox.AppendText($"{msg}\r\n");
                     LogTextBox.ScrollToCaret();
-                }));
-            });
-            converter.ProgressAction = new Action<float>((prog) =>
+                });
+            };
+            converter.ProgressAction = (prog) =>
             {
-                BeginInvoke(new Action(() =>
+                BeginInvoke(() =>
                 {
                     ConvertProgressBar.Value = Math.Max(0, Math.Min((int)(prog * 1000), 1000));
-                }));
-            });
-            converter.StartStopAction = new Action<bool>((start) =>
+                });
+            };
+            converter.StartStopAction = (start) =>
             {
                 var enable = !start;
-                BeginInvoke(new Action(() =>
+                BeginInvoke(() =>
                 {
                     InputFolderTextBox.Enabled = enable;
                     InputFolderBrowseButton.Enabled = enable;
@@ -85,8 +85,8 @@ namespace CodeWalker.Tools
                     OverwriteCheckbox.Enabled = enable;
                     ProcessButton.Enabled = enable;
                     ConvertProgressBar.Visible = start;
-                }));
-            });
+                });
+            };
             converter.Convert();
 
         }

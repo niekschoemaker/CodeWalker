@@ -1,3 +1,4 @@
+#nullable enable
 using CodeWalker.GameFiles;
 using CodeWalker.Project;
 using CodeWalker.World;
@@ -43,96 +44,133 @@ namespace CodeWalker
 
 
 
-    [TypeConverter(typeof(ExpandableObjectConverter))]
-    public struct MapSelection
-    {
-        public WorldForm WorldForm { get; set; }
-        public YmapEntityDef EntityDef { get; set; }
-        public BaseArchetype Archetype { get; set; }
-        public DrawableBase Drawable { get; set; }
-        public DrawableGeometry Geometry { get; set; }
-        public MetaWrapper EntityExtension { get; set; }
-        public MetaWrapper ArchetypeExtension { get; set; }
-        public YmapTimeCycleModifier TimeCycleModifier { get; set; }
-        public YmapCarGen CarGenerator { get; set; }
-        public YmapGrassInstanceBatch GrassBatch { get; set; }
-        public YmapLODLight LodLight { get; set; }
-        public YmapBoxOccluder BoxOccluder { get; set; }
-        public YmapOccludeModelTriangle OccludeModelTri { get; set; }
-        public YmapEntityDef MloEntityDef { get; set; }
-        public MCMloRoomDef MloRoomDef { get; set; }
-        public WaterQuad WaterQuad { get; set; }
-        public WaterCalmingQuad CalmingQuad { get; set; }
-        public WaterWaveQuad WaveQuad { get; set; }
-        public Bounds CollisionBounds { get; set; }
-        public BoundPolygon CollisionPoly { get; set; }
-        public BoundVertex CollisionVertex { get; set; }
-        public YnvPoly NavPoly { get; set; }
-        public YnvPoint NavPoint { get; set; }
-        public YnvPortal NavPortal { get; set; }
-        public YndNode PathNode { get; set; }
-        public YndLink PathLink { get; set; }
-        public TrainTrackNode TrainTrackNode { get; set; }
-        public ScenarioNode ScenarioNode { get; set; }
-        public MCScenarioChainingEdge ScenarioEdge { get; set; }
-        public AudioPlacement Audio { get; set; }
+    /// <summary>An item in the world that can be edited in the project window.</summary>
+    public union SelectionItem(
+        MapSelection[],
+        BoundVertex,
+        BoundPolygon,
+        Bounds,
+        YmapEntityDef,
+        YmapCarGen,
+        YmapLODLight,
+        YmapBoxOccluder,
+        YmapOccludeModelTriangle,
+        YndNode,
+        YnvPoly,
+        YnvPoint,
+        YnvPortal,
+        TrainTrackNode,
+        ScenarioNode,
+        AudioPlacement);
 
-        public MapSelection[] MultipleSelectionItems { get; private set; }
+
+    [TypeConverter(typeof(ExpandableObjectConverter))]
+    public record struct MapSelection
+    {
+        public WorldForm? WorldForm { get; init; }
+        public YmapEntityDef? EntityDef { get; init; }
+        public BaseArchetype? Archetype { get; init; }
+        public DrawableBase? Drawable { get; init; }
+        public DrawableGeometry? Geometry { get; init; }
+        public MetaWrapper? EntityExtension { get; init; }
+        public MetaWrapper? ArchetypeExtension { get; init; }
+        public YmapTimeCycleModifier? TimeCycleModifier { get; init; }
+        public YmapCarGen? CarGenerator { get; init; }
+        public YmapGrassInstanceBatch? GrassBatch { get; init; }
+        public YmapLODLight? LodLight { get; init; }
+        public YmapBoxOccluder? BoxOccluder { get; init; }
+        public YmapOccludeModelTriangle? OccludeModelTri { get; init; }
+        public YmapEntityDef? MloEntityDef { get; init; }
+        public MCMloRoomDef? MloRoomDef { get; init; }
+        public WaterQuad? WaterQuad { get; init; }
+        public WaterCalmingQuad? CalmingQuad { get; init; }
+        public WaterWaveQuad? WaveQuad { get; init; }
+        public Bounds? CollisionBounds { get; init; }
+        public BoundPolygon? CollisionPoly { get; init; }
+        public BoundVertex? CollisionVertex { get; init; }
+        public YnvPoly? NavPoly { get; init; }
+        public YnvPoint? NavPoint { get; init; }
+        public YnvPortal? NavPortal { get; init; }
+        public YndNode? PathNode { get; init; }
+        public YndLink? PathLink { get; init; }
+        public TrainTrackNode? TrainTrackNode { get; init; }
+        public ScenarioNode? ScenarioNode { get; init; }
+        public MCScenarioChainingEdge? ScenarioEdge { get; init; }
+        public AudioPlacement? Audio { get; init; }
+
+        public MapSelection[]? MultipleSelectionItems { get; private init; }
         public Vector3 MultipleSelectionCenter { get; set; }
         public Quaternion MultipleSelectionRotation { get; set; }
         public Vector3 MultipleSelectionScale { get; set; }
-        public BoundVertex[] GatheredCollisionVerts { get; private set; } //for collision polys, need to move all the individual vertices instead
+        public BoundVertex[]? GatheredCollisionVerts { get; private init; } //for collision polys, need to move all the individual vertices instead
 
-        public Vector3 BBOffset { get; set; }
-        public Quaternion BBOrientation { get; set; }
-        public BoundingBox AABB { get; set; }
-        public BoundingSphere BSphere { get; set; }
-        public int GeometryIndex { get; set; }
-        public Vector3 CamRel { get; set; }
-        public float HitDist { get; set; }
+        public Vector3 BBOffset { get; init; }
+        public Quaternion BBOrientation { get; init; }
+        public BoundingBox AABB { get; init; }
+        public BoundingSphere BSphere { get; init; }
+        public int GeometryIndex { get; init; }
+        public Vector3 CamRel { get; init; }
+        public float HitDist { get; init; }
 
 
-        public bool HasValue
+        public readonly bool HasValue =>
+            (EntityDef != null) ||
+            (Archetype != null) ||
+            (Drawable != null) ||
+            (Geometry != null) ||
+            (EntityExtension != null) ||
+            (ArchetypeExtension != null) ||
+            (TimeCycleModifier != null) ||
+            (CarGenerator != null) ||
+            (GrassBatch != null) ||
+            (WaterQuad != null) ||
+            (CalmingQuad != null) ||
+            (WaveQuad != null) ||
+            (CollisionBounds != null) ||
+            (CollisionPoly != null) ||
+            (CollisionVertex != null) ||
+            (NavPoly != null) ||
+            (NavPoint != null) ||
+            (NavPortal != null) ||
+            (PathNode != null) ||
+            (TrainTrackNode != null) ||
+            (LodLight != null) ||
+            (BoxOccluder != null) ||
+            (OccludeModelTri != null) ||
+            (MloEntityDef != null) ||
+            (ScenarioNode != null) ||
+            (Audio != null) ||
+            (MloRoomDef != null);
+
+        public readonly bool HasHit => HitDist < float.MaxValue;
+
+
+        /// <summary>
+        /// The most specific item that is selected, or null when there is nothing the project window can edit.
+        /// Several can be set at once: a collision vertex also has its poly, bounds and entity.
+        /// </summary>
+        public readonly SelectionItem GetItem() => this switch
         {
-            get
-            {
-                return (EntityDef != null) ||
-                    (Archetype != null) ||
-                    (Drawable != null) ||
-                    (Geometry != null) ||
-                    (EntityExtension != null) ||
-                    (ArchetypeExtension != null) ||
-                    (TimeCycleModifier != null) ||
-                    (CarGenerator != null) ||
-                    (GrassBatch != null) ||
-                    (WaterQuad != null) ||
-                    (CalmingQuad != null) ||
-                    (WaveQuad != null) ||
-                    (CollisionBounds != null) ||
-                    (CollisionPoly != null) ||
-                    (CollisionVertex != null) ||
-                    (NavPoly != null) ||
-                    (NavPoint != null) ||
-                    (NavPortal != null) ||
-                    (PathNode != null) ||
-                    (TrainTrackNode != null) ||
-                    (LodLight != null) ||
-                    (BoxOccluder != null) ||
-                    (OccludeModelTri != null) ||
-                    (MloEntityDef != null) ||
-                    (ScenarioNode != null) ||
-                    (Audio != null) ||
-                    (MloRoomDef != null);
-            }
-        }
+            { MultipleSelectionItems: { } items } => items,
+            { CollisionVertex: { } vertex } => vertex,
+            { CollisionPoly: { } poly } => poly,
+            { CollisionBounds: { } bounds } => bounds,
+            { EntityDef: { } entity } => entity,
+            { CarGenerator: { } cargen } => cargen,
+            { LodLight: { } lodlight } => lodlight,
+            { BoxOccluder: { } box } => box,
+            { OccludeModelTri: { } tri } => tri,
+            { PathNode: { } node } => node,
+            { NavPoly: { } poly } => poly,
+            { NavPoint: { } point } => point,
+            { NavPortal: { } portal } => portal,
+            { TrainTrackNode: { } node } => node,
+            { ScenarioNode: { } node } => node,
+            { Audio: { } audio } => audio,
+            _ => default,
+        };
 
-        public bool HasHit
-        {
-            get { return (HitDist != float.MaxValue); }
-        }
-
-
-        public bool CheckForChanges(MapSelection mhit)
+        public readonly bool CheckForChanges(in MapSelection mhit)
         {
             return (EntityDef != mhit.EntityDef)
                 || (Archetype != mhit.Archetype)
@@ -161,7 +199,7 @@ namespace CodeWalker
                 || (Audio != mhit.Audio)
                 || (MloRoomDef != mhit.MloRoomDef);
         }
-        public bool CheckForChanges()
+        public readonly bool CheckForChanges()
         {
             return (EntityDef != null)
                 || (Archetype != null)
@@ -193,131 +231,138 @@ namespace CodeWalker
         }
 
 
-        public void Clear()
+        /// <summary>A copy with nothing selected. WorldForm, MloRoomDef, BSphere and the BB transform are kept.</summary>
+        public readonly MapSelection Cleared()
         {
-            EntityDef = null;
-            Archetype = null;
-            Drawable = null;
-            Geometry = null;
-            EntityExtension = null;
-            ArchetypeExtension = null;
-            TimeCycleModifier = null;
-            CarGenerator = null;
-            GrassBatch = null;
-            BoxOccluder = null;
-            OccludeModelTri = null;
-            WaterQuad = null;
-            CalmingQuad = null;
-            WaveQuad = null;
-            CollisionBounds = null;
-            CollisionPoly = null;
-            CollisionVertex = null;
-            NavPoly = null;
-            NavPoint = null;
-            NavPortal = null;
-            PathNode = null;
-            PathLink = null;
-            TrainTrackNode = null;
-            LodLight = null;
-            MloEntityDef = null;
-            ScenarioNode = null;
-            ScenarioEdge = null;
-            Audio = null;
-            MultipleSelectionItems = null;
-            MultipleSelectionCenter = Vector3.Zero;
-            MultipleSelectionRotation = Quaternion.Identity;
-            MultipleSelectionScale = Vector3.One;
-            GatheredCollisionVerts = null;
-            AABB = new BoundingBox();
-            GeometryIndex = 0;
-            CamRel = Vector3.Zero;
-            HitDist = float.MaxValue;
+            return this with
+            {
+                EntityDef = null,
+                Archetype = null,
+                Drawable = null,
+                Geometry = null,
+                EntityExtension = null,
+                ArchetypeExtension = null,
+                TimeCycleModifier = null,
+                CarGenerator = null,
+                GrassBatch = null,
+                BoxOccluder = null,
+                OccludeModelTri = null,
+                WaterQuad = null,
+                CalmingQuad = null,
+                WaveQuad = null,
+                CollisionBounds = null,
+                CollisionPoly = null,
+                CollisionVertex = null,
+                NavPoly = null,
+                NavPoint = null,
+                NavPortal = null,
+                PathNode = null,
+                PathLink = null,
+                TrainTrackNode = null,
+                LodLight = null,
+                MloEntityDef = null,
+                ScenarioNode = null,
+                ScenarioEdge = null,
+                Audio = null,
+                MultipleSelectionItems = null,
+                MultipleSelectionCenter = Vector3.Zero,
+                MultipleSelectionRotation = Quaternion.Identity,
+                MultipleSelectionScale = Vector3.One,
+                GatheredCollisionVerts = null,
+                AABB = new BoundingBox(),
+                GeometryIndex = 0,
+                CamRel = Vector3.Zero,
+                HitDist = float.MaxValue,
+            };
         }
 
-        public string GetNameString(string defval)
+        public readonly string GetNameString(string defval)
         {
             string name = defval;
             var ename = (EntityDef != null) ? EntityDef._CEntityDef.archetypeName.ToString() : string.Empty;
             var enamec = ename + ((!string.IsNullOrEmpty(ename)) ? ": " : "");
-            if (MultipleSelectionItems != null)
+            if (MultipleSelectionItems is not null)
             {
                 name = "Multiple items";
             }
-            else if (CollisionVertex != null)
+            else if (CollisionVertex is not null)
             {
-                name = enamec + "Vertex " + CollisionVertex.Index.ToString() + ((CollisionBounds != null) ? (": " + CollisionBounds.GetName()) : string.Empty);
+                name =
+                    $"{enamec}Vertex {CollisionVertex.Index}{(CollisionBounds is not null ? (": " + CollisionBounds.GetName()) : string.Empty)}";
             }
-            else if (CollisionPoly != null)
+            else if (CollisionPoly is not null)
             {
-                name = enamec + "Poly " + CollisionPoly.Index.ToString() + ((CollisionBounds != null) ? (": " + CollisionBounds.GetName()) : string.Empty);
+                name =
+                    $"{enamec}Poly {CollisionPoly.Index}{(CollisionBounds is not null ? (": " + CollisionBounds.GetName()) : string.Empty)}";
             }
-            else if (CollisionBounds != null)
+            else if (CollisionBounds is not null)
             {
                 name = enamec + CollisionBounds.GetName();
             }
-            else if (EntityDef != null)
+            else if (EntityDef is not null)
             {
                 name = ename;
             }
-            else if (Archetype != null)
+            else if (Archetype is not null)
             {
                 name = Archetype.Hash.ToString();
             }
-            else if (TimeCycleModifier != null)
+            else if (TimeCycleModifier is not null)
             {
                 name = TimeCycleModifier.CTimeCycleModifier.name.ToString();
             }
-            else if (CarGenerator != null)
+            else if (CarGenerator is not null)
             {
-                name = (CarGenerator.Ymap?.Name ?? "") + ": " + CarGenerator.NameString();
+                name = $"{(CarGenerator.Ymap?.Name ?? "")}: {CarGenerator.NameString()}";
             }
-            else if (GrassBatch != null)
+            else if (GrassBatch is not null)
             {
-                name = (GrassBatch.Ymap?.Name ?? "") + ": " + GrassBatch.Archetype?.Name ?? "";
+                name = $"{(GrassBatch.Ymap?.Name ?? "")}: {GrassBatch.Archetype?.Name}" ?? "";
             }
-            else if (LodLight != null)
+            else if (LodLight is not null)
             {
-                name = (LodLight.Ymap?.Name ?? "") + ": " + LodLight.Index.ToString();
+                name = $"{(LodLight.Ymap?.Name ?? "")}: {LodLight.Index}";
             }
-            else if (BoxOccluder != null)
+            else if (BoxOccluder is not null)
             {
-                name = "BoxOccluder " + (BoxOccluder.Ymap?.Name ?? "") + ": " + BoxOccluder.Index.ToString();
+                name = $"BoxOccluder {(BoxOccluder.Ymap?.Name ?? "")}: {BoxOccluder.Index}";
             }
-            else if (OccludeModelTri != null)
+            else if (OccludeModelTri is not null)
             {
-                name = "OccludeModel " + (OccludeModelTri.Ymap?.Name ?? "") + ": " + (OccludeModelTri.Model?.Index??0).ToString() + ":" + OccludeModelTri.Index.ToString();
+                name =
+                    $"OccludeModel {(OccludeModelTri.Ymap?.Name ?? "")}: {(OccludeModelTri.Model?.Index ?? 0)}:{OccludeModelTri.Index}";
             }
-            else if (WaterQuad != null)
+            else if (WaterQuad is not null)
             {
-                name = "WaterQuad " + WaterQuad.ToString();
+                name = $"WaterQuad {WaterQuad}";
             }
             else if (CalmingQuad != null)
             {
-                name = "WaterCalmingQuad " + CalmingQuad.ToString();
+                name = $"WaterCalmingQuad {CalmingQuad}";
             }
             else if (WaveQuad != null)
             {
-                name = "WaterWaveQuad " + WaveQuad.ToString();
+                name = $"WaterWaveQuad {WaveQuad}";
             }
             else if (NavPoly != null)
             {
-                name = "NavPoly " + NavPoly.ToString();
+                name = $"NavPoly {NavPoly}";
             }
             else if (NavPoint != null)
             {
-                name = "NavPoint " + NavPoint.ToString();
+                name = $"NavPoint {NavPoint}";
             }
             else if (NavPortal != null)
             {
-                name = "NavPortal " + NavPortal.ToString();
+                name = $"NavPortal {NavPortal}";
             }
             else if (PathNode != null)
             {
-                name = "PathNode " + PathNode.AreaID.ToString() + "." + PathNode.NodeID.ToString(); //+ FloatUtil.GetVector3String(PathNode.Position);
+                name = $"PathNode {PathNode.AreaID}.{PathNode.NodeID}"; //+ FloatUtil.GetVector3String(PathNode.Position);
             }
             else if (TrainTrackNode != null)
             {
-                name = "TrainTrackNode " + FloatUtil.GetVector3String(TrainTrackNode.Position);
+                name = $"TrainTrackNode {FloatUtil.GetVector3String(TrainTrackNode.Position)}";
             }
             else if (ScenarioNode != null)
             {
@@ -325,35 +370,35 @@ namespace CodeWalker
             }
             else if (Audio != null)
             {
-                name = Audio.ShortTypeName + " " + Audio.GetNameString();// FloatUtil.GetVector3String(Audio.InnerPos);
+                name = $"{Audio.ShortTypeName} {Audio.GetNameString()}";// FloatUtil.GetVector3String(Audio.InnerPos);
             }
             if (MloRoomDef != null)
             {
-                name = "MloRoomDef " + MloRoomDef.RoomName;
+                name = $"MloRoomDef {MloRoomDef.RoomName}";
             }
             if (EntityExtension != null)
             {
-                name += ": " + EntityExtension.Name;
+                name += $": {EntityExtension.Name}";
             }
             if (ArchetypeExtension != null)
             {
-                name += ": " + ArchetypeExtension.Name;
+                name += $": {ArchetypeExtension.Name}";
             }
             return name;
         }
 
-        public string GetFullNameString(string defval)
+        public readonly string GetFullNameString(string defval)
         {
-            string name = GetNameString(defval);
+            var name = GetNameString(defval);
             if (Geometry != null)
             {
-                name += " (" + GeometryIndex.ToString() + ")";
+                name += $" ({GeometryIndex})";
             }
             return name;
         }
 
 
-        public bool CanMarkUndo()
+        public readonly bool CanMarkUndo()
         {
             if (MultipleSelectionItems != null) return true;
             if (EntityDef != null) return true;
@@ -373,40 +418,68 @@ namespace CodeWalker
             if (Audio != null) return true;
             return false;
         }
-        public UndoStep CreateUndoStep(WidgetMode mode, Vector3 startPos, Quaternion startRot, Vector3 startScale, WorldForm wf, bool editPivot)
+        public readonly UndoStep? CreateUndoStep(WidgetMode mode, Vector3 startPos, Quaternion startRot, Vector3 startScale, WorldForm wf, bool editPivot)
         {
-            if (MultipleSelectionItems != null)
+            if (MultipleSelectionItems is not null)
             {
                 switch (mode)
                 {
-                    case WidgetMode.Position: return new MultiPositionUndoStep(this, startPos, wf);
-                    case WidgetMode.Rotation: return new MultiRotationUndoStep(this, startRot, wf);
-                    case WidgetMode.Scale: return new MultiScaleUndoStep(this, startScale, wf);
+                    case WidgetMode.Position:
+                        return new MultiPositionUndoStep(this, startPos, wf);
+                    case WidgetMode.Rotation:
+                        return new MultiRotationUndoStep(this, startRot, wf);
+                    case WidgetMode.Scale:
+                        return new MultiScaleUndoStep(this, startScale, wf);
+                    case WidgetMode.Default:
+                        break;
+                    default:
+                        throw new ArgumentOutOfRangeException(nameof(mode), mode, null);
                 }
             }
             else if (CollisionVertex != null)
             {
                 switch (mode)
                 {
-                    case WidgetMode.Position: return new CollisionVertexPositionUndoStep(CollisionVertex, EntityDef, startPos, wf);
+                    case WidgetMode.Position:
+                        return new CollisionVertexPositionUndoStep(CollisionVertex, EntityDef, startPos, wf);
+                    case WidgetMode.Default:
+                    case WidgetMode.Rotation:
+                    case WidgetMode.Scale:
+                        break;
+                    default:
+                        throw new ArgumentOutOfRangeException(nameof(mode), mode, null);
                 }
             }
             else if (CollisionPoly != null)
             {
                 switch (mode)
                 {
-                    case WidgetMode.Position: return new CollisionPolyPositionUndoStep(CollisionPoly, EntityDef, startPos, wf);
-                    case WidgetMode.Rotation: return new CollisionPolyRotationUndoStep(CollisionPoly, EntityDef, startRot, wf);
-                    case WidgetMode.Scale: return new CollisionPolyScaleUndoStep(CollisionPoly, startScale, wf);
+                    case WidgetMode.Position:
+                        return new CollisionPolyPositionUndoStep(CollisionPoly, EntityDef, startPos, wf);
+                    case WidgetMode.Rotation:
+                        return new CollisionPolyRotationUndoStep(CollisionPoly, EntityDef, startRot, wf);
+                    case WidgetMode.Scale:
+                        return new CollisionPolyScaleUndoStep(CollisionPoly, startScale, wf);
+                    case WidgetMode.Default:
+                        break;
+                    default:
+                        throw new ArgumentOutOfRangeException(nameof(mode), mode, null);
                 }
             }
             else if (CollisionBounds != null)
             {
                 switch (mode)
                 {
-                    case WidgetMode.Position: return new CollisionPositionUndoStep(CollisionBounds, EntityDef, startPos, wf);
-                    case WidgetMode.Rotation: return new CollisionRotationUndoStep(CollisionBounds, EntityDef, startRot, wf);
-                    case WidgetMode.Scale: return new CollisionScaleUndoStep(CollisionBounds, startScale, wf);
+                    case WidgetMode.Position:
+                        return new CollisionPositionUndoStep(CollisionBounds, EntityDef, startPos, wf);
+                    case WidgetMode.Rotation:
+                        return new CollisionRotationUndoStep(CollisionBounds, EntityDef, startRot, wf);
+                    case WidgetMode.Scale:
+                        return new CollisionScaleUndoStep(CollisionBounds, startScale, wf);
+                    case WidgetMode.Default:
+                        break;
+                    default:
+                        throw new ArgumentOutOfRangeException(nameof(mode), mode, null);
                 }
             }
             else if (EntityDef != null)
@@ -415,17 +488,31 @@ namespace CodeWalker
                 {
                     switch (mode)
                     {
-                        case WidgetMode.Position: return new EntityPivotPositionUndoStep(EntityDef, startPos);
-                        case WidgetMode.Rotation: return new EntityPivotRotationUndoStep(EntityDef, startRot);
+                        case WidgetMode.Position:
+                            return new EntityPivotPositionUndoStep(EntityDef, startPos);
+                        case WidgetMode.Rotation:
+                            return new EntityPivotRotationUndoStep(EntityDef, startRot);
+                        case WidgetMode.Default:
+                        case WidgetMode.Scale:
+                            break;
+                        default:
+                            throw new ArgumentOutOfRangeException(nameof(mode), mode, null);
                     }
                 }
                 else
                 {
                     switch (mode)
                     {
-                        case WidgetMode.Position: return new EntityPositionUndoStep(EntityDef, startPos);
-                        case WidgetMode.Rotation: return new EntityRotationUndoStep(EntityDef, startRot);
-                        case WidgetMode.Scale: return new EntityScaleUndoStep(EntityDef, startScale);
+                        case WidgetMode.Position:
+                            return new EntityPositionUndoStep(EntityDef, startPos);
+                        case WidgetMode.Rotation:
+                            return new EntityRotationUndoStep(EntityDef, startRot);
+                        case WidgetMode.Scale:
+                            return new EntityScaleUndoStep(EntityDef, startScale);
+                        case WidgetMode.Default:
+                            break;
+                        default:
+                            throw new ArgumentOutOfRangeException(nameof(mode), mode, null);
                     }
                 }
             }
@@ -433,43 +520,78 @@ namespace CodeWalker
             {
                 switch (mode)
                 {
-                    case WidgetMode.Position: return new CarGenPositionUndoStep(CarGenerator, startPos);
-                    case WidgetMode.Rotation: return new CarGenRotationUndoStep(CarGenerator, startRot);
-                    case WidgetMode.Scale: return new CarGenScaleUndoStep(CarGenerator, startScale);
+                    case WidgetMode.Position:
+                        return new CarGenPositionUndoStep(CarGenerator, startPos);
+                    case WidgetMode.Rotation:
+                        return new CarGenRotationUndoStep(CarGenerator, startRot);
+                    case WidgetMode.Scale:
+                        return new CarGenScaleUndoStep(CarGenerator, startScale);
+                    case WidgetMode.Default:
+                        break;
+                    default:
+                        throw new ArgumentOutOfRangeException(nameof(mode), mode, null);
                 }
             }
             else if (LodLight != null)
             {
                 switch (mode)
                 {
-                    case WidgetMode.Position: return new LodLightPositionUndoStep(LodLight, startPos);
-                    case WidgetMode.Rotation: return new LodLightRotationUndoStep(LodLight, startRot);
-                    case WidgetMode.Scale: return new LodLightScaleUndoStep(LodLight, startScale);
+                    case WidgetMode.Position:
+                        return new LodLightPositionUndoStep(LodLight, startPos);
+                    case WidgetMode.Rotation:
+                        return new LodLightRotationUndoStep(LodLight, startRot);
+                    case WidgetMode.Scale:
+                        return new LodLightScaleUndoStep(LodLight, startScale);
+                    case WidgetMode.Default:
+                        break;
+                    default:
+                        throw new ArgumentOutOfRangeException(nameof(mode), mode, null);
                 }
             }
             else if (BoxOccluder != null)
             {
                 switch (mode)
                 {
-                    case WidgetMode.Position: return new BoxOccluderPositionUndoStep(BoxOccluder, startPos);
-                    case WidgetMode.Rotation: return new BoxOccluderRotationUndoStep(BoxOccluder, startRot);
-                    case WidgetMode.Scale: return new BoxOccluderScaleUndoStep(BoxOccluder, startScale);
+                    case WidgetMode.Position:
+                        return new BoxOccluderPositionUndoStep(BoxOccluder, startPos);
+                    case WidgetMode.Rotation:
+                        return new BoxOccluderRotationUndoStep(BoxOccluder, startRot);
+                    case WidgetMode.Scale:
+                        return new BoxOccluderScaleUndoStep(BoxOccluder, startScale);
+                    case WidgetMode.Default:
+                        break;
+                    default:
+                        throw new ArgumentOutOfRangeException(nameof(mode), mode, null);
                 }
             }
             else if (OccludeModelTri != null)
             {
                 switch (mode)
                 {
-                    case WidgetMode.Position: return new OccludeModelTriPositionUndoStep(OccludeModelTri, startPos);
-                    case WidgetMode.Rotation: return new OccludeModelTriRotationUndoStep(OccludeModelTri, startRot);
-                    case WidgetMode.Scale: return new OccludeModelTriScaleUndoStep(OccludeModelTri, startScale);
+                    case WidgetMode.Position:
+                        return new OccludeModelTriPositionUndoStep(OccludeModelTri, startPos);
+                    case WidgetMode.Rotation:
+                        return new OccludeModelTriRotationUndoStep(OccludeModelTri, startRot);
+                    case WidgetMode.Scale:
+                        return new OccludeModelTriScaleUndoStep(OccludeModelTri, startScale);
+                    case WidgetMode.Default:
+                        break;
+                    default:
+                        throw new ArgumentOutOfRangeException(nameof(mode), mode, null);
                 }
             }
             else if (PathNode != null)
             {
                 switch (mode)
                 {
-                    case WidgetMode.Position: return new PathNodePositionUndoStep(PathNode, startPos, wf);
+                    case WidgetMode.Position:
+                        return new PathNodePositionUndoStep(PathNode, startPos, wf);
+                    case WidgetMode.Default:
+                    case WidgetMode.Rotation:
+                    case WidgetMode.Scale:
+                        break;
+                    default:
+                        throw new ArgumentOutOfRangeException(nameof(mode), mode, null);
                 }
             }
             else if (NavPoly != null)
@@ -482,6 +604,11 @@ namespace CodeWalker
                 {
                     case WidgetMode.Position: return new NavPointPositionUndoStep(NavPoint, startPos, wf);
                     case WidgetMode.Rotation: return new NavPointRotationUndoStep(NavPoint, startRot, wf);
+                    case WidgetMode.Default:
+                    case WidgetMode.Scale:
+                        break;
+                    default:
+                        throw new ArgumentOutOfRangeException(nameof(mode), mode, null);
                 }
             }
             else if (NavPortal != null)
@@ -490,6 +617,11 @@ namespace CodeWalker
                 {
                     case WidgetMode.Position: return new NavPortalPositionUndoStep(NavPortal, startPos, wf);
                     case WidgetMode.Rotation: return new NavPortalRotationUndoStep(NavPortal, startRot, wf);
+                    case WidgetMode.Default:
+                    case WidgetMode.Scale:
+                        break;
+                    default:
+                        throw new ArgumentOutOfRangeException(nameof(mode), mode, null);
                 }
             }
             else if (TrainTrackNode != null)
@@ -497,6 +629,12 @@ namespace CodeWalker
                 switch (mode)
                 {
                     case WidgetMode.Position: return new TrainTrackNodePositionUndoStep(TrainTrackNode, startPos, wf);
+                    case WidgetMode.Default:
+                    case WidgetMode.Rotation:
+                    case WidgetMode.Scale:
+                        break;
+                    default:
+                        throw new ArgumentOutOfRangeException(nameof(mode), mode, null);
                 }
             }
             else if (ScenarioNode != null)
@@ -505,6 +643,11 @@ namespace CodeWalker
                 {
                     case WidgetMode.Position: return new ScenarioNodePositionUndoStep(ScenarioNode, startPos, wf);
                     case WidgetMode.Rotation: return new ScenarioNodeRotationUndoStep(ScenarioNode, startRot, wf);
+                    case WidgetMode.Default:
+                    case WidgetMode.Scale:
+                        break;
+                    default:
+                        throw new ArgumentOutOfRangeException(nameof(mode), mode, null);
                 }
             }
             else if (Audio != null)
@@ -513,85 +656,23 @@ namespace CodeWalker
                 {
                     case WidgetMode.Position: return new AudioPositionUndoStep(Audio, startPos);
                     case WidgetMode.Rotation: return new AudioRotationUndoStep(Audio, startRot);
+                    case WidgetMode.Default:
+                    case WidgetMode.Scale:
+                        break;
+                    default:
+                        throw new ArgumentOutOfRangeException(nameof(mode), mode, null);
                 }
             }
             return null;
         }
 
-        public bool CanShowWidget
-        {
-            get
-            {
-                bool res = false;
+        public readonly bool CanShowWidget =>
+            MultipleSelectionItems != null || EntityDef != null || CarGenerator != null || LodLight != null ||
+            BoxOccluder != null || OccludeModelTri != null || NavPoly != null || CollisionVertex != null ||
+            CollisionPoly != null || CollisionBounds != null || NavPoint != null || NavPortal != null ||
+            PathNode != null || TrainTrackNode != null || ScenarioNode != null || Audio != null;
 
-                if (MultipleSelectionItems != null)
-                {
-                    res = true;
-                }
-                else if (EntityDef != null)
-                {
-                    res = true;
-                }
-                else if (CarGenerator != null)
-                {
-                    res = true;
-                }
-                else if (LodLight != null)
-                {
-                    res = true;
-                }
-                else if (BoxOccluder != null)
-                {
-                    res = true;
-                }
-                else if (OccludeModelTri != null)
-                {
-                    res = true;
-                }
-                else if (NavPoly != null)
-                {
-                    res = true;
-                }
-                else if (CollisionVertex != null)
-                {
-                    res = true;
-                }
-                else if (CollisionPoly != null)
-                {
-                    res = true;
-                }
-                else if (CollisionBounds != null)
-                {
-                    res = true;
-                }
-                else if (NavPoint != null)
-                {
-                    res = true;
-                }
-                else if (NavPortal != null)
-                {
-                    res = true;
-                }
-                else if (PathNode != null)
-                {
-                    res = true;
-                }
-                else if (TrainTrackNode != null)
-                {
-                    res = true;
-                }
-                else if (ScenarioNode != null)
-                {
-                    res = true;
-                }
-                else if (Audio != null)
-                {
-                    res = true;
-                }
-                return res;
-            }
-        }
-        public Vector3 WidgetPosition
+        public readonly Vector3 WidgetPosition
         {
             get
             {
@@ -601,17 +682,20 @@ namespace CodeWalker
                 }
                 else if (CollisionVertex != null)
                 {
-                    if (EntityDef != null) return EntityDef.Position + EntityDef.Orientation.Multiply(CollisionVertex.Position);
+                    if (EntityDef != null)
+                        return EntityDef.Position + EntityDef.Orientation.Multiply(CollisionVertex.Position);
                     return CollisionVertex.Position;
                 }
                 else if (CollisionPoly != null)
                 {
-                    if (EntityDef != null) return EntityDef.Position + EntityDef.Orientation.Multiply(CollisionPoly.Position);
+                    if (EntityDef != null)
+                        return EntityDef.Position + EntityDef.Orientation.Multiply(CollisionPoly.Position);
                     return CollisionPoly.Position;
                 }
                 else if (CollisionBounds != null)
                 {
-                    if (EntityDef != null) return EntityDef.Position + EntityDef.Orientation.Multiply(CollisionBounds.Position);
+                    if (EntityDef != null)
+                        return EntityDef.Position + EntityDef.Orientation.Multiply(CollisionBounds.Position);
                     return CollisionBounds.Position;
                 }
                 else if (EntityDef != null)
@@ -665,7 +749,7 @@ namespace CodeWalker
                 return Vector3.Zero;
             }
         }
-        public Quaternion WidgetRotation
+        public readonly Quaternion WidgetRotation
         {
             get
             {
@@ -675,17 +759,20 @@ namespace CodeWalker
                 }
                 else if (CollisionVertex != null)
                 {
-                    if (EntityDef != null) return EntityDef.Orientation;
+                    if (EntityDef != null)
+                        return EntityDef.Orientation;
                     return Quaternion.Identity;
                 }
                 else if (CollisionPoly != null)
                 {
-                    if (EntityDef != null) return CollisionPoly.Orientation * EntityDef.Orientation;
+                    if (EntityDef != null)
+                        return CollisionPoly.Orientation * EntityDef.Orientation;
                     return CollisionPoly.Orientation;
                 }
                 else if (CollisionBounds != null)
                 {
-                    if (EntityDef != null) return CollisionBounds.Orientation * EntityDef.Orientation;
+                    if (EntityDef != null)
+                        return CollisionBounds.Orientation * EntityDef.Orientation;
                     return CollisionBounds.Orientation;
                 }
                 else if (EntityDef != null)
@@ -739,7 +826,7 @@ namespace CodeWalker
                 return Quaternion.Identity;
             }
         }
-        public WidgetAxis WidgetRotationAxes
+        public readonly WidgetAxis WidgetRotationAxes
         {
             get
             {
@@ -810,7 +897,7 @@ namespace CodeWalker
                 return WidgetAxis.None;
             }
         }
-        public Vector3 WidgetScale
+        public readonly Vector3 WidgetScale
         {
             get
             {
@@ -818,70 +905,70 @@ namespace CodeWalker
                 {
                     return MultipleSelectionScale;
                 }
-                else if (CollisionVertex != null)
+                if (CollisionVertex != null)
                 {
                     return Vector3.One;
                 }
-                else if (CollisionPoly != null)
+                if (CollisionPoly != null)
                 {
                     return CollisionPoly.Scale;
                 }
-                else if (CollisionBounds != null)
+                if (CollisionBounds != null)
                 {
                     return CollisionBounds.Scale;
                 }
-                else if (EntityDef != null)
+                if (EntityDef != null)
                 {
                     return EntityDef.Scale;
                 }
-                else if (CarGenerator != null)
+                if (CarGenerator != null)
                 {
                     return new Vector3(CarGenerator.CCarGen.perpendicularLength);
                 }
-                else if (LodLight != null)
+                if (LodLight != null)
                 {
                     return LodLight.Scale;
                 }
-                else if (BoxOccluder != null)
+                if (BoxOccluder != null)
                 {
                     return BoxOccluder.Size;
                 }
-                else if (OccludeModelTri != null)
+                if (OccludeModelTri != null)
                 {
                     return OccludeModelTri.Scale;
                 }
-                else if (NavPoly != null)
+                if (NavPoly != null)
                 {
                     return Vector3.One;
                 }
-                else if (NavPoint != null)
+                if (NavPoint != null)
                 {
                     return Vector3.One;
                 }
-                else if (NavPortal != null)
+                if (NavPortal != null)
                 {
                     return Vector3.One;
                 }
-                else if (PathNode != null)
+                if (PathNode != null)
                 {
                     return Vector3.One;
                 }
-                else if (TrainTrackNode != null)
+                if (TrainTrackNode != null)
                 {
                     return Vector3.One;
                 }
-                else if (ScenarioNode != null)
+                if (ScenarioNode != null)
                 {
                     return Vector3.One;
                 }
-                else if (Audio != null)
+                if (Audio != null)
                 {
                     return Vector3.One;
                 }
                 return Vector3.One;
             }
         }
-        public bool WidgetScaleLockXY
+        public readonly bool WidgetScaleLockXY
         {
             get
             {
@@ -889,7 +976,8 @@ namespace CodeWalker
                 {
                     for (int i = 0; i < MultipleSelectionItems.Length; i++)
                     {
-                        if ((MultipleSelectionItems[i].EntityDef != null) && (MultipleSelectionItems[i].CollisionBounds == null)) return true;
+                        if ((MultipleSelectionItems[i].EntityDef != null) && (MultipleSelectionItems[i].CollisionBounds == null))
+                            return true;
                     }
                     return false;
                 }
@@ -913,7 +1001,7 @@ namespace CodeWalker
             }
         }
 
-        public bool CanCopyPaste
+        public readonly bool CanCopyPaste
         {
             get
             {
@@ -925,63 +1013,75 @@ namespace CodeWalker
                     }
                     return false;
                 }
-                else if (CollisionVertex != null) return false;//can't copy just a vertex..
-                else if (CollisionPoly != null) return true;
-                else if (CollisionBounds != null) return true;
-                else if (EntityDef != null) return true;
-                else if (CarGenerator != null) return true;
-                else if (LodLight != null) return true;
-                else if (BoxOccluder != null) return true;
-                else if (OccludeModelTri != null) return true;
-                else if (PathNode != null) return true;
-                else if (NavPoly != null) return true;
-                else if (NavPoint != null) return true;
-                else if (NavPortal != null) return true;
-                else if (TrainTrackNode != null) return true;
-                else if (ScenarioNode != null) return true;
-                else if (Audio?.AmbientZone != null) return true;
-                else if (Audio?.AmbientRule != null) return true;
-                else if (Audio?.StaticEmitter != null) return true;
+                if (CollisionVertex != null) return false;//can't copy just a vertex..
+                if (CollisionPoly != null) return true;
+                if (CollisionBounds != null) return true;
+                if (EntityDef != null) return true;
+                if (CarGenerator != null) return true;
+                if (LodLight != null) return true;
+                if (BoxOccluder != null) return true;
+                if (OccludeModelTri != null) return true;
+                if (PathNode != null) return true;
+                if (NavPoly != null) return true;
+                if (NavPoint != null) return true;
+                if (NavPortal != null) return true;
+                if (TrainTrackNode != null) return true;
+                if (ScenarioNode != null) return true;
+                if (Audio?.AmbientZone != null) return true;
+                if (Audio?.AmbientRule != null) return true;
+                if (Audio?.StaticEmitter != null) return true;
                 return false;
             }
         }
 
 
-        public void SetMultipleSelectionItems(MapSelection[] items)
+        /// <summary>A copy that selects these items, or no multiple items when there are none.</summary>
+        public readonly MapSelection WithMultipleSelectionItems(MapSelection[]? items)
         {
-            if ((items != null) && (items.Length == 0)) items = null;
-            MultipleSelectionItems = items;
-            GatheredCollisionVerts = null;
+            if (items is { Length: 0 })
+                items = null;
+
+            BoundVertex[]? gatheredVerts = null;
             var center = Vector3.Zero;
-            if (items != null)
+            if (items == null)
+                return this with
+                {
+                    MultipleSelectionItems = items,
+                    GatheredCollisionVerts = gatheredVerts,
+                    MultipleSelectionCenter = center,
+                };
+
+            Dictionary<BoundVertex, int>? collVerts = null;
+            foreach (ref readonly var t in items.AsSpan())
             {
-                Dictionary<BoundVertex, int> collVerts = null;
-                for (int i = 0; i < items.Length; i++)
+                center +=  t.WidgetPosition;
+                var collVert =  t.CollisionVertex;
+                var collPoly =  t.CollisionPoly;
+                if (collVert != null)
                 {
-                    center += items[i].WidgetPosition;
-                    var collVert = items[i].CollisionVertex;
-                    var collPoly = items[i].CollisionPoly;
-                    if (collVert != null)
-                    {
-                        if (collVerts == null) collVerts = new Dictionary<BoundVertex, int>();
-                        collVerts[collVert] = collVert.Index;
-                    }
-                    else if (collPoly != null)
-                    {
-                        if (collVerts == null) collVerts = new Dictionary<BoundVertex, int>();
-                        collPoly.GatherVertices(collVerts);
-                    }
+                    collVerts ??= new Dictionary<BoundVertex, int>();
+                    collVerts[collVert] = collVert.Index;
                 }
-                if (collVerts != null)
+                else if (collPoly != null)
                 {
-                    GatheredCollisionVerts = collVerts.Keys.ToArray();
-                }
-                if (items.Length > 0)
-                {
-                    center *= (1.0f / items.Length);
+                    collVerts ??= new Dictionary<BoundVertex, int>();
+                    collPoly.GatherVertices(collVerts);
                 }
             }
-            MultipleSelectionCenter = center;
+            if (collVerts != null)
+            {
+                gatheredVerts = [.. collVerts.Keys];
+            }
+            if (items.Length > 0)
+            {
+                center *= (1.0f / items.Length);
+            }
+            return this with
+            {
+                MultipleSelectionItems = items,
+                GatheredCollisionVerts = gatheredVerts,
+                MultipleSelectionCenter = center,
+            };
         }
 
 
@@ -996,7 +1096,7 @@ namespace CodeWalker
                 {
                     var dpos = newpos - MultipleSelectionCenter;// oldpos;
                     if (Vector3.NearEqual(dpos, Vector3.Zero)) return; //nothing moved.. (probably due to snap)
-                    YmapEntityDef ent = null;//hack to use an entity for multple selections... buggy if entities mismatch!!!
+                    YmapEntityDef? ent = null;//hack to use an entity for multple selections... buggy if entities mismatch!!!
                     for (int i = 0; i < MultipleSelectionItems.Length; i++)
                     {
                         var collVert = MultipleSelectionItems[i].CollisionVertex;
@@ -1065,10 +1165,11 @@ namespace CodeWalker
             }
             else if (PathNode != null)
             {
-                PathNode.SetYndNodePosition(WorldForm.Space, newpos, out var affectedFiles);
+                var wf = WorldForm ?? throw new InvalidOperationException("A path node can only be moved when WorldForm is set.");
+                PathNode.SetYndNodePosition(wf.Space, newpos, out var affectedFiles);
                 foreach (var affectedFile in affectedFiles)
                 {
-                    WorldForm.UpdatePathYndGraphics(affectedFile, false);
+                    wf.UpdatePathYndGraphics(affectedFile, false);
                 }
             }
             else if (NavPoly != null)
@@ -1109,7 +1210,7 @@ namespace CodeWalker
                     var cen = MultipleSelectionCenter;
                     var orinv = Quaternion.Invert(MultipleSelectionRotation);
                     var trans = newrot * orinv;
-                    YmapEntityDef ent = null;//hack to use an entity for multple selections... buggy if entities mismatch!!!
+                    YmapEntityDef? ent = null;//hack to use an entity for multple selections... buggy if entities mismatch!!!
                     for (int i = 0; i < MultipleSelectionItems.Length; i++)
                     {
                         var collVert = MultipleSelectionItems[i].CollisionVertex;
@@ -1217,7 +1318,7 @@ namespace CodeWalker
                     var ori = MultipleSelectionRotation;
                     var orinv = Quaternion.Invert(ori);
                     var rsca = newscale / MultipleSelectionScale;
-                    YmapEntityDef ent = null;//hack to use an entity for multple selections... buggy if entities mismatch!!!
+                    YmapEntityDef? ent = null;//hack to use an entity for multple selections... buggy if entities mismatch!!!
                     for (int i = 0; i < MultipleSelectionItems.Length; i++)
                     {
                         var collVert = MultipleSelectionItems[i].CollisionVertex;
@@ -1272,7 +1373,7 @@ namespace CodeWalker
             else if (CarGenerator != null)
             {
                 CarGenerator.SetScale(newscale);
-                AABB = new BoundingBox(CarGenerator.BBMin, CarGenerator.BBMax);
+                this = this with { AABB = new BoundingBox(CarGenerator.BBMin, CarGenerator.BBMax) };
             }
             else if (LodLight != null)
             {
@@ -1290,39 +1391,38 @@ namespace CodeWalker
 
 
 
-        public void UpdateCollisionFromRayHit(ref SpaceRayIntersectResult hit, Camera camera)
+        /// <summary>A copy that selects the collision this ray hit.</summary>
+        public readonly MapSelection WithCollisionHit(in SpaceRayIntersectResult hit, Camera camera)
         {
             var position = hit.HitEntity?.Position ?? Vector3.Zero;
             var orientation = hit.HitEntity?.Orientation ?? Quaternion.Identity;
-            var scale = hit.HitEntity?.Scale ?? Vector3.One;
             var camrel = position - camera.Position;
             var trans = hit.HitBounds?.Transform.Translation ?? Vector3.Zero;
 
-            CollisionPoly = hit.HitPolygon;
-            CollisionBounds = hit.HitBounds;
-            EntityDef = hit.HitEntity;
-            Archetype = hit.HitEntity?.Archetype;
-            HitDist = hit.HitDist;
-            CamRel = camrel + orientation.Multiply(trans);
-            BBOffset = trans;
-            BBOrientation = hit.HitBounds?.Transform.ToQuaternion() ?? Quaternion.Identity;
-            AABB = new BoundingBox(hit.HitBounds?.BoxMin ?? Vector3.Zero, hit.HitBounds?.BoxMax ?? Vector3.Zero);
+            const float vertexDist = 0.1f;
+            var vertex = ((hit.HitVertex.Distance < vertexDist) && (hit.HitBounds is BoundGeometry bgeom))
+                ? bgeom.GetVertexObject(hit.HitVertex.Index)
+                : null;
 
-            float vertexDist = 0.1f;
-            if ((hit.HitVertex.Distance < vertexDist) && (hit.HitBounds is BoundGeometry bgeom))
+            return this with
             {
-                CollisionVertex = bgeom.GetVertexObject(hit.HitVertex.Index);
-            }
-            else
-            {
-                CollisionVertex = null;
-            }
+                CollisionPoly = hit.HitPolygon,
+                CollisionBounds = hit.HitBounds,
+                CollisionVertex = vertex,
+                EntityDef = hit.HitEntity,
+                Archetype = hit.HitEntity?.Archetype,
+                HitDist = hit.HitDist,
+                CamRel = camrel + orientation.Multiply(trans),
+                BBOffset = trans,
+                BBOrientation = hit.HitBounds?.Transform.ToQuaternion() ?? Quaternion.Identity,
+                AABB = new BoundingBox(hit.HitBounds?.BoxMin ?? Vector3.Zero, hit.HitBounds?.BoxMax ?? Vector3.Zero),
+            };
         }
 
 
 
 
-        public void UpdateGraphics(WorldForm wf)
+        public readonly void UpdateGraphics(WorldForm wf)
         {
             if (MultipleSelectionItems != null)
             {
@@ -1353,9 +1453,9 @@ namespace CodeWalker
                     {
                         navYnvs[item.NavPortal.Ynv] = 1;
                     }
-                    if (item.TrainTrackNode != null)
+                    if (item.TrainTrackNode?.Track is { } track)
                     {
-                        trainTracks[item.TrainTrackNode.Track] = 1;
+                        trainTracks[track] = 1;
                     }
                     if (item.ScenarioNode != null)
                     {
@@ -1440,9 +1540,9 @@ namespace CodeWalker
                 {
                     wf.UpdateNavYnvGraphics(NavPortal.Ynv, true);
                 }
-                if (TrainTrackNode != null)
+                if (TrainTrackNode?.Track is { } track)
                 {
-                    wf.UpdateTrainTrackGraphics(TrainTrackNode.Track, false);
+                    wf.UpdateTrainTrackGraphics(track, false);
                 }
                 if (ScenarioNode != null)
                 {
@@ -1468,174 +1568,178 @@ namespace CodeWalker
                 {
                     wf.UpdateBoxOccluderGraphics(BoxOccluder);
                 }
-                else if (OccludeModelTri?.Model != null)
+                else if (OccludeModelTri?.Model is { } model)
                 {
-                    wf.UpdateOccludeModelGraphics(OccludeModelTri?.Model);
+                    wf.UpdateOccludeModelGraphics(model);
                 }
             }
         }
 
-
-        public object GetProjectObject()
-        {
-            if (MultipleSelectionItems != null) return MultipleSelectionItems;
-            else if (CollisionVertex != null) return CollisionVertex;
-            else if (CollisionPoly != null) return CollisionPoly;
-            else if (CollisionBounds != null) return CollisionBounds;
-            else if (EntityDef != null) return EntityDef;
-            else if (CarGenerator != null) return CarGenerator;
-            else if (LodLight != null) return LodLight;
-            else if (BoxOccluder != null) return BoxOccluder;
-            else if (OccludeModelTri != null) return OccludeModelTri;
-            else if (PathNode != null) return PathNode;
-            else if (NavPoly != null) return NavPoly;
-            else if (NavPoint != null) return NavPoint;
-            else if (NavPortal != null) return NavPortal;
-            else if (TrainTrackNode != null) return TrainTrackNode;
-            else if (ScenarioNode != null) return ScenarioNode;
-            else if (Audio?.AmbientZone != null) return Audio;
-            else if (Audio?.AmbientRule != null) return Audio;
-            else if (Audio?.StaticEmitter != null) return Audio;
-            return null;
-        }
-
-        public static MapSelection FromProjectObject(WorldForm worldForm, object o, object parent = null)
+        public static MapSelection FromProjectObject(WorldForm worldForm, object o, object? parent = null)
         {
             const float nrad = 0.5f;
-            var ms = new MapSelection();
-            ms.WorldForm = worldForm;
-            if (o is object[] arr)
+            var ms = new MapSelection
             {
-                var multi = new MapSelection[arr.Length];
-                for (int i = 0; i < arr.Length; i++)
+                WorldForm = worldForm
+            };
+            switch (o)
+            {
+                case object[] arr:
                 {
-                    multi[i] = FromProjectObject(worldForm, arr[i]);
+                    var multi = new MapSelection[arr.Length];
+                    for (var i = 0; i < arr.Length; i++)
+                    {
+                        multi[i] = FromProjectObject(worldForm, arr[i]);
+                    }
+                    return ms.WithMultipleSelectionItems(multi);
                 }
-                ms.SetMultipleSelectionItems(multi);
-            }
-            else if (o is YmapEntityDef entity)
-            {
-                ms.EntityDef = entity;
-                ms.Archetype = entity?.Archetype;
-                ms.AABB = new BoundingBox(entity.BBMin, entity.BBMax);
-                if (entity.MloInstance != null)
+                case YmapEntityDef entity:
                 {
-                    ms.MloEntityDef = entity;
+                    return ms with
+                    {
+                        EntityDef = entity,
+                        Archetype = entity.Archetype,
+                        AABB = new BoundingBox(entity.BBMin, entity.BBMax),
+                        MloEntityDef = (entity.MloInstance != null) ? entity : null,
+                    };
                 }
-            }
-            else if (o is YmapCarGen cargen)
-            {
-                ms.CarGenerator = cargen;
-                ms.AABB = new BoundingBox(cargen.BBMin, cargen.BBMax);
-            }
-            else if (o is YmapLODLight lodlight)
-            {
-                ms.LodLight = lodlight;
-                ms.AABB = new BoundingBox(new Vector3(-nrad), new Vector3(nrad));
-            }
-            else if (o is YmapBoxOccluder boxoccl)
-            {
-                ms.BoxOccluder = boxoccl;
-                ms.AABB = new BoundingBox(boxoccl.BBMin, boxoccl.BBMax);
-            }
-            else if (o is YmapOccludeModelTriangle occltri)
-            {
-                ms.OccludeModelTri = occltri;
-                ms.AABB = new BoundingBox(occltri.Box.Minimum, occltri.Box.Maximum);
-            }
-            else if (o is YmapGrassInstanceBatch batch)
-            {
-                ms.GrassBatch = batch;
-                ms.AABB = new BoundingBox(batch.AABBMin, batch.AABBMax);
-            }
-            else if (o is MCMloRoomDef room)
-            {
-                if (parent is MloInstanceData instance)
+                case YmapCarGen cargen:
+                    return ms with
+                    {
+                        CarGenerator = cargen,
+                        AABB = new BoundingBox(cargen.BBMin, cargen.BBMax),
+                    };
+                case YmapLODLight lodlight:
+                    return ms with
+                    {
+                        LodLight = lodlight,
+                        AABB = new BoundingBox(new Vector3(-nrad), new Vector3(nrad)),
+                    };
+                case YmapBoxOccluder boxoccl:
+                    return ms with
+                    {
+                        BoxOccluder = boxoccl,
+                        AABB = new BoundingBox(boxoccl.BBMin, boxoccl.BBMax),
+                    };
+                case YmapOccludeModelTriangle occltri:
+                    return ms with
+                    {
+                        OccludeModelTri = occltri,
+                        AABB = new BoundingBox(occltri.Box.Minimum, occltri.Box.Maximum),
+                    };
+                case YmapGrassInstanceBatch batch:
+                    return ms with
+                    {
+                        GrassBatch = batch,
+                        AABB = new BoundingBox(batch.AABBMin, batch.AABBMax),
+                    };
+                case MCMloRoomDef room:
                 {
-                    ms.MloRoomDef = room;
-                    ms.AABB = new BoundingBox(room.BBMin_CW, room.BBMax_CW);
-                    ms.BBOffset = instance.Owner.Position;
-                    ms.BBOrientation = instance.Owner.Orientation;
+                    if (parent is MloInstanceData instance)
+                    {
+                        return ms with
+                        {
+                            MloRoomDef = room,
+                            AABB = new BoundingBox(room.BBMin_CW, room.BBMax_CW),
+                            BBOffset = instance.Owner.Position,
+                            BBOrientation = instance.Owner.Orientation,
+                        };
+                    }
+
+                    break;
                 }
-            }
-            else if (o is Bounds b)
-            {
-                ms.CollisionBounds = b;
-                ms.AABB = new BoundingBox(b.BoxMin, b.BoxMax);
-            }
-            else if (o is BoundPolygon p)
-            {
-                ms.CollisionPoly = p;
-                //ms.AABB = new BoundingBox(p.BoundingBoxMin, p.BoundingBoxMax);
-            }
-            else if (o is BoundVertex v)
-            {
-                ms.CollisionVertex = v;
-                //ms.AABB = new BoundingBox(p.BoundingBoxMin, p.BoundingBoxMax);
-            }
-            else if (o is YnvPoly poly)
-            {
-                var cellaabb = poly._RawData.CellAABB;
-                var sect = poly.Ynv?.Nav?.SectorTree;
-                ms.NavPoly = poly;
-                ms.AABB = new BoundingBox(cellaabb.Min, cellaabb.Max);
-                //if (sect != null)
-                //{
-                //    ms.AABB = new BoundingBox(sect.AABBMin.XYZ(), sect.AABBMax.XYZ());
-                //}
-            }
-            else if (o is YnvPoint point)
-            {
-                ms.NavPoint = point;
-                ms.AABB = new BoundingBox(new Vector3(-nrad), new Vector3(nrad));
-            }
-            else if (o is YnvPortal portal)
-            {
-                ms.NavPortal = portal;
-                ms.AABB = new BoundingBox(new Vector3(-nrad), new Vector3(nrad));
-            }
-            else if (o is YndNode node)
-            {
-                ms.PathNode = node;
-                ms.AABB = new BoundingBox(new Vector3(-nrad), new Vector3(nrad));
-            }
-            else if (o is YndLink link)
-            {
-                ms.PathNode = link.Node1;
-                ms.PathLink = link;
-                ms.AABB = new BoundingBox(new Vector3(-nrad), new Vector3(nrad));
-            }
-            else if (o is TrainTrackNode tnode)
-            {
-                ms.TrainTrackNode = tnode;
-                ms.AABB = new BoundingBox(new Vector3(-nrad), new Vector3(nrad));
-            }
-            else if (o is ScenarioNode snode)
-            {
-                ms.ScenarioNode = snode;
-                ms.AABB = new BoundingBox(new Vector3(-nrad), new Vector3(nrad));
-            }
-            else if (o is MCScenarioChainingEdge sedge)
-            {
-                if (parent is ScenarioNode enode)
+                case Bounds b:
+                    return ms with
+                    {
+                        CollisionBounds = b,
+                        AABB = new BoundingBox(b.BoxMin, b.BoxMax),
+                    };
+                case BoundPolygon p:
+                    //ms.AABB = new BoundingBox(p.BoundingBoxMin, p.BoundingBoxMax);
+                    return ms with
+                    {
+                        CollisionPoly = p,
+                    };
+                case BoundVertex v:
+                    //ms.AABB = new BoundingBox(p.BoundingBoxMin, p.BoundingBoxMax);
+                    return ms with
+                    {
+                        CollisionVertex = v,
+                    };
+                case YnvPoly poly:
                 {
-                    ms.ScenarioNode = enode;
-                    ms.ScenarioEdge = sedge;
-                    ms.AABB = new BoundingBox(new Vector3(-nrad), new Vector3(nrad));
+                    var cellaabb = poly._RawData.CellAABB;
+                    return ms with
+                    {
+                        NavPoly = poly,
+                        AABB = new BoundingBox(cellaabb.Min, cellaabb.Max),
+                    };
                 }
-            }
-            else if (o is AudioPlacement audio)
-            {
-                ms.Audio = audio;
-                ms.AABB = new BoundingBox(audio.HitboxMin, audio.HitboxMax);
-                ms.BSphere = new BoundingSphere(audio.Position, audio.HitSphereRad);
+                case YnvPoint point:
+                    return ms with
+                    {
+                        NavPoint = point,
+                        AABB = new BoundingBox(new Vector3(-nrad), new Vector3(nrad)),
+                    };
+                case YnvPortal portal:
+                    return ms with
+                    {
+                        NavPortal = portal,
+                        AABB = new BoundingBox(new Vector3(-nrad), new Vector3(nrad)),
+                    };
+                case YndNode node:
+                    return ms with
+                    {
+                        PathNode = node,
+                        AABB = new BoundingBox(new Vector3(-nrad), new Vector3(nrad)),
+                    };
+                case YndLink link:
+                    return ms with
+                    {
+                        PathNode = link.Node1,
+                        PathLink = link,
+                        AABB = new BoundingBox(new Vector3(-nrad), new Vector3(nrad)),
+                    };
+                case TrainTrackNode tnode:
+                    return ms with
+                    {
+                        TrainTrackNode = tnode,
+                        AABB = new BoundingBox(new Vector3(-nrad), new Vector3(nrad)),
+                    };
+                case ScenarioNode snode:
+                    return ms with
+                    {
+                        ScenarioNode = snode,
+                        AABB = new BoundingBox(new Vector3(-nrad), new Vector3(nrad)),
+                    };
+                case MCScenarioChainingEdge sedge:
+                {
+                    if (parent is ScenarioNode enode)
+                    {
+                        return ms with
+                        {
+                            ScenarioNode = enode,
+                            ScenarioEdge = sedge,
+                            AABB = new BoundingBox(new Vector3(-nrad), new Vector3(nrad)),
+                        };
+                    }
+
+                    break;
+                }
+                case AudioPlacement audio:
+                    return ms with
+                    {
+                        Audio = audio,
+                        AABB = new BoundingBox(audio.HitboxMin, audio.HitboxMax),
+                        BSphere = new BoundingSphere(audio.Position, audio.HitSphereRad),
+                    };
             }
             return ms;
         }
 
 
 
-        public override string ToString()
+        public readonly override string ToString()
         {
             return GetFullNameString("[Empty]");
         }

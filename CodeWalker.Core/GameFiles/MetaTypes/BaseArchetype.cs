@@ -399,6 +399,8 @@ public sealed class MloArchetype : BaseArchetype
 
     private void FixPortalIndexes(int deletedIndex)
     {
+        if (portals == null) return;
+
         foreach (var portal in portals)
         {
             List<uint> newAttachedObjects = new List<uint>();
@@ -759,7 +761,7 @@ public sealed class MloInstanceData
                             {
                                 var earch = rooment.Archetype;
                                 var pos = rooment._CEntityDef.position;
-                                var ori = rooment._CEntityDef.rotation.ToQuaternion();
+                                var ori = Quaternion.Invert(rooment._CEntityDef.rotation.ToQuaternion()); //entity rotations are stored inverted
                                 Vector3 abmin = earch.BBMin * rooment.Scale; //entity box
                                 Vector3 abmax = earch.BBMax * rooment.Scale;
                                 c[0] = abmin;
@@ -770,10 +772,9 @@ public sealed class MloInstanceData
                                 c[5] = new Vector3(abmax.X, abmin.Y, abmax.Z);
                                 c[6] = new Vector3(abmax.X, abmax.Y, abmin.Z);
                                 c[7] = abmax;
-                                Vector3 center = (abmin + abmax) * 0.5f;
                                 for (int n = 0; n < 8; n++)
                                 {
-                                    Vector3 corn = ori.Multiply(c[n] - center) + center + pos;
+                                    Vector3 corn = ori.Multiply(c[n]) + pos;
                                     min = Vector3.Min(min, corn);
                                     max = Vector3.Max(max, corn);
                                 }

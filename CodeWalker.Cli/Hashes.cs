@@ -10,7 +10,7 @@ namespace CodeWalker.Cli;
 
 public static class Hashes
 {
-    public static readonly ConcurrentDictionary<uint, string> HashLookup = new ConcurrentDictionary<uint, string>();
+    public static readonly ConcurrentDictionary<uint, string> HashLookup = new();
 
     static Hashes()
     {

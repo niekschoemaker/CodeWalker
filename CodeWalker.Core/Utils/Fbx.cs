@@ -256,7 +256,7 @@ public sealed class FbxAsciiReader
 
         public override string ToString()
         {
-            return String + ":";
+            return $"{String}:";
         }
     }
 
@@ -361,7 +361,7 @@ public sealed class FbxAsciiReader
                 break;
         }
         throw new FbxException(line, column,
-            "Unknown character " + c);
+            $"Unknown character {c}");
     }
 
     private object prevToken;
@@ -394,7 +394,7 @@ public sealed class FbxAsciiReader
             {
                 if (id.String.Length > 1)
                     throw new FbxException(line, column,
-                        "Unexpected '" + colon + "', expected ':' or a single-char literal");
+                        $"Unexpected '{colon}', expected ':' or a single-char literal");
                 ret = id.String[0];
                 prevTokenSingle = colon;
             }
@@ -407,7 +407,7 @@ public sealed class FbxAsciiReader
         var t = ReadToken();
         if (!token.Equals(t))
             throw new FbxException(line, column,
-                "Unexpected '" + t + "', expected " + token);
+                $"Unexpected '{t}', expected {token}");
     }
 
     private enum ArrayType
@@ -432,13 +432,13 @@ public sealed class FbxAsciiReader
             l = (byte)len;
         else
             throw new FbxException(line, column,
-                "Unexpected '" + len + "', expected an integer");
+                $"Unexpected '{len}', expected an integer");
         if (l < 0)
             throw new FbxException(line, column,
-                "Invalid array length " + l);
+                $"Invalid array length {l}");
         if (l > MaxArrayLength)
             throw new FbxException(line, column,
-                "Array length " + l + " higher than permitted maximum " + MaxArrayLength);
+                $"Array length {l} higher than permitted maximum {MaxArrayLength}");
         ExpectToken('{');
         ExpectToken(new Identifier("a"));
         var array = new double[l];
@@ -454,7 +454,7 @@ public sealed class FbxAsciiReader
             {
                 if (!','.Equals(token))
                     throw new FbxException(line, column,
-                        "Unexpected '" + token + "', expected ','");
+                        $"Unexpected '{token}', expected ','");
                 expectComma = false;
                 continue;
             }
@@ -502,13 +502,13 @@ public sealed class FbxAsciiReader
             }
             else
                 throw new FbxException(line, column,
-                    "Unexpected '" + token + "', expected a number");
+                    $"Unexpected '{token}', expected a number");
             array[pos++] = d;
             expectComma = true;
         }
         if (pos < array.Length && errorLevel >= FbxErrorLevel.Checked)
             throw new FbxException(line, column,
-                "Too few elements in array - expected " + (array.Length - pos) + " more");
+                $"Too few elements in array - expected {(array.Length - pos)} more");
 
         // Convert the array to the smallest type we can see
         Array ret;
@@ -558,7 +558,7 @@ public sealed class FbxAsciiReader
             if (first is EndOfStream)
                 return null;
             throw new FbxException(line, column,
-                "Unexpected '" + first + "', expected an identifier");
+                $"Unexpected '{first}', expected an identifier");
         }
         var node = new FbxNode { Name = id.String };
 
@@ -571,7 +571,7 @@ public sealed class FbxAsciiReader
             {
                 if (!','.Equals(token))
                     throw new FbxException(line, column,
-                        "Unexpected '" + token + "', expected a ','");
+                        $"Unexpected '{token}', expected a ','");
                 expectComma = false;
                 continue;
             }
@@ -587,7 +587,7 @@ public sealed class FbxAsciiReader
                     case ':':
                     case ',':
                         throw new FbxException(line, column,
-                            "Unexpected '" + c + "' in property list");
+                            $"Unexpected '{c}' in property list");
                 }
             }
             node.Properties.Add(token);
@@ -643,7 +643,7 @@ public sealed class FbxAsciiReader
         }
         if (!hasVersionString && errorLevel >= FbxErrorLevel.Strict)
             throw new FbxException(line, column,
-                "Invalid version string; first line must match \"" + versionString + "\"");
+                $"Invalid version string; first line must match \"{versionString}\"");
         FbxNode node;
         while ((node = ReadNode()) != null)
             ret.Nodes.Add(node);
@@ -678,7 +678,7 @@ public sealed class FbxAsciiWriter
     /// </remarks>
     public int MaxLineLength { get; set; } = 260;
 
-    readonly Stack<string> nodePath = new Stack<string>();
+    readonly Stack<string> nodePath = new();
 
     // Adds the given node text to the string
     void BuildString(FbxNode node, StringBuilder sb, bool writeArrayLength, int indentLevel = 0)
@@ -712,7 +712,7 @@ public sealed class FbxAsciiWriter
                 // We know it's an array, so we don't need to check for null
                 if (array.Rank != 1 || !elementType.IsPrimitive)
                     throw new FbxException(nodePath, j,
-                        "Invalid array type " + p.GetType());
+                        $"Invalid array type {p.GetType()}");
                 if (writeArrayLength)
                 {
                     sb.Append('*').Append(array.Length).Append(" {\n");
@@ -749,7 +749,7 @@ public sealed class FbxAsciiWriter
                 sb.Append(p);
             else
                 throw new FbxException(nodePath, j,
-                    "Invalid property type " + p.GetType());
+                    $"Invalid property type {p.GetType()}");
             first = false;
         }
 
@@ -901,7 +901,7 @@ public abstract class FbxBinary
 
     const string timePath1 = "FBXHeaderExtension";
     const string timePath2 = "CreationTimeStamp";
-    static readonly Stack<string> timePath = new Stack<string>(new[] { timePath1, timePath2 });
+    static readonly Stack<string> timePath = new(new[] { timePath1, timePath2 });
 
     // Gets a single timestamp component
     static int GetTimestampVar(FbxNode timestamp, string element)
@@ -913,7 +913,7 @@ public abstract class FbxBinary
             if (prop is int || prop is long)
                 return (int)prop;
         }
-        throw new FbxException(timePath, -1, "Timestamp has no " + element);
+        throw new FbxException(timePath, -1, $"Timestamp has no {element}");
     }
 
     /// <summary>
@@ -923,7 +923,7 @@ public abstract class FbxBinary
     /// <returns>A 16-byte code</returns>
     protected static byte[] GenerateFooterCode(FbxNodeList document)
     {
-        var timestamp = document.GetRelative(timePath1 + "/" + timePath2);
+        var timestamp = document.GetRelative($"{timePath1}/{timePath2}");
         if (timestamp == null)
             throw new FbxException(timePath, -1, "No creation timestamp");
         try
@@ -1105,7 +1105,7 @@ public sealed class FbxBinaryReader : FbxBinary
                 return stream.ReadBytes(stream.ReadInt32());
             default:
                 throw new FbxException(stream.BaseStream.Position - 1,
-                    "Invalid property data type `" + dataType + "'");
+                    $"Invalid property data type `{dataType}'");
         }
     }
 
@@ -1128,7 +1128,7 @@ public sealed class FbxBinaryReader : FbxBinary
                 var cmf = stream.ReadByte();
                 if ((cmf & 0xF) != 8 || (cmf >> 4) > 7)
                     throw new FbxException(stream.BaseStream.Position - 1,
-                        "Invalid compression format " + cmf);
+                        $"Invalid compression format {cmf}");
                 var flg = stream.ReadByte();
                 if (errorLevel >= FbxErrorLevel.Strict && ((cmf << 8) + flg) % 31 != 0)
                     throw new FbxException(stream.BaseStream.Position - 1,
@@ -1211,7 +1211,7 @@ public sealed class FbxBinaryReader : FbxBinary
 
         if (errorLevel >= FbxErrorLevel.Checked && stream.BaseStream.Position != propertyEnd)
             throw new FbxException(stream.BaseStream.Position,
-                "Too many bytes in property list, end point is " + propertyEnd);
+                $"Too many bytes in property list, end point is {propertyEnd}");
 
         // Read nested nodes
         var listLen = endOffset - stream.BaseStream.Position;
@@ -1228,7 +1228,7 @@ public sealed class FbxBinaryReader : FbxBinary
             } while (nested != null);
             if (errorLevel >= FbxErrorLevel.Checked && stream.BaseStream.Position != endOffset)
                 throw new FbxException(stream.BaseStream.Position,
-                    "Too many bytes in node, end point is " + endOffset);
+                    $"Too many bytes in node, end point is {endOffset}");
         }
         return node;
     }
@@ -1287,7 +1287,7 @@ public sealed class FbxBinaryWriter : FbxBinary
     private readonly MemoryStream memory;
     private readonly BinaryWriter stream;
 
-    readonly Stack<string> nodePath = new Stack<string>();
+    readonly Stack<string> nodePath = new();
 
     /// <summary>
     /// The minimum size of an array in bytes before it is compressed
@@ -1323,7 +1323,7 @@ public sealed class FbxBinaryWriter : FbxBinary
     }
 
     private static readonly Dictionary<Type, WriterInfo> writePropertyActions
-        = new Dictionary<Type, WriterInfo>
+        = new()
         {
             { typeof(int),  new WriterInfo('I', (sw, obj) => sw.Write((int)obj)) },
             { typeof(short),  new WriterInfo('Y', (sw, obj) => sw.Write((short)obj)) },
@@ -1424,7 +1424,7 @@ public sealed class FbxBinaryWriter : FbxBinary
         WriterInfo writerInfo;
         if (!writePropertyActions.TryGetValue(obj.GetType(), out writerInfo))
             throw new FbxException(nodePath, id,
-                "Invalid property type " + obj.GetType());
+                $"Invalid property type {obj.GetType()}");
         stream.Write((byte)writerInfo.id);
         // ReSharper disable once AssignNullToNotNullAttribute
         if (writerInfo.writer == null) // Array type
@@ -1631,7 +1631,7 @@ public sealed class FbxException : Exception
     /// <param name="propertyID"></param>
     /// <param name="message"></param>
     public FbxException(Stack<string> nodePath, int propertyID, string message) :
-        base(message + ", at " + string.Join("/", nodePath.ToArray()) + (propertyID < 0 ? "" : $"[{propertyID}]"))
+        base($"{message}, at {string.Join("/", nodePath.ToArray())}{(propertyID < 0 ? "" : $"[{propertyID}]")}")
     {
     }
 }
@@ -1655,13 +1655,13 @@ public sealed class FbxNode : FbxNodeList
     /// <remarks>
     /// Supported types are primitives (apart from byte and char),arrays of primitives, and strings
     /// </remarks>
-    public List<object> Properties { get; } = new List<object>();
+    public List<object> Properties { get; } = new();
 
     /// <summary>
     /// List of FbxNodes that are connected to this node via the Connections section.
     /// (Added by dexyfex, used by FbxConverter)
     /// </summary>
-    public List<FbxNode> Connections { get; } = new List<FbxNode>();
+    public List<FbxNode> Connections { get; } = new();
 
     /// <summary>
     /// The first property element
@@ -1685,7 +1685,7 @@ public sealed class FbxNode : FbxNodeList
 
     public override string ToString()
     {
-        return Name + ((Value != null) ? (": " + Value.ToString()) : "");
+        return Name + ((Value != null) ? (": " + Value) : "");
     }
 }
 
@@ -1701,7 +1701,7 @@ public abstract class FbxNodeList
     /// A list with one or more null elements is treated differently than an empty list,
     /// and represented differently in all FBX output files.
     /// </remarks>
-    public List<FbxNode> Nodes { get; } = new List<FbxNode>();
+    public List<FbxNode> Nodes { get; } = new();
 
     /// <summary>
     /// Gets a named child node

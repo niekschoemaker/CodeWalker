@@ -26,6 +26,8 @@ namespace CodeWalker.Forms
         private bool Modified = false;
         private ExploreForm ExploreForm = null;
         private ModelForm ModelForm = null;
+        /// <summary>Decodes a listed texture that has no data yet (RPF9 texture packs are listed without decoding).</summary>
+        public Action<Texture> TextureLoader;
 
 
         public YtdForm(ExploreForm exploreForm = null, ModelForm modelForm = null)
@@ -33,6 +35,44 @@ namespace CodeWalker.Forms
             ExploreForm = exploreForm;
             ModelForm = modelForm;
             InitializeComponent();
+            InitChannelCombo();
+        }
+
+        //channel view: packed material maps (RPF9) are greyscale masks in R/G/B/A that look tinted when combined
+        private ComboBox SelTextureChannelCombo;
+        private void InitChannelCombo()
+        {
+            SelTextureChannelCombo = new ComboBox
+            {
+                Anchor = AnchorStyles.Bottom | AnchorStyles.Right,
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                Location = new System.Drawing.Point(SelTextureZoomCombo.Left - 120, SelTextureZoomCombo.Top),
+                Size = new System.Drawing.Size(60, 21),
+                Name = "SelTextureChannelCombo",
+            };
+            SelTextureChannelCombo.Items.AddRange(new object[] { "RGBA", "RGB", "R", "G", "B", "A" });
+            SelTextureChannelCombo.SelectedIndex = 0;
+            SelTextureChannelCombo.SelectedIndexChanged += (s, e) =>
+            {
+                if (CurrentTexture != null) ShowTextureMip(CurrentTexture, SelTextureMipTrackBar.Value, true);
+            };
+            new ToolTip().SetToolTip(SelTextureChannelCombo, "Channels to show (R/G/B/A = that channel as greyscale)");
+            SelTextureZoomCombo.Parent.Controls.Add(SelTextureChannelCombo);
+            SelTextureChannelCombo.BringToFront();
+        }
+
+        /// <summary>BGRA pixels -> the selected channel view (in place)</summary>
+        private void ApplyChannelView(byte[] px)
+        {
+            int sel = SelTextureChannelCombo?.SelectedIndex ?? 0;
+            if (sel <= 0 || px == null) return;
+            if (sel == 1) { for (int i = 3; i < px.Length; i += 4) px[i] = 255; return; }
+            int src = sel == 2 ? 2 : sel == 3 ? 1 : sel == 4 ? 0 : 3; //BGRA offsets of R, G, B, A
+            for (int i = 0; i + 3 < px.Length; i += 4)
+            {
+                byte v = px[i + src];
+                px[i] = v; px[i + 1] = v; px[i + 2] = v; px[i + 3] = 255;
+            }
         }
 
 
@@ -77,7 +117,7 @@ namespace CodeWalker.Forms
                 ListViewItem lvi = TexturesListView.Items.Add(tex.Name);
                 lvi.ToolTipText = tex.Name;
                 lvi.Tag = tex;
-                lvi.SubItems.Add(tex.Width.ToString() + " x " + tex.Height.ToString());
+                lvi.SubItems.Add($"{tex.Width} x {tex.Height}");
             }
 
             if (TexturesListView.Items.Count > 0)
@@ -95,7 +135,7 @@ namespace CodeWalker.Forms
         {
             var texs = TexDict?.Textures?.DataItems;
             if (texs == null) return "";
-            return texs.Length.ToString() + " texture" + ((texs.Length != 1) ? "s" : "");
+            return $"{texs.Length} texture{((texs.Length != 1) ? "s" : "")}";
         }
 
 
@@ -136,6 +176,26 @@ namespace CodeWalker.Forms
             RemoveTextureButton.Enabled = true;
             ReplaceTextureButton.Enabled = true;
 
+            if (tex.Data == null && TextureLoader != null)
+            {
+                try
+                {
+                    Cursor = Cursors.WaitCursor;
+                    TextureLoader(tex);
+                }
+                catch (Exception ex)
+                {
+                    SelTexturePictureBox.Image = null;
+                    SelTextureNameTextBox.Text = tex.Name;
+                    DetailsPropertyGrid.SelectedObject = tex;
+                    UpdateStatus($"{tex.Name}: {ex.Message}");
+                    return;
+                }
+                finally { Cursor = Cursors.Default; }
+                foreach (ListViewItem lvi in TexturesListView.Items)
+                    if (lvi.Tag == tex && lvi.SubItems.Count > 1) lvi.SubItems[1].Text = $"{tex.Width} x {tex.Height}";
+            }
+
 
             if (mipchange)
             {
@@ -154,6 +214,7 @@ namespace CodeWalker.Forms
             {
                 int cmip = Math.Min(Math.Max(mip, 0), tex.Levels - 1);
                 byte[] pixels = DDSIO.GetPixels(tex, cmip);
+                ApplyChannelView(pixels);
                 int w = tex.Width >> cmip;
                 int h = tex.Height >> cmip;
                 Bitmap bmp = new Bitmap(w, h, PixelFormat.Format32bppArgb);
@@ -168,16 +229,16 @@ namespace CodeWalker.Forms
                     bmp.UnlockBits(bmpData);
                 }
 
-                var dimstr = w.ToString() + " x " + h.ToString();
+                var dimstr = $"{w} x {h}";
 
                 SelTexturePictureBox.Image = bmp;
                 SelTextureDimensionsLabel.Text = dimstr;
 
                 var str1 = GetTexCountStr();
-                var str2 = tex.Name + ", mip " + cmip.ToString() + ", " + dimstr;
+                var str2 = $"{tex.Name}, mip {cmip}, {dimstr}";
                 if (!string.IsNullOrEmpty(str1))
                 {
-                    UpdateStatus(str1 + ". " + str2);
+                    UpdateStatus($"{str1}. {str2}");
                 }
                 else
                 {
@@ -186,7 +247,7 @@ namespace CodeWalker.Forms
             }
             catch (Exception ex)
             {
-                UpdateStatus("Error reading texture mip: " + ex.ToString());
+                UpdateStatus($"Error reading texture mip: {ex}");
                 SelTexturePictureBox.Image = null;
             }
 
@@ -364,7 +425,7 @@ namespace CodeWalker.Forms
                 }
                 catch
                 {
-                    MessageBox.Show("Unable to load " + fn + ".\nAre you sure it's a valid .dds file?");
+                    MessageBox.Show($"Unable to load {fn}.\nAre you sure it's a valid .dds file?");
                 }
             }
 
@@ -386,7 +447,7 @@ namespace CodeWalker.Forms
                 Invoke(UpdateFormTitle);
                 return;
             }
-            Text = FileName + (Modified ? "*" : "") + " - Texture Dictionary - CodeWalker by dexyfex";
+            Text = $"{FileName}{(Modified ? "*" : "")} - Texture Dictionary - CodeWalker by dexyfex";
             GTAFolder.UpdateEnhancedFormTitle(this);
         }
 
@@ -442,8 +503,8 @@ namespace CodeWalker.Forms
             else
             {
                 var cansave = (ExploreForm?.EditMode ?? false);
-                var s = "Save " + FileName;
-                var sas = "Save " + FileName + " As...";
+                var s = $"Save {FileName}";
+                var sas = $"Save {FileName} As...";
                 FileSaveMenu.Text = s;
                 FileSaveAsMenu.Text = sas;
                 ToolbarSaveMenu.Text = s;
@@ -466,8 +527,8 @@ namespace CodeWalker.Forms
             }
             else
             {
-                string fname = CurrentTexture.Name + ".dds";
-                string sas = "Save " + fname + " As...";
+                string fname = $"{CurrentTexture.Name}.dds";
+                string sas = $"Save {fname} As...";
                 FileSaveTextureAsMenu.Text = sas;
                 ToolbarSaveTextureAsMenu.Text = sas;
                 FileSaveTextureAsMenu.Enabled = true;
@@ -553,7 +614,7 @@ namespace CodeWalker.Forms
                 }
 
                 Modified = false;
-                UpdateStatus("YTD file saved successfully at " + DateTime.Now.ToString());
+                UpdateStatus($"YTD file saved successfully at {DateTime.Now}");
                 UpdateFormTitle();
             }
             catch(Exception ex)
@@ -574,7 +635,7 @@ namespace CodeWalker.Forms
         private void SaveTextureAs()
         {
             if (CurrentTexture == null) return;
-            string fname = CurrentTexture.Name + ".dds";
+            string fname = $"{CurrentTexture.Name}.dds";
             SaveDDSFileDialog.FileName = fname;
             if (SaveDDSFileDialog.ShowDialog() != DialogResult.OK) return;
             string fpath = SaveDDSFileDialog.FileName;
@@ -590,12 +651,12 @@ namespace CodeWalker.Forms
             foreach (var tex in TexDict.Textures.DataItems)
             {
                 byte[] dds = DDSIO.GetDDSFile(tex);
-                string bpath = folder + "\\" + tex.Name;
-                string fpath = bpath + ".dds";
+                string bpath = $"{folder}\\{tex.Name}";
+                string fpath = $"{bpath}.dds";
                 int c = 1;
                 while (File.Exists(fpath))
                 {
-                    fpath = bpath + "_Copy" + c.ToString() + ".dds";
+                    fpath = $"{bpath}_Copy{c}.dds";
                     c++;
                 }
                 File.WriteAllBytes(fpath, dds);

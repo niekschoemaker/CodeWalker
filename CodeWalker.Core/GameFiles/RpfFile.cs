@@ -51,6 +51,9 @@ public sealed class RpfFile
     public uint Version { get; set; }
     public uint EntryCount { get; set; }
     public uint NamesLength { get; set; }
+    /// <summary>File entries only have 16 bits for their name offset, so in a big names table they count in steps of 1 &lt;&lt; NameShift bytes.</summary>
+    public int NameShift { get; private set; }
+    private bool PlatformBit;
     public RpfEncryption Encryption { get; set; }
 
     //object linkage
@@ -60,6 +63,10 @@ public sealed class RpfFile
     public RpfBinaryFileEntry? ParentFileEntry { get; set; }
 
     public BinaryReader? CurrentFileReader { get; set; } //for temporary use while reading header
+
+    /// <summary>A RPF9 archive. They can only be read, see <see cref="Rpf9Archive"/>.</summary>
+    public bool IsRpf9 { get; set; }
+    public string? Rpf9DataPath { get; set; } //decompressed copy of a nested RPF9 in the cache folder
 
 
 
@@ -156,8 +163,11 @@ public sealed class RpfFile
         Version = br.ReadUInt32(); //RPF Version - GTAV should be 0x52504637 (1380992567)
         var entryCount = br.ReadUInt32(); //Number of Entries
         EntryCount = entryCount;
-        var namesLength = br.ReadUInt32();
+        var namesHeader = br.ReadUInt32(); //28 bits length, 3 bits name shift, 1 bit platform
+        var namesLength = namesHeader & MaxNamesLength;
         NamesLength = namesLength;
+        NameShift = (int)(namesHeader >> 28) & 7;
+        PlatformBit = (namesHeader >> 31) != 0;
         Encryption = (RpfEncryption)br.ReadUInt32(); //0x04E45504F (1313165391): none;  0x0ffffff9 (268435449): AES
 
         if (Version != 0x52504637)
@@ -254,7 +264,7 @@ public sealed class RpfFile
 
             e.Read(entriesrdr);
 
-            e.Name = ReadName(names, e.NameOffset);
+            e.Name = ReadName(names, (ulong)e.NameOffset << NameShift);
             if (e.Name.Length > 256)
             {
                 // long names can freeze the RPFExplorer
@@ -305,9 +315,9 @@ public sealed class RpfFile
     }
 
     // The null-terminated name at offset in the names block. Throws like DataReader.ReadString when it isn't terminated.
-    private static string ReadName(ReadOnlySpan<byte> names, uint offset)
+    private static string ReadName(ReadOnlySpan<byte> names, ulong offset)
     {
-        if (offset > (uint)names.Length)
+        if (offset > (ulong)names.Length)
             throw new EndOfStreamException();
         var name = names[(int)offset..];
         var length = name.IndexOf((byte)0);
@@ -336,6 +346,17 @@ public sealed class RpfFile
     }
     private void ScanStructure(BinaryReader br)
     {
+        if (Parent == null && br.BaseStream.Length >= 4)
+        {
+            var magic = br.ReadUInt32();
+            br.BaseStream.Position = 0;
+            if (Rpf9Archive.IsRpf9(magic))
+            {
+                Rpf9Archive.Scan(this);
+                return;
+            }
+        }
+
         ReadHeader(br);
 
         GrandTotalRpfCount = 1; //count this file..
@@ -476,7 +497,7 @@ public sealed class RpfFile
                             decr = GTACrypto.DecryptAES(tbytes);
 
                             //special case! probable duplicate pilot_school.ysc
-                            ofpath = outputfolder + "\\" + Name + "___" + resentry.Name;
+                            ofpath = $"{outputfolder}\\{Name}___{resentry.Name}";
                         }
                         else
                         {
@@ -522,6 +543,11 @@ public sealed class RpfFile
     {
         try
         {
+            if (entry is Rpf9FileEntry rpf9FileEntry)
+            {
+                return Rpf9Archive.ExtractFile(rpf9FileEntry);
+            }
+
             using var br = new BinaryReader(File.OpenRead(GetPhysicalFilePath()));
             if (entry is RpfBinaryFileEntry binaryFileEntry)
             {
@@ -583,6 +609,12 @@ public sealed class RpfFile
         }
     }
     
+    // Malformed resources that do exist in the game's archives, such as des_bridge_root.ydr: they have 8 bytes too many
+    // before the compressed data. The game itself probably can't load them. The ydrs have version 164 instead of 165,
+    // but the ytds have the normal version, so skipping those bytes is tried when the data doesn't decompress to the
+    // right size.
+    private const int ExtraResourceHeaderSize = 8;
+
     public byte[]? ExtractFileResource(RpfResourceFileEntry entry, BinaryReader br)
     {
         br.BaseStream.Position = StartPos + ((long)entry.FileOffset * 512);
@@ -611,13 +643,19 @@ public sealed class RpfFile
                 DecryptEntryData(buffer, totlen, entry.Name, entry.FileSize);
             }
 
-            var deflated = DecompressBytes(decr, entry.SystemSize + entry.GraphicsSize);
-            if (deflated != null)
+            var size = entry.SystemSize + entry.GraphicsSize;
+            var deflated = DecompressBytes(decr, size);
+            if (deflated?.Length != size && totlen > ExtraResourceHeaderSize)
             {
-                return deflated;
+                var data = new byte[size];
+                if (ResourceBuilder.DecompressInto(decr[ExtraResourceHeaderSize..], data) == size)
+                {
+                    LastError = null;
+                    LastException = null;
+                    return data;
+                }
             }
-            entry.FileSize -= offset;
-            return decr.ToArray();
+            return deflated ?? decr.ToArray();
         }
         finally
         {
@@ -671,7 +709,10 @@ public sealed class RpfFile
             if (entry.IsEncrypted)
                 DecryptEntryData(compressed, length, entry.Name, entry.FileSize);
             output = ArrayPool<byte>.Shared.Rent(resourceSize);
-            if (ResourceBuilder.DecompressInto(compressed.AsSpan(0, length), output.AsSpan(0, resourceSize)) != resourceSize)
+            var destination = output.AsSpan(0, resourceSize);
+            if (ResourceBuilder.DecompressInto(compressed.AsSpan(0, length), destination) != resourceSize
+                && (length <= ExtraResourceHeaderSize
+                    || ResourceBuilder.DecompressInto(compressed.AsSpan(ExtraResourceHeaderSize, length - ExtraResourceHeaderSize), destination) != resourceSize))
             {
                 ArrayPool<byte>.Shared.Return(output);
                 return null;
@@ -762,8 +803,8 @@ public sealed class RpfFile
         data = ResourceBuilder.Decompress(data, resentry.SystemSize + resentry.GraphicsSize);
 
         file.Load(data, resentry);
-
     }
+
     public static RpfResourceFileEntry CreateResourceFileEntry(ref byte[] data, uint ver)
     {
         var resentry = new RpfResourceFileEntry();
@@ -1030,7 +1071,7 @@ public sealed class RpfFile
 
         bw.Write(Version);
         bw.Write(EntryCount);
-        bw.Write(NamesLength);
+        bw.Write(NamesLength | ((uint)NameShift << 28) | (PlatformBit ? 0x80000000 : 0));
         bw.Write((uint)Encryption);
         bw.Write(entriesdata);
         bw.Write(namesdata);
@@ -1100,30 +1141,49 @@ public sealed class RpfFile
         EntryCount = (uint)AllEntries.Count;
 
     }
+    private const uint MaxNamesLength = 0x0FFFFFFF;
+
     private byte[] GetHeaderNamesData()
+    {
+        for (int shift = 0; shift <= 7; shift++)
+        {
+            var data = TryGetHeaderNamesData(shift);
+            if (data != null)
+            {
+                NameShift = shift;
+                return data;
+            }
+        }
+        throw new InvalidDataException($"The names of the files in {Name} don't fit in an RPF archive.");
+    }
+
+    /// <summary>Returns null when the offsets don't fit in 16 bits with this shift.</summary>
+    private byte[]? TryGetHeaderNamesData(int shift)
     {
         MemoryStream namesstream = new MemoryStream();
         DataWriter nameswriter = new DataWriter(namesstream);
         var namedict = new Dictionary<string, uint>();
+        long alignment = 1L << shift;
         foreach (var entry in AllEntries)
         {
             uint nameoffset;
             string name = entry.Name ?? "";
-            if (namedict.TryGetValue(name, out nameoffset))
+            if (!namedict.TryGetValue(name, out nameoffset))
             {
-                entry.NameOffset = nameoffset;
-            }
-            else
-            {
-                entry.NameOffset = (uint)namesstream.Length;
-                namedict.Add(name, entry.NameOffset);
+                while ((namesstream.Length & (alignment - 1)) != 0)
+                {
+                    nameswriter.Write((byte)0);
+                }
+                var offset = namesstream.Length >> shift;
+                if (offset > ushort.MaxValue) return null;
+                nameoffset = (uint)offset;
+                namedict.Add(name, nameoffset);
                 nameswriter.Write(name);
             }
+            entry.NameOffset = nameoffset;
         }
-        var buf = new byte[namesstream.Length];
-        namesstream.Position = 0;
-        namesstream.Read(buf, 0, buf.Length);
-        return PadBuffer(buf, 16);
+        var buf = PadBuffer(namesstream.ToArray(), 16);
+        return buf.Length <= MaxNamesLength ? buf : null;
     }
     private byte[] GetHeaderEntriesData()
     {
@@ -1216,7 +1276,7 @@ public sealed class RpfFile
             uint e2cnt = GetBlockCount(e2.GetFileSize());
             uint e2beg = e2.FileOffset;
             e1end = e1next;
-            e1next = e2.FileOffset + e2cnt;
+            e1next = Math.Max(e1next, e2.FileOffset + e2cnt); //empty files can be inside the space of another file
             if ((e2beg > ignorestart) && (e1end < ignoreend))
             {
                 continue; //this space is in the ignore area.
@@ -1280,7 +1340,7 @@ public sealed class RpfFile
         {
             if (ParentFileEntry == null)
             {
-                throw new Exception("Can't grow archive " + Path + ": ParentFileEntry was null!");
+                throw new Exception($"Can't grow archive {Path}: ParentFileEntry was null!");
             }
 
 
@@ -1302,7 +1362,7 @@ public sealed class RpfFile
         uint nend = newblock + flen;
         if ((nend > fbeg) && (newblock < fend))//can't move to somewhere within itself!
         {
-            throw new Exception("Unable to relocate file " + f.Path + ": new position was inside the original!");
+            throw new Exception($"Unable to relocate file {f.Path}: new position was inside the original!");
         }
 
         var stream = bw.BaseStream;
@@ -1447,7 +1507,7 @@ public sealed class RpfFile
         }
         foreach (var subdir in dir.Directories)
         {
-            subdir.Path = dir.Path + "\\" + subdir.NameLower;
+            subdir.Path = $"{dir.Path}\\{subdir.NameLower}";
             UpdatePaths(subdir);
         }
     }
@@ -1534,13 +1594,18 @@ public sealed class RpfFile
 
 
 
+    private static void CheckCanWrite(RpfFile file)
+    {
+        if (file.IsRpf9) throw new NotSupportedException("RPF9 archives can only be read.");
+    }
+
     public static RpfFile CreateNew(string gtafolder, string relpath, RpfEncryption encryption = RpfEncryption.OPEN)
     {
         //create a new, empty RPF file in the filesystem
         //this will assume that the folder the file is going into already exists!
 
         string fpath = gtafolder;
-        fpath = fpath.EndsWith('\\') ? fpath : fpath + "\\";
+        fpath = fpath.EndsWith('\\') ? fpath : $"{fpath}\\";
         fpath = relpath.Contains(':') ? relpath : fpath + relpath;
 
         if (File.Exists(fpath))
@@ -1562,15 +1627,16 @@ public sealed class RpfFile
     public static RpfFile CreateNew(RpfDirectoryEntry dir, string name, RpfEncryption encryption = RpfEncryption.OPEN)
     {
         //create a new empty RPF inside the given parent RPF directory.
+        CheckCanWrite(dir.File);
 
         string namel = name.ToLowerInvariant();
         RpfFile parent = dir.File;
         string fpath = parent.GetPhysicalFilePath();
-        string rpath = dir.Path + "\\" + namel;
+        string rpath = $"{dir.Path}\\{namel}";
 
         if (!File.Exists(fpath))
         {
-            throw new Exception("Root RPF file " + fpath + " does not exist!");
+            throw new Exception($"Root RPF file {fpath} does not exist!");
         }
 
 
@@ -1614,15 +1680,16 @@ public sealed class RpfFile
     public static RpfDirectoryEntry CreateDirectory(RpfDirectoryEntry dir, string name)
     {
         //create a new directory inside the given parent dir
+        CheckCanWrite(dir.File);
 
         RpfFile parent = dir.File;
         string namel = name.ToLowerInvariant();
         string fpath = parent.GetPhysicalFilePath();
-        string rpath = dir.Path + "\\" + namel;
+        string rpath = $"{dir.Path}\\{namel}";
 
         if (!File.Exists(fpath))
         {
-            throw new Exception("Root RPF file " + fpath + " does not exist!");
+            throw new Exception($"Root RPF file {fpath} does not exist!");
         }
 
         RpfDirectoryEntry entry = new RpfDirectoryEntry();
@@ -1637,7 +1704,7 @@ public sealed class RpfFile
         {
             if (exdir.NameLower == entry.NameLower)
             {
-                throw new Exception("RPF Directory \"" + entry.Name + "\" already exists!");
+                throw new Exception($"RPF Directory \"{entry.Name}\" already exists!");
             }
         }
 
@@ -1657,6 +1724,7 @@ public sealed class RpfFile
 
     public static RpfFileEntry CreateFile(RpfDirectoryEntry dir, string name, byte[] data, bool overwrite = true)
     {
+        CheckCanWrite(dir.File);
         string namel = name.ToLowerInvariant();
         if (overwrite)
         {
@@ -1676,10 +1744,10 @@ public sealed class RpfFile
 
         RpfFile parent = dir.File;
         string fpath = parent.GetPhysicalFilePath();
-        string rpath = dir.Path + "\\" + namel;
+        string rpath = $"{dir.Path}\\{namel}";
         if (!File.Exists(fpath))
         {
-            throw new Exception("Root RPF file " + fpath + " does not exist!");
+            throw new Exception($"Root RPF file {fpath} does not exist!");
         }
 
 
@@ -1758,7 +1826,7 @@ public sealed class RpfFile
         {
             if (exfile.NameLower == entry.NameLower)
             {
-                throw new Exception("File \"" + entry.Name + "\" already exists!");
+                throw new Exception($"File \"{entry.Name}\" already exists!");
             }
         }
 
@@ -1821,6 +1889,7 @@ public sealed class RpfFile
     {
         //rename the entry in the RPF header... 
         //also make sure any relevant child paths are updated...
+        CheckCanWrite(entry.File);
 
         string dirpath = GetParentPath(entry.Path);
 
@@ -1859,12 +1928,13 @@ public sealed class RpfFile
         //delete this entry from the RPF header.
         //also remove any references to this item in its parent directory...
         //if this is a directory entry, this will delete the contents first
+        CheckCanWrite(entry.File);
 
         RpfFile parent = entry.File;
         string fpath = parent.GetPhysicalFilePath();
         if (!File.Exists(fpath))
         {
-            throw new Exception("Root RPF file " + fpath + " does not exist!");
+            throw new Exception($"Root RPF file {fpath} does not exist!");
         }
 
         RpfDirectoryEntry entryasdir = entry as RpfDirectoryEntry;
@@ -2015,6 +2085,7 @@ public sealed class RpfFile
 
     public static void SetEncryptionType(RpfFile file, RpfEncryption encryption)
     {
+        CheckCanWrite(file);
         file.Encryption = encryption;
         string fpath = file.GetPhysicalFilePath();
         using (var fstream = File.Open(fpath, FileMode.Open, FileAccess.ReadWrite))
@@ -2030,6 +2101,7 @@ public sealed class RpfFile
     public static void Defragment(RpfFile file, Action<string, float> progress = null, bool recursive = true)
     {
         if (file?.AllEntries == null) return;
+        CheckCanWrite(file);
 
         if (recursive)
         {
@@ -2069,7 +2141,7 @@ public sealed class RpfFile
                 {
                     var entry = allfiles[i];
                     float prog = (float)i / allfiles.Count;
-                    string txt = "Relocating " + entry.Name + "...";
+                    string txt = $"Relocating {entry.Name}...";
                     progress?.Invoke(txt, prog);
 
                     var sourceblock = entry.FileOffset;
@@ -2139,7 +2211,7 @@ public sealed class RpfFile
         }
         if (!dirpath.EndsWith("\\"))
         {
-            dirpath = dirpath + "\\";
+            dirpath = $"{dirpath}\\";
         }
         return dirpath;
     }
@@ -2295,7 +2367,7 @@ public abstract class RpfFileEntry : RpfEntry
 }
 
 [TypeConverter(typeof(ExpandableObjectConverter))]
-public sealed class RpfBinaryFileEntry : RpfFileEntry
+public class RpfBinaryFileEntry : RpfFileEntry
 {
     public uint FileUncompressedSize { get; set; }
     public uint EncryptionType { get; set; }
@@ -2347,7 +2419,7 @@ public sealed class RpfBinaryFileEntry : RpfFileEntry
     }
     public override string ToString()
     {
-        return "Binary file: " + Path;
+        return $"Binary file: {Path}";
     }
 
     public override long GetFileSize()
@@ -2739,7 +2811,7 @@ public sealed class RpfResourceFileEntry : RpfFileEntry
     }
     public override string ToString()
     {
-        return "Resource file: " + Path;
+        return $"Resource file: {Path}";
     }
 
     public override long GetFileSize()

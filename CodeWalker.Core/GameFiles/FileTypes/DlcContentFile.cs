@@ -10,8 +10,8 @@ namespace CodeWalker.GameFiles;
 public sealed class DlcContentFile
 {
 
-    public List<DlcContentDataFile> DataFiles { get; set; } = new List<DlcContentDataFile>();
-    public List<DlcContentChangeSet> ContentChangeSets { get; set; } = new List<DlcContentChangeSet>();
+    public List<DlcContentDataFile> DataFiles { get; set; } = new();
+    public List<DlcContentChangeSet> ContentChangeSets { get; set; } = new();
 
     public RpfFile DlcFile { get; set; } //used by GameFileCache
     public Dictionary<string, DlcExtraFolderMountFile> ExtraMounts { get; set; } = new (StringComparer.OrdinalIgnoreCase);
@@ -177,10 +177,7 @@ public sealed class DlcContentDataFile
     public override string ToString()
     {
         return
-            $"{Filename}: {FileType}: {Contents}: {InstallPartition}" +
-            $"{(Overlay ? ", overlay" : "")}{(Disabled ? ", disabled" : "")}" +
-            $"{(Persistent ? ", persistent" : "")}{(LoadCompletely ? ", loadCompletely" : "")}" +
-            $"{(Locked ? ", locked" : "")}";
+            $"{Filename}: {FileType}: {Contents}: {InstallPartition}{(Overlay ? ", overlay" : "")}{(Disabled ? ", disabled" : "")}{(Persistent ? ", persistent" : "")}{(LoadCompletely ? ", loadCompletely" : "")}{(Locked ? ", locked" : "")}";
     }
 }
 
@@ -317,7 +314,7 @@ public sealed class DlcContentChangeSetExecutionConditions
 
     public override string ToString()
     {
-        return (string.IsNullOrEmpty(ActiveChangesetConditions) ? "" : ActiveChangesetConditions + ", ") + (string.IsNullOrEmpty(GenericConditions) ? "" : GenericConditions);
+        return (string.IsNullOrEmpty(ActiveChangesetConditions) ? "" : $"{ActiveChangesetConditions}, ") + (string.IsNullOrEmpty(GenericConditions) ? "" : GenericConditions);
     }
 }
 
@@ -325,7 +322,7 @@ public sealed class DlcContentChangeSetExecutionConditions
 
 public sealed class DlcExtraFolderMountFile
 {
-    public List<DlcExtraFolderMount> FolderMounts { get; set; } = new List<DlcExtraFolderMount>();
+    public List<DlcExtraFolderMount> FolderMounts { get; set; } = new();
 
     public void Load(XmlDocument doc)
     {

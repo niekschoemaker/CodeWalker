@@ -15,36 +15,36 @@ namespace CodeWalker.Project
         //fields stored in file
         public string Name { get; set; } //friendly name for this project
         public int Version { get; set; }
-        public List<string> YmapFilenames { get; set; } = new List<string>();
-        public List<string> YtypFilenames { get; set; } = new List<string>();
-        public List<string> YbnFilenames { get; set; } = new List<string>();
-        public List<string> YndFilenames { get; set; } = new List<string>();
-        public List<string> YnvFilenames { get; set; } = new List<string>();
-        public List<string> TrainsFilenames { get; set; } = new List<string>();
-        public List<string> ScenarioFilenames { get; set; } = new List<string>();
-        public List<string> AudioRelFilenames { get; set; } = new List<string>();
-        public List<string> YdrFilenames { get; set; } = new List<string>();
-        public List<string> YddFilenames { get; set; } = new List<string>();
-        public List<string> YftFilenames { get; set; } = new List<string>();
-        public List<string> YtdFilenames { get; set; } = new List<string>();
+        public List<string> YmapFilenames { get; set; } = new();
+        public List<string> YtypFilenames { get; set; } = new();
+        public List<string> YbnFilenames { get; set; } = new();
+        public List<string> YndFilenames { get; set; } = new();
+        public List<string> YnvFilenames { get; set; } = new();
+        public List<string> TrainsFilenames { get; set; } = new();
+        public List<string> ScenarioFilenames { get; set; } = new();
+        public List<string> AudioRelFilenames { get; set; } = new();
+        public List<string> YdrFilenames { get; set; } = new();
+        public List<string> YddFilenames { get; set; } = new();
+        public List<string> YftFilenames { get; set; } = new();
+        public List<string> YtdFilenames { get; set; } = new();
 
         //fields not stored
         public string Filename { get; set; } //filename without path
         public string Filepath { get; set; } //full path of the current file
         public bool HasChanged { get; set; } //flag for use by the UI
 
-        public List<YmapFile> YmapFiles { get; set; } = new List<YmapFile>();
-        public List<YtypFile> YtypFiles { get; set; } = new List<YtypFile>();
-        public List<YbnFile> YbnFiles { get; set; } = new List<YbnFile>();
-        public List<YndFile> YndFiles { get; set; } = new List<YndFile>();
-        public List<YnvFile> YnvFiles { get; set; } = new List<YnvFile>();
-        public List<TrainTrack> TrainsFiles { get; set; } = new List<TrainTrack>();
-        public List<YmtFile> ScenarioFiles { get; set; } = new List<YmtFile>();
-        public List<RelFile> AudioRelFiles { get; set; } = new List<RelFile>();
-        public List<YdrFile> YdrFiles { get; set; } = new List<YdrFile>();
-        public List<YddFile> YddFiles { get; set; } = new List<YddFile>();
-        public List<YftFile> YftFiles { get; set; } = new List<YftFile>();
-        public List<YtdFile> YtdFiles { get; set; } = new List<YtdFile>();
+        public List<YmapFile> YmapFiles { get; set; } = new();
+        public List<YtypFile> YtypFiles { get; set; } = new();
+        public List<YbnFile> YbnFiles { get; set; } = new();
+        public List<YndFile> YndFiles { get; set; } = new();
+        public List<YnvFile> YnvFiles { get; set; } = new();
+        public List<TrainTrack> TrainsFiles { get; set; } = new();
+        public List<YmtFile> ScenarioFiles { get; set; } = new();
+        public List<RelFile> AudioRelFiles { get; set; } = new();
+        public List<YdrFile> YdrFiles { get; set; } = new();
+        public List<YddFile> YddFiles { get; set; } = new();
+        public List<YftFile> YftFiles { get; set; } = new();
+        public List<YtdFile> YtdFiles { get; set; } = new();
 
 
 
@@ -439,7 +439,7 @@ namespace CodeWalker.Project
         public string GetFullFilePath(string relpath)
         {
             if (string.IsNullOrEmpty(Filepath)) return relpath;
-            string projfldr = new FileInfo(Filepath).DirectoryName + "\\";
+            string projfldr = $"{new FileInfo(Filepath).DirectoryName}\\";
             string cpath = Path.Combine(projfldr, relpath);
             string apath = Path.GetFullPath(cpath);
             return apath;
@@ -447,7 +447,7 @@ namespace CodeWalker.Project
         public string GetFullFilePath(string relpath, string basepath)
         {
             if (string.IsNullOrEmpty(basepath)) return relpath;
-            string basefldr = new FileInfo(basepath).DirectoryName + "\\";
+            string basefldr = $"{new FileInfo(basepath).DirectoryName}\\";
             string cpath = Path.Combine(basefldr, relpath);
             string apath = Path.GetFullPath(cpath);
             return apath;
@@ -609,7 +609,7 @@ namespace CodeWalker.Project
         {
             string relpath = GetRelativePath(ybn.FilePath);
             if (string.IsNullOrEmpty(relpath)) relpath = ybn.Name;
-            if (YndFilenames.Contains(relpath)) return false;
+            if (YbnFilenames.Contains(relpath)) return false;
             YbnFilenames.Add(relpath);
             YbnFiles.Add(ybn);
             return true;

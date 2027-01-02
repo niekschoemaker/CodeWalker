@@ -936,7 +936,7 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return BoneId.ToString() + ": " + Unk0.ToString() + ", " + Track.ToString();
+        return $"{BoneId}: {Unk0}, {Track}";
     }
 
     public void WriteXml(StringBuilder sb, int indent)
@@ -1043,7 +1043,7 @@ public enum AnimChannelType : int
 
     public override string ToString()
     {
-        return Sequence.ToString() + ": " + Index.ToString() + ": " + Type.ToString() + "   DataOffset: " + DataOffset.ToString() + "   FrameOffset: " + FrameOffset.ToString();
+        return $"{Sequence}: {Index}: {Type}   DataOffset: {DataOffset}   FrameOffset: {FrameOffset}";
     }
 }
 [TypeConverter(typeof(ExpandableObjectConverter))] public sealed class AnimChannelStaticFloat : AnimChannel
@@ -1101,7 +1101,7 @@ public enum AnimChannelType : int
     public override void WriteXml(StringBuilder sb, int indent)
     {
         base.WriteXml(sb, indent);
-        YcdXml.SelfClosingTag(sb, indent, "Value " + FloatUtil.GetVector3XmlString(Value));
+        YcdXml.SelfClosingTag(sb, indent, $"Value {FloatUtil.GetVector3XmlString(Value)}");
     }
     public override void ReadXml(XmlNode node)
     {
@@ -1135,7 +1135,7 @@ public enum AnimChannelType : int
     public override void WriteXml(StringBuilder sb, int indent)
     {
         base.WriteXml(sb, indent);
-        YcdXml.SelfClosingTag(sb, indent, "Value " + FloatUtil.GetVector4XmlString(Value.ToVector4()));
+        YcdXml.SelfClosingTag(sb, indent, $"Value {FloatUtil.GetVector4XmlString(Value.ToVector4())}");
     }
     public override void ReadXml(XmlNode node)
     {
@@ -1944,16 +1944,16 @@ public sealed class AnimChannelDataWriter
     public byte ChunkSize { get; set; } //stride of channel frame items - starts at 0 and will be set to 64 if need be
     public ushort FrameLength { get; set; } = 0; //stride of frame data item, calculated when ending frames
 
-    MemoryStream ChannelListStream = new MemoryStream();
-    MemoryStream ChannelItemStream = new MemoryStream();
-    MemoryStream MainStream = new MemoryStream();
+    MemoryStream ChannelListStream = new();
+    MemoryStream ChannelItemStream = new();
+    MemoryStream MainStream = new();
     BinaryWriter ChannelListWriter = null;
     BinaryWriter ChannelItemWriter = null;
     BinaryWriter MainWriter = null;
-    public List<uint> ChannelFrameStream { get; private set; } = new List<uint>(); //frame bits stream.
-    public List<uint[]> ChannelFrames { get; private set; } = new List<uint[]>();//bitstreams for each frame
+    public List<uint> ChannelFrameStream { get; private set; } = new(); //frame bits stream.
+    public List<uint[]> ChannelFrames { get; private set; } = new();//bitstreams for each frame
 
-    public List<uint> Bitstream { get; private set; } = new List<uint>(); //temporary bitstream, used from WriteBits()
+    public List<uint> Bitstream { get; private set; } = new(); //temporary bitstream, used from WriteBits()
     public int BitstreamPos { get; set; } = 0;
 
     public AnimChannelDataWriter(ushort numFrames)
@@ -2269,7 +2269,7 @@ public sealed class AnimChannelDataWriter
 
     public override string ToString()
     {
-        return "AnimSequence: " + (Channels?.Length??0).ToString() + " channels";
+        return $"AnimSequence: {(Channels?.Length ?? 0)} channels";
     }
 }
 [TypeConverter(typeof(ExpandableObjectConverter))] public sealed class SequenceRootChannelRef : IMetaXmlItem
@@ -2315,7 +2315,7 @@ public sealed class AnimChannelDataWriter
     {
         if (Bytes?.Length >= 6)
         {
-            return ChannelType.ToString() + ", " + ChannelIndex.ToString() + ", " + DataIntOffset.ToString() + ", " + FrameBitOffset.ToString();
+            return $"{ChannelType}, {ChannelIndex}, {DataIntOffset}, {FrameBitOffset}";
         }
         return "(empty)";
     }
@@ -2436,7 +2436,7 @@ public sealed class AnimChannelDataWriter
 
     public override string ToString()
     {
-        return Unknown_00h.ToString() + ": " + DataLength.ToString();
+        return $"{Unknown_00h}: {DataLength}";
     }
 
 
@@ -3483,7 +3483,7 @@ public enum ClipType : uint
 
     public override string ToString()
     {
-        return "Count: " + (AllProperties?.Length ?? 0).ToString();
+        return $"Count: {(AllProperties?.Length ?? 0)}";
     }
 
 
@@ -3723,7 +3723,7 @@ public enum ClipType : uint
             foreach (var item in Attributes.DataItems)
             {
                 if (sb.Length > 0) sb.Append(", ");
-                sb.Append(item.ToString());
+                sb.Append(item);
             }
         }
         return $"{NameHash}: {sb}";
@@ -3895,7 +3895,7 @@ public class ClipPropertyAttribute : ResourceSystemBlock, IResourceXXSystemBlock
 
     public override string ToString()
     {
-        return "Float:" + FloatUtil.ToString(Value);
+        return $"Float:{FloatUtil.ToString(Value)}";
     }
 
 
@@ -3946,7 +3946,7 @@ public class ClipPropertyAttribute : ResourceSystemBlock, IResourceXXSystemBlock
 
     public override string ToString()
     {
-        return "Int:" + Value.ToString();
+        return $"Int:{Value}";
     }
 
 
@@ -3997,7 +3997,7 @@ public class ClipPropertyAttribute : ResourceSystemBlock, IResourceXXSystemBlock
 
     public override string ToString()
     {
-        return "Uint:" + Value.ToString();
+        return $"Uint:{Value}";
     }
 
 
@@ -4070,7 +4070,7 @@ public class ClipPropertyAttribute : ResourceSystemBlock, IResourceXXSystemBlock
 
     public override string ToString()
     {
-        return "String:" + Value;
+        return $"String:{Value}";
     }
 
 
@@ -4117,14 +4117,14 @@ public class ClipPropertyAttribute : ResourceSystemBlock, IResourceXXSystemBlock
 
     public override string ToString()
     {
-        return "Vector3:" + FloatUtil.GetVector3String(Value);
+        return $"Vector3:{FloatUtil.GetVector3String(Value)}";
     }
 
 
     public override void WriteXml(StringBuilder sb, int indent)
     {
         base.WriteXml(sb, indent);
-        YcdXml.SelfClosingTag(sb, indent, "Value " + FloatUtil.GetVector3XmlString(Value));
+        YcdXml.SelfClosingTag(sb, indent, $"Value {FloatUtil.GetVector3XmlString(Value)}");
         YcdXml.ValueTag(sb, indent, "Unknown2C", FloatUtil.ToString(Unknown_02Ch));
     }
     public override void ReadXml(XmlNode node)
@@ -4174,7 +4174,7 @@ public sealed class ClipPropertyAttributeQuaternion : ClipPropertyAttributeVecto
     public override void WriteXml(StringBuilder sb, int indent)
     {
         base.WriteXml(sb, indent);
-        YcdXml.SelfClosingTag(sb, indent, "Value " + FloatUtil.GetVector4XmlString(Value));
+        YcdXml.SelfClosingTag(sb, indent, $"Value {FloatUtil.GetVector4XmlString(Value)}");
     }
     public override void ReadXml(XmlNode node)
     {
@@ -4215,7 +4215,7 @@ public sealed class ClipPropertyAttributeQuaternion : ClipPropertyAttributeVecto
 
     public override string ToString()
     {
-        return "Hash:" + Value.ToString();
+        return $"Hash:{Value}";
     }
 
 
@@ -4321,7 +4321,7 @@ public enum ClipPropertyAttributeType : byte
 
     public override string ToString()
     {
-        return "Count: " + (AllTags?.Length ?? 0).ToString();
+        return $"Count: {(AllTags?.Length ?? 0)}";
     }
 
     public void BuildAllTags()
@@ -4417,7 +4417,7 @@ public sealed class ClipTag : ClipProperty
 
     public override string ToString()
     {
-        return base.ToString() + ": " + StartPhase.ToString() + ", " + EndPhase.ToString();
+        return $"{base.ToString()}: {StartPhase}, {EndPhase}";
     }
 
 

@@ -146,7 +146,7 @@ namespace CodeWalker.Project.Panels
                         }
 
                         sb.AppendLine("    <Item>");
-                        sb.AppendLine("      <imapName>" + ymapname + "</imapName>");
+                        sb.AppendLine($"      <imapName>{ymapname}</imapName>");
                         if (ismilo)
                         {
                             sb.AppendLine("      <manifestFlags>INTERIOR_DATA</manifestFlags>");
@@ -158,7 +158,7 @@ namespace CodeWalker.Project.Panels
                         sb.AppendLine("      <itypDepArray>");
                         foreach (var kvp in mapdeps)
                         {
-                            sb.AppendLine("        <Item>" + kvp.Key + "</Item>");
+                            sb.AppendLine($"        <Item>{kvp.Key}</Item>");
                         }
                         sb.AppendLine("      </itypDepArray>");
                         sb.AppendLine("    </Item>");
@@ -234,12 +234,12 @@ namespace CodeWalker.Project.Panels
                 foreach (var kvp1 in typdeps)
                 {
                     sb.AppendLine("    <Item>");
-                    sb.AppendLine("      <itypName>" + kvp1.Key + "</itypName>");
+                    sb.AppendLine($"      <itypName>{kvp1.Key}</itypName>");
                     sb.AppendLine("      <manifestFlags>INTERIOR_DATA</manifestFlags>");
                     sb.AppendLine("      <itypDepArray>");
                     foreach (var kvp2 in kvp1.Value)
                     {
-                        sb.AppendLine("        <Item>" + kvp2.Key + "</Item>");
+                        sb.AppendLine($"        <Item>{kvp2.Key}</Item>");
                     }
                     sb.AppendLine("      </itypDepArray>");
                     sb.AppendLine("    </Item>");
@@ -257,9 +257,9 @@ namespace CodeWalker.Project.Panels
                 foreach (var interior in interiors)
                 {
                     sb.AppendLine("    <Item>");
-                    sb.AppendLine("      <Name>" + interior + "</Name>");
+                    sb.AppendLine($"      <Name>{interior}</Name>");
                     sb.AppendLine("      <Bounds>");
-                    sb.AppendLine("        <Item>" + interior + "</Item>");
+                    sb.AppendLine($"        <Item>{interior}</Item>");
                     sb.AppendLine("      </Bounds>");
                     sb.AppendLine("    </Item>");
                 }
@@ -298,7 +298,7 @@ namespace CodeWalker.Project.Panels
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Error saving _manifest.ymf file:\n" + ex.ToString());
+                MessageBox.Show($"Error saving _manifest.ymf file:\n{ex}");
             }
 
         }

@@ -42,12 +42,12 @@ public sealed class GTACrypto
 
     public static byte[] DecryptAES(byte[] data)
     {
-        return DecryptAESData(data, GTA5Keys.PC_AES_KEY);
+        return DecryptAESData(data, GTA5Keys.PcAesKey);
     }
     
     public static byte[] EncryptAES(byte[] data)
     {
-        return EncryptAESData(data, GTA5Keys.PC_AES_KEY);
+        return EncryptAESData(data, GTA5Keys.PcAesKey);
     }
 
     public static byte[] DecryptAESData(byte[] data, byte[] key, int rounds = 1)
@@ -69,7 +69,7 @@ public sealed class GTACrypto
         if (blocks.IsEmpty)
             return;
         using var aes = Aes.Create();
-        aes.SetKey(GTA5Keys.PC_AES_KEY);
+        aes.SetKey(GTA5Keys.PcAesKey);
         aes.DecryptEcb(blocks, blocks, PaddingMode.None);
     }
 
@@ -98,7 +98,7 @@ public sealed class GTACrypto
     {
         uint hash = GTA5Hash.CalculateHash(name);
         uint keyidx = (hash + length + (101 - 40)) % 0x65;
-        return GTA5Keys.PC_NG_KEYS[keyidx];
+        return GTA5Keys.PcNgKeys[keyidx];
     }
 
 
@@ -126,7 +126,7 @@ public sealed class GTACrypto
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(key.Length, NGKeyLength);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(length, data.Length);
-        var tables = GetFlatTables(ref ngDecryptTables, GTA5Keys.PC_NG_DECRYPT_TABLES);
+        var tables = GetFlatTables(ref ngDecryptTables, GTA5Keys.PcNgDecryptTables);
 
         // A block takes ~50ns, so small buffers (most RPF TOCs and files) are faster without the thread pool.
         int blocks = length / 16;
@@ -139,12 +139,12 @@ public sealed class GTACrypto
     // Returns an encrypted copy of data. Trailing bytes that don't fill a block are left as-is.
     public static byte[] EncryptNG(byte[] data, byte[] key)
     {
-        if ((GTA5Keys.PC_NG_ENCRYPT_TABLES == null) || (GTA5Keys.PC_NG_ENCRYPT_LUTs == null))
+        if ((GTA5Keys.PcNgEncryptTables == null) || (GTA5Keys.PcNgEncryptLuTs == null))
         {
             throw new Exception("Unable to encrypt - tables not loaded.");
         }
         ArgumentOutOfRangeException.ThrowIfLessThan(key.Length, NGKeyLength);
-        var tables = GetFlatTables(ref ngEncryptTables, GTA5Keys.PC_NG_ENCRYPT_TABLES);
+        var tables = GetFlatTables(ref ngEncryptTables, GTA5Keys.PcNgEncryptTables);
 
         var encryptedData = (byte[])data.Clone();
 
@@ -349,7 +349,7 @@ public sealed class GTACrypto
     // Same contract as DecryptNGBlocks; LookUp is GTA5NGLUT.LookUp without bounds checks.
     private static void EncryptNGBlocks(uint[] tables, byte[] key, byte[] data, int startBlock, int blockCount)
     {
-        var luts = GTA5Keys.PC_NG_ENCRYPT_LUTs;
+        var luts = GTA5Keys.PcNgEncryptLuTs;
         ref uint tab = ref MemoryMarshal.GetArrayDataReference(tables);
         ref uint keys = ref Unsafe.As<byte, uint>(ref MemoryMarshal.GetArrayDataReference(key));
 

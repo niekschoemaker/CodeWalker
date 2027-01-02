@@ -15,7 +15,7 @@ internal static class DataFile
         if (File.Exists(path)) return File.ReadAllText(path);
 
         using var stream = typeof(DataFile).Assembly.GetManifestResourceStream(fileName)
-            ?? throw new FileNotFoundException("Unable to load " + fileName);
+            ?? throw new FileNotFoundException($"Unable to load {fileName}");
         using var reader = new StreamReader(stream);
         return reader.ReadToEnd();
     }

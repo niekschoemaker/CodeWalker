@@ -17,7 +17,7 @@ namespace CodeWalker.Cli;
 
 internal static class Utils
 {
-    private static readonly RecyclableMemoryStreamManager recyclableMemoryStreamManager = new RecyclableMemoryStreamManager();
+    private static readonly RecyclableMemoryStreamManager recyclableMemoryStreamManager = new();
     public static byte[] Decompress(byte[] data)
     {
         using (MemoryStream ms = new MemoryStream(data))
@@ -127,7 +127,7 @@ internal static class Utils
         return e;
     }
 
-    private static ConcurrentDictionary<string, bool> loadedPaths = new ConcurrentDictionary<string, bool>();
+    private static ConcurrentDictionary<string, bool> loadedPaths = new();
 
     public static async Task<GameFile?> GetGameFileAsync(FileInfo fileInfo, CancellationToken cancellationToken = default)
     {
@@ -236,7 +236,7 @@ internal static class Utils
     ) where T: GameFile {
         if (searchPattern is not null)
         {
-            searchPattern = "*" + searchPattern;
+            searchPattern = $"*{searchPattern}";
         }
 
         var dir = new DirectoryInfo(path);
