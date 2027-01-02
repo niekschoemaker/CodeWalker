@@ -12,9 +12,11 @@ internal static class Program
     [STAThread]
     private static void Main()
     {
+        CrossThreadCheck.EnableIfRequested();
         // Before SetColorMode: that can create a window when another .NET program is open, and this then throws.
         Application.SetCompatibleTextRenderingDefault(false);
         Application.SetColorMode(SystemColorMode.System);
+        Application.SetDefaultFormRevealMode(FormRevealMode.Deferred); // no blank flash when a window opens, in light mode too
         Application.EnableVisualStyles();
         Application.Run(new ConvertAssetsForm());
     }

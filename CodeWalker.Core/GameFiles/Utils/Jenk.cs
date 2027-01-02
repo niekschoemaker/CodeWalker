@@ -27,7 +27,7 @@ public sealed class JenkHash
         Text = text;
         HashUint = GenHash(text, encoding);
         HashInt = (int)HashUint;
-        HashHex = "0x" + HashUint.ToString("X");
+        HashHex = $"0x{HashUint:X}";
     }
 
 
@@ -272,8 +272,8 @@ public static class JenkIndex
 {
     // Sized up front for the ~1.65M strings RpfManager.Init indexes for a Legacy install, as growing to that size
     // rehashes everything several times and made indexing ~3x slower.
-    public static readonly ConcurrentDictionary<uint, string> Index = new ConcurrentDictionary<uint, string>(Environment.ProcessorCount, 1 << 21);
-    private static readonly ReaderWriterLockSlim lockSlim = new ReaderWriterLockSlim(LockRecursionPolicy.NoRecursion);
+    public static readonly ConcurrentDictionary<uint, string> Index = new(Environment.ProcessorCount, 1 << 21);
+    private static readonly ReaderWriterLockSlim lockSlim = new(LockRecursionPolicy.NoRecursion);
 
     static JenkIndex()
     {
@@ -392,7 +392,7 @@ public static class JenkIndex
         }
     }
 
-    public static HashSet<string> AnimEvents = new HashSet<string>
+    public static HashSet<string> AnimEvents = new()
     {
         "A_START",
         "FULLSCREEN_END",

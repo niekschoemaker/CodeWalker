@@ -1275,7 +1275,7 @@ public sealed class YmapFile : GameFile, PackedFile
     public void SetName(string newname)
     {
         var newnamel = newname.ToLowerInvariant();
-        var newnamex = newname + ".ymap";
+        var newnamex = $"{newname}.ymap";
         var newnamexl = newname.ToLowerInvariant();
         var newhash = JenkHash.GenHash(newnamel);
         JenkIndex.Ensure(newnamel);
@@ -1632,7 +1632,7 @@ public sealed class YmapEntityDef
     public Quaternion Orientation { get; set; }
     public Vector3 Scale { get; set; }
     public bool IsMlo { get; set; }
-    public MloInstanceData MloInstance { get; set; }
+    public MloInstanceData? MloInstance { get; set; }
     public YmapEntityDef MloParent { get; set; }
     public MloInstanceEntitySet MloEntitySet { get; set; }
     public Vector3 MloRefPosition { get; set; }
@@ -2223,7 +2223,7 @@ public sealed class YmapEntityDef
     public override string ToString()
     {
         return
-            $"{_CEntityDef}{(ChildList is not null ? " (" + ChildList.Count + " children) " : " ")}{_CEntityDef.lodLevel}";
+            $"{_CEntityDef}{(ChildList is not null ? $" ({ChildList.Count} children) " : " ")}{_CEntityDef.lodLevel}";
     }
 
 

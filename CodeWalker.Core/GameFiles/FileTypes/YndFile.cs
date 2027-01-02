@@ -1305,7 +1305,7 @@ public enum YndNodeSpecialType
     public override string ToString()
     {
         //return AreaID.ToString() + "." + NodeID.ToString();
-        return StreetName.ToString() + ", " + Position.X.ToString() + ", " + Position.Y.ToString() + ", " + Position.Z.ToString() + ", " + NodeID.ToString();
+        return $"{StreetName}, {Position.X}, {Position.Y}, {Position.Z}, {NodeID}";
     }
 }
 
@@ -1679,7 +1679,7 @@ public enum YndNodeSpecialType
 
     public override string ToString()
     {
-        return CountX.ToString() + " x " + CountY.ToString();
+        return $"{CountX} x {CountY}";
     }
 }
 [TypeConverter(typeof(ExpandableObjectConverter))] public sealed class YndJunctionHeightmapRow

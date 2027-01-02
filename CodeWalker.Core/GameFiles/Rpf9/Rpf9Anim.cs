@@ -26,7 +26,7 @@ public static class Rpf9Anim
         public uint Format;       // 0 quaternion, 2 vector3, 4 float
         public int Components;
         public float[] Values;    // frames x Components
-        public override string ToString() => Id.ToString("x8") + " " + Type.ToString("x8") + " fmt " + Format;
+        public override string ToString() => $"{Id:x8} {Type:x8} fmt {Format}";
     }
 
     public class Anim
@@ -36,7 +36,7 @@ public static class Rpf9Anim
         public int Frames;        // total decoded frames
         public int Fps;
         public float Duration;
-        public List<Track> Tracks = new List<Track>();
+        public List<Track> Tracks = new();
         public string Error;      // decode failure (Tracks empty)
         public override string ToString() => Name;
     }
@@ -48,15 +48,15 @@ public static class Rpf9Anim
         public string Name;       // "pack:/x.clip"
         public uint Type;
         public float Duration;
-        public List<AnimRef> Anims = new List<AnimRef>();
+        public List<AnimRef> Anims = new();
         public override string ToString() => Name;
     }
 
     public class Dict
     {
         public string Name;
-        public List<Clip> Clips = new List<Clip>();
-        public List<Anim> Anims = new List<Anim>();
+        public List<Clip> Clips = new();
+        public List<Anim> Anims = new();
         public int Decoded, Failed;
     }
 
@@ -256,7 +256,7 @@ public static class Rpf9Anim
         int mw = 0;
         foreach (var w in widths) mw = Math.Max(mw, w);
         if (mw == 0) return outv;
-        if (mw > 57) Bad("curve delta width " + mw);
+        if (mw > 57) Bad($"curve delta width {mw}");
         // lane j = u32 words hw*4 + (i*8 + j)*4 for i in 0..L-1, bits LSB-first, back to back
         long laneBase = start + 4 * hw;
         long laneBits = 32 * L;
@@ -304,7 +304,7 @@ public static class Rpf9Anim
     class BlockTracks
     {
         public int NumFrames;
-        public Dictionary<int, double[][]> Tracks = new Dictionary<int, double[][]>(); // track -> [component][frame]
+        public Dictionary<int, double[][]> Tracks = new(); // track -> [component][frame]
     }
 
     static BlockTracks DecodeBlock(Res r, long blk)
@@ -374,7 +374,7 @@ public static class Rpf9Anim
             Put(e, v);
             o += 4 * ni;
         }
-        if (o != fo) Bad("channel data size " + (o - bas).ToString("x") + " != " + (fo - bas).ToString("x"));
+        if (o != fo) Bad($"channel data size {(o - bas):x} != {(fo - bas):x}");
         if (quant.Count > 0 || ind.Count > 0 || ent[3].Length > 0)
         {
             var raw = new List<double[]>();
@@ -395,7 +395,7 @@ public static class Rpf9Anim
                 for (int i = 0; i < quant.Count; i++)
                 {
                     int w = quant[i].Item2;
-                    if (w > 57) Bad("quantize width " + w);
+                    if (w > 57) Bad($"quantize width {w}");
                     qv[i][f] = Field(c, rs, re, pos, w) * quant[i].Item3 + quant[i].Item4;
                     pos += w;
                 }
@@ -616,14 +616,14 @@ public static class Rpf9Anim
 
     // ------------------------------------------------------------------ .zad (external animation dictionaries)
 
-    static readonly Dictionary<uint, string> TRACK_TYPES = new Dictionary<uint, string>
+    static readonly Dictionary<uint, string> TRACK_TYPES = new()
     {
         { 0x98e1750c, "boneRotation" }, { 0xf791a95f, "boneTranslation" }, { 0x7aaa9f60, "boneScale" },
         { 0x2deefadd, "genericControl" }, { 0x60d0644c, "firstPersonCameraWeight" }, { 0x6ddef121, "cameraTranslation" },
         { 0xf5c3a5b6, "genericTranslation" }, { 0x364d3bdb, "facialTranslation" }, { 0xd9ad1a74, "cameraRotation" },
         { 0x4a5a04f4, "cameraFieldOfView" }, { 0x40243fdf, "cameraFocusDistance" },
     };
-    static readonly Dictionary<uint, string> FORMATS = new Dictionary<uint, string> { { 0, "quat" }, { 2, "vec3" }, { 3, "vec2" }, { 4, "float" } };
+    static readonly Dictionary<uint, string> FORMATS = new() { { 0, "quat" }, { 2, "vec3" }, { 3, "vec2" }, { 4, "float" } };
 
     /// <summary>A .zad: a stand-alone animation dictionary (same header as a .zcd, but the atMap at +0x48 holds
     /// animations, keyed by joaat(anim name); +0x68 u32 joaat(dictionary name)). Cutscene time chunks: the sibling
@@ -655,7 +655,7 @@ public static class Rpf9Anim
         var r = new Res { C = Cpu(data, virtualSize) };
         var d = ReadAnimDictionary(data, virtualSize);
         var sb = new StringBuilder();
-        sb.AppendLine("Animation dictionary (.zad): " + d.Name + $"  (hash {r.U32(0x68):x8})");
+        sb.AppendLine($"Animation dictionary (.zad): {d.Name}  (hash {r.U32(0x68):x8})");
         sb.AppendLine($"{d.Anims.Count} animations ({d.Decoded} decoded, {d.Failed} failed)");
         sb.AppendLine("A cutscene time chunk: the sibling <name without -N>.zcd lists it as animation dictionary ref N and streams it in by time.");
         sb.AppendLine();
@@ -667,12 +667,12 @@ public static class Rpf9Anim
             sb.AppendLine($"{an.Name}");
             sb.AppendLine($"    {r.U16(a + 0x24)} frames @ {an.Fps} fps ({an.Duration:0.###} s), {nb} block(s) of <= {r.U16(a + 0x26) + 1} frames, largest block {r.U32(a + 0x48)} B");
             sb.AppendLine($"    flags {flags:x} (ref index {flags >> 16}{((flags & 0x10) != 0 ? ", root motion" : "")}), track set signature {r.U32(a + 0x2c):x8}");
-            if (an.Error != null) { sb.AppendLine("    DECODE FAILED: " + an.Error); continue; }
+            if (an.Error != null) { sb.AppendLine($"    DECODE FAILED: {an.Error}"); continue; }
             sb.AppendLine($"    tracks {an.Tracks.Count}, {an.Frames} decoded frames:");
             foreach (var g in an.Tracks.GroupBy(t => (t.Type, t.Format)).OrderByDescending(g => g.Count()))
             {
                 string tn = TRACK_TYPES.TryGetValue(g.Key.Type, out var s) ? s : g.Key.Type.ToString("x8");
-                string fn = FORMATS.TryGetValue(g.Key.Format, out var f) ? f : "fmt " + g.Key.Format;
+                string fn = FORMATS.TryGetValue(g.Key.Format, out var f) ? f : $"fmt {g.Key.Format}";
                 var ids = g.Select(t => t.Id == 0 ? "-" : (Rpf9Strings.Get(t.Id) ?? t.Id.ToString("x8"))).Take(8);
                 sb.AppendLine($"      {tn}/{fn} x{g.Count()}: {string.Join(", ", ids)}{(g.Count() > 8 ? ", ..." : "")}");
             }
@@ -684,7 +684,7 @@ public static class Rpf9Anim
     public static string Summary(Dict d)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("Clip dictionary: " + d.Name);
+        sb.AppendLine($"Clip dictionary: {d.Name}");
         sb.AppendLine($"{d.Clips.Count} clips, {d.Anims.Count} animations ({d.Decoded} decoded, {d.Failed} failed)");
         sb.AppendLine();
         foreach (var cl in d.Clips)
@@ -694,8 +694,8 @@ public static class Rpf9Anim
             {
                 var an = x.Anim;
                 int bones = an.Tracks.Count(t => t.Type == TrackBoneRotation || t.Type == TrackBoneTranslation || t.Type == TrackBoneScale);
-                sb.AppendLine($"    {an.Name}  {x.Start:0.###}-{x.End:0.###} s x{x.Rate:0.##}, {an.Frames} frames @ {an.Fps} fps, {an.Tracks.Count} tracks ({bones} bone)"
-                    + (an.Error != null ? "  DECODE FAILED: " + an.Error : ""));
+                sb.AppendLine(
+                    $"    {an.Name}  {x.Start:0.###}-{x.End:0.###} s x{x.Rate:0.##}, {an.Frames} frames @ {an.Fps} fps, {an.Tracks.Count} tracks ({bones} bone){(an.Error != null ? $"  DECODE FAILED: {an.Error}" : "")}");
             }
         }
         return sb.ToString();

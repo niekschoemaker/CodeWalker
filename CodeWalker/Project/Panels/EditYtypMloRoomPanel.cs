@@ -86,7 +86,7 @@ namespace CodeWalker.Project.Panels
                 TreeNode tn = ProjectForm.ProjectExplorer?.FindMloRoomTreeNode(CurrentRoom);
                 if (tn != null)
                 {
-                    tn.Text = CurrentRoom.Index.ToString() + ": " + CurrentRoom.RoomName;
+                    tn.Text = $"{CurrentRoom.Index}: {CurrentRoom.RoomName}";
                 }
 
                 UpdateFormTitle();

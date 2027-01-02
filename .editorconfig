@@ -7,3 +7,6 @@ resharper_string_literal_typo_highlighting = none
 [*.cs]
 # CS9216: A value of type 'System.Threading.Lock' converted to a different type will use likely unintended monitor-based locking in 'lock' statement
 dotnet_diagnostic.CS9216.severity = error
+
+# CS8509: The switch expression does not handle all possible values, such as a case of a union. It's also reported for other types, there is no separate warning for unions.
+dotnet_diagnostic.CS8509.severity = error

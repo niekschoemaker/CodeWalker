@@ -23,7 +23,8 @@ public class LodHierarchyPanelTests
         Assert.Equal(entities.ToHashSet(), graph.SelectedEntities.ToHashSet());
     }
 
-    private static void Click(EditYmapLodHierarchyPanel panel, string button) => ProjectWindow.Call(panel, button + "Button_Click", null, EventArgs.Empty);
+    private static void Click(EditYmapLodHierarchyPanel panel, string button) => ProjectWindow.Call(panel,
+        $"{button}Button_Click", null, EventArgs.Empty);
 
     private static int[] Parents(YmapFile ymap) => [.. ymap.AllEntities!.Select(e => e._CEntityDef.parentIndex)];
     private static uint[] ChildCounts(YmapFile ymap) => [.. ymap.AllEntities!.Select(e => e._CEntityDef.numChildren)];

@@ -15,7 +15,7 @@ namespace CodeWalker.World;
 public sealed class TimecycleMods
 {
 
-    public Dictionary<uint, TimecycleMod> Dict = new Dictionary<uint, TimecycleMod>();
+    public Dictionary<uint, TimecycleMod> Dict = new();
 
 
 
@@ -86,7 +86,7 @@ public sealed class TimecycleMod
     public int userFlags { get; set; }
 
     public TimecycleModValue[] Values { get; set; } = [];
-    public Dictionary<string, TimecycleModValue> Dict { get; set; } = new Dictionary<string, TimecycleModValue>();
+    public Dictionary<string, TimecycleModValue> Dict { get; set; } = new();
 
     public void Init(XmlNode node)
     {
@@ -117,7 +117,7 @@ public sealed class TimecycleMod
 
     public override string ToString()
     {
-        return name + " (" + numMods.ToString() + " mods, userFlags: " + userFlags.ToString() + ")";
+        return $"{name} ({numMods} mods, userFlags: {userFlags})";
     }
 }
 
@@ -145,6 +145,6 @@ public sealed class TimecycleModValue
 
     public override string ToString()
     {
-        return name + ": " + FloatUtil.ToString(value1) + ", " + FloatUtil.ToString(value2);
+        return $"{name}: {FloatUtil.ToString(value1)}, {FloatUtil.ToString(value2)}";
     }
 }

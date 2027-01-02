@@ -215,13 +215,13 @@ namespace CodeWalker.Project.Panels
                     var ytd = ProjectForm.GameFileCache.GetYtd(hash);
                     if (ytd == null)
                     {
-                        TextureDictHashLabel.Text = "# " + hash.ToString() + " (invalid)";
+                        TextureDictHashLabel.Text = $"# {hash} (invalid)";
                         ProjectForm.SetYtypHasChanged(true);
                         return;
                     }
                     ProjectForm.SetYtypHasChanged(true);
                 }
-                TextureDictHashLabel.Text = "# " + hash.ToString();
+                TextureDictHashLabel.Text = $"# {hash}";
             }
         }
 
@@ -260,13 +260,13 @@ namespace CodeWalker.Project.Panels
                     var ydd = ProjectForm.GameFileCache.GetYdd(hash);
                     if (ydd == null)
                     {
-                        DrawableDictHashLabel.Text = "# " + hash.ToString() + " (invalid)";
+                        DrawableDictHashLabel.Text = $"# {hash} (invalid)";
                         ProjectForm.SetYtypHasChanged(true);
                         return;
                     }
                     ProjectForm.SetYtypHasChanged(true);
                 }
-                DrawableDictHashLabel.Text = "# " + hash.ToString();
+                DrawableDictHashLabel.Text = $"# {hash}";
             }
         }
 
@@ -296,13 +296,13 @@ namespace CodeWalker.Project.Panels
                     var ybn = ProjectForm.GameFileCache.GetYbn(hash);
                     if (ybn == null)
                     {
-                        PhysicsDictHashLabel.Text = "# " + hash.ToString() + " (invalid)";
+                        PhysicsDictHashLabel.Text = $"# {hash} (invalid)";
                         ProjectForm.SetYtypHasChanged(true);
                         return;
                     }
                     ProjectForm.SetYtypHasChanged(true);
                 }
-                PhysicsDictHashLabel.Text = "# " + hash.ToString();
+                PhysicsDictHashLabel.Text = $"# {hash}";
             }
         }
 

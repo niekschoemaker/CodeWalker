@@ -138,6 +138,6 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return SystemPagesCount.ToString() + ", " + GraphicsPagesCount.ToString();
+        return $"{SystemPagesCount}, {GraphicsPagesCount}";
     }
 }

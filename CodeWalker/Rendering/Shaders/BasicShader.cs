@@ -181,7 +181,7 @@ namespace CodeWalker.Rendering
         Matrix3_s[] defaultBoneMatrices;
         bool defaultBoneMatricesBound = false;
 
-        private Dictionary<VertexType, ID3D11InputLayout> layouts = new Dictionary<VertexType, ID3D11InputLayout>();
+        private Dictionary<VertexType, ID3D11InputLayout> layouts = new();
 
         public BasicShader(ID3D11Device device)
         {

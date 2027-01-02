@@ -75,7 +75,7 @@ namespace CodeWalker.Forms
 
         private void UpdateFormTitle()
         {
-            Text = fileName + " - XML Editor - CodeWalker by dexyfex";
+            Text = $"{fileName} - XML Editor - CodeWalker by dexyfex";
         }
 
         private void UpdateTextBoxFromData()
@@ -159,7 +159,7 @@ namespace CodeWalker.Forms
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("There's something wrong with your XML document:\r\n" + ex.Message, "Unable to parse XML");
+                    MessageBox.Show($"There's something wrong with your XML document:\r\n{ex.Message}", "Unable to parse XML");
                     return;
                 }
                 if (SaveToRPF(xml))
@@ -237,13 +237,13 @@ namespace CodeWalker.Forms
 
                 modified = false;
 
-                StatusLabel.Text = "XML file saved successfully at " + DateTime.Now.ToString();
+                StatusLabel.Text = $"XML file saved successfully at {DateTime.Now}";
 
                 return true; //victory!
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Error saving file to RPF! The RPF archive may be corrupted...\r\n" + ex.ToString(), "Really Bad Error");
+                MessageBox.Show($"Error saving file to RPF! The RPF archive may be corrupted...\r\n{ex}", "Really Bad Error");
             }
 
             return false;

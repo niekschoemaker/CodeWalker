@@ -102,7 +102,7 @@ namespace CodeWalker.GameFiles;
 
 
 
-    public Dictionary<int, CutObject> ObjectsDict { get; set; } = new Dictionary<int, CutObject>();
+    public Dictionary<int, CutObject> ObjectsDict { get; set; } = new();
 
 
 
@@ -332,7 +332,7 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return UserData1.ToString() + ", " + UserData2.ToString();
+        return $"{UserData1}, {UserData2}";
     }
 }
 
@@ -350,7 +350,7 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return (Items?.Length ?? 0).ToString() + " items";
+        return $"{(Items?.Length ?? 0)} items";
     }
 }
 [TC(typeof(EXP))] public sealed class CutInt : CutBase
@@ -366,7 +366,7 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return Name.ToString() + ": " + Value.ToString();
+        return $"{Name}: {Value}";
     }
 }
 [TC(typeof(EXP))] public sealed class CutFloat : CutBase
@@ -382,7 +382,7 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return Name.ToString() + ": " + Value.ToString();
+        return $"{Name}: {Value}";
     }
 }
 [TC(typeof(EXP))] public sealed class CutString : CutBase
@@ -398,7 +398,7 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return Name.ToString() + ": " + Value.ToString();
+        return $"{Name}: {Value}";
     }
 }
 
@@ -456,7 +456,7 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return iObjectId.ToString() + ": " + base.ToString().Replace("CodeWalker.GameFiles.Cut", "");
+        return $"{iObjectId}: {base.ToString().Replace("CodeWalker.GameFiles.Cut", "")}";
     }
 }
 [TC(typeof(EXP))] public sealed class CutAssetManagerObject : CutObject  // rage__cutfAssetManagerObject
@@ -477,7 +477,7 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return base.ToString() + ": " + cName.ToString();
+        return $"{base.ToString()}: {cName}";
     }
 }
 [TC(typeof(EXP))] public sealed class CutCameraObject : CutNamedObject  // rage__cutfCameraObject
@@ -907,7 +907,7 @@ public enum CutEventType : int
 
     public override string ToString()
     {
-        return fTime.ToString("0.00") + " : " + iEventId.ToString();
+        return $"{fTime:0.00} : {iEventId}";
     }
 }
 [TC(typeof(EXP))] public sealed class CutObjectIdEvent : CutEvent  // rage__cutfObjectIdEvent

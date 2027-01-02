@@ -217,7 +217,7 @@ internal class Rpf9Inflater
     static readonly short[] DBase = { 1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577 };
     static readonly short[] DExt = { 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13 };
     static readonly byte[] Order = { 16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15 };
-    static readonly Huff FixedLit = new Huff(), FixedDist = new Huff();
+    static readonly Huff FixedLit = new(), FixedDist = new();
 
     static Rpf9Inflater()
     {
@@ -229,7 +229,7 @@ internal class Rpf9Inflater
         FixedDist.Build(d, 0, 30);
     }
 
-    private readonly Huff Lit = new Huff(), Dist = new Huff(), LenCode = new Huff();
+    private readonly Huff Lit = new(), Dist = new(), LenCode = new();
     private readonly byte[] Lens = new byte[320];
 
     private bool Codes(Huff lit, Huff dist)

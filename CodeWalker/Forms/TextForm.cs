@@ -108,7 +108,7 @@ namespace CodeWalker.Forms
 
         private void UpdateFormTitle()
         {
-            Text = fileName + " - " + fileType.ToString() + " Editor - CodeWalker by dexyfex";
+            Text = $"{fileName} - {fileType} Editor - CodeWalker by dexyfex";
         }
 
         private void UpdateTextBoxFromData()
@@ -271,7 +271,7 @@ namespace CodeWalker.Forms
             }
             else if (fileType == TextFileType.Nametable)
             {
-                if (!txt.EndsWith("\n")) txt = txt + "\n";
+                if (!txt.EndsWith("\n")) txt = $"{txt}\n";
                 txt = txt.Replace("\r", "");
                 var lines = txt.Split('\n');
                 foreach (var line in lines)
@@ -311,13 +311,13 @@ namespace CodeWalker.Forms
 
                 modified = false;
 
-                StatusLabel.Text = fileType.ToString() + " file saved successfully at " + DateTime.Now.ToString();
+                StatusLabel.Text = $"{fileType} file saved successfully at {DateTime.Now}";
 
                 return true; //victory!
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Error saving file to RPF! The RPF archive may be corrupted...\r\n" + ex.ToString(), "Really Bad Error");
+                MessageBox.Show($"Error saving file to RPF! The RPF archive may be corrupted...\r\n{ex}", "Really Bad Error");
             }
 
             return false;

@@ -87,19 +87,19 @@ namespace CodeWalker.Project.Panels
                 YnvProjectPathTextBox.Text = (Ynv != null) ? ProjectForm.CurrentProjectFile.GetRelativePath(Ynv.FilePath) : Ynv.FilePath;
                 YnvAreaIDXUpDown.Value = Ynv.CellX;
                 YnvAreaIDYUpDown.Value = Ynv.CellY;
-                YnvAreaIDInfoLabel.Text = "ID: " + Ynv.AreaID.ToString();
+                YnvAreaIDInfoLabel.Text = $"ID: {Ynv.AreaID}";
                 YnvAABBSizeTextBox.Text = FloatUtil.GetVector3String(nv.AABBSize);
                 YnvFlagsPolygonsCheckBox.Checked = nv.ContentFlags.HasFlag(NavMeshFlags.Polygons);
                 YnvFlagsPortalsCheckBox.Checked = nv.ContentFlags.HasFlag(NavMeshFlags.Portals);
                 YnvFlagsVehicleCheckBox.Checked = nv.ContentFlags.HasFlag(NavMeshFlags.Vehicle);
                 YnvFlagsUnknown8CheckBox.Checked = nv.ContentFlags.HasFlag(NavMeshFlags.Unknown8);
                 YnvFlagsUnknown16CheckBox.Checked = nv.ContentFlags.HasFlag(NavMeshFlags.Unknown16);
-                YnvVertexCountLabel.Text = "Vertex count: " + nv.VerticesCount.ToString();
-                YnvPolyCountLabel.Text = "Poly count: " + nv.PolysCount.ToString();
-                YnvPortalCountLabel.Text = "Portal count: " + nv.PortalsCount.ToString();
-                YnvPortalLinkCountLabel.Text = "Portal link count: " + nv.PortalLinksCount.ToString();
-                YnvPointCountLabel.Text = "Point count: " + nv.PointsCount.ToString();
-                YnvByteCountLabel.Text = "Byte count: " + nv.TotalBytes.ToString();
+                YnvVertexCountLabel.Text = $"Vertex count: {nv.VerticesCount}";
+                YnvPolyCountLabel.Text = $"Poly count: {nv.PolysCount}";
+                YnvPortalCountLabel.Text = $"Portal count: {nv.PortalsCount}";
+                YnvPortalLinkCountLabel.Text = $"Portal link count: {nv.PortalLinksCount}";
+                YnvPointCountLabel.Text = $"Point count: {nv.PointsCount}";
+                YnvByteCountLabel.Text = $"Byte count: {nv.TotalBytes}";
                 YnvVersionUnkHashTextBox.Text = nv.VersionUnk2.Hash.ToString();
                 YnvAdjAreaIDsTextBox.Text = GetAdjAreaIDsString(nv.AdjAreaIDs.Values);
                 populatingui = false;
@@ -146,7 +146,7 @@ namespace CodeWalker.Project.Panels
                 {
                     Ynv.AreaID = areaid;
                     //Ynv.Name = "nodes" + areaid.ToString() + ".ynd";
-                    YnvAreaIDInfoLabel.Text = "ID: " + areaid.ToString();
+                    YnvAreaIDInfoLabel.Text = $"ID: {areaid}";
                     ProjectForm.SetYnvHasChanged(true);
                 }
             }

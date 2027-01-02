@@ -34,9 +34,9 @@ public static class Rpf9SecMotion
     public class ParticleSet
     {
         public string Name;
-        public List<Particle> Particles = new List<Particle>();
-        public List<int[]> Edges = new List<int[]>();   // particle index pairs
-        public List<KeyValuePair<uint, byte[]>> NamedSets = new List<KeyValuePair<uint, byte[]>>(); // per-particle u8 masks
+        public List<Particle> Particles = new();
+        public List<int[]> Edges = new();   // particle index pairs
+        public List<KeyValuePair<uint, byte[]>> NamedSets = new(); // per-particle u8 masks
     }
 
     /// <summary>Type 5 angular spring.</summary>
@@ -59,19 +59,19 @@ public static class Rpf9SecMotion
     {
         public int Type;                 // 1 weapon dangles, 2 particle chains, 3 GPU, 4 single spring, 5 per-bone springs
         public uint Tag, Flags, LayoutFlags;
-        public List<ParticleSet> Sets = new List<ParticleSet>();          // type 2
+        public List<ParticleSet> Sets = new();          // type 2
         public int SkinMap0, SkinMap1;                                    // type 2 without a main set: vertex maps
-        public List<uint> Bones = new List<uint>();                       // type 1 dangle bones
-        public List<BoneLink> Links = new List<BoneLink>();               // type 1
-        public List<Spring> Springs = new List<Spring>();                 // type 4/5
-        public List<KeyValuePair<uint, ushort[]>> SpringKeys = new List<KeyValuePair<uint, ushort[]>>(); // type 5: key -> spring indices
+        public List<uint> Bones = new();                       // type 1 dangle bones
+        public List<BoneLink> Links = new();               // type 1
+        public List<Spring> Springs = new();                 // type 4/5
+        public List<KeyValuePair<uint, ushort[]>> SpringKeys = new(); // type 5: key -> spring indices
         public Vector3 BoundsMin, BoundsMax;                              // type 3
         public bool HasBounds;
         public int GpuCount, GpuStride;                                   // type 3
-        public List<uint> Hashes = new List<uint>();                      // type 3
-        public List<Vector4[]> Strands = new List<Vector4[]>();           // type 3: guide strand points (model space xyz, w = thickness)
+        public List<uint> Hashes = new();                      // type 3
+        public List<Vector4[]> Strands = new();           // type 3: guide strand points (model space xyz, w = thickness)
         public int[] StrandTriangles = new int[0];                        // type 3: strand index triples (the strands' root mesh)
-        public List<uint> StrandBones = new List<uint>();                 // type 3: bone tags in the descriptor
+        public List<uint> StrandBones = new();                 // type 3: bone tags in the descriptor
         public string StrandError;                                        // type 3: why the strand buffer wasn't decoded
 
         public static string TypeName(int t)
@@ -83,7 +83,7 @@ public static class Rpf9SecMotion
                 case 3: return "GPU simulated";
                 case 4: return "rotational spring";
                 case 5: return "per-bone springs";
-                default: return "unknown type " + t;
+                default: return $"unknown type {t}";
             }
         }
         public override string ToString() => TypeName(Type);
@@ -95,7 +95,7 @@ public static class Rpf9SecMotion
         public Reader(byte[] b) { B = b; }
         void Check(long o, int n)
         {
-            if (o < 0 || o + n > B.Length) throw new BadDataException("offset 0x" + o.ToString("x") + " outside the file");
+            if (o < 0 || o + n > B.Length) throw new BadDataException($"offset 0x{o:x} outside the file");
         }
         public byte U8(long o) { Check(o, 1); return B[o]; }
         public ushort U16(long o) { Check(o, 2); return BitConverter.ToUInt16(B, (int)o); }
@@ -110,8 +110,8 @@ public static class Rpf9SecMotion
             if (e == 31) return m == 0 ? s * float.PositiveInfinity : float.NaN;
             return s * (1 + m / 1024.0f) * (float)Math.Pow(2, e - 15);
         }
-        public Vector3 V3(long o) => new Vector3(F32(o), F32(o + 4), F32(o + 8));
-        public Vector4 V4(long o) => new Vector4(F32(o), F32(o + 4), F32(o + 8), F32(o + 12));
+        public Vector3 V3(long o) => new(F32(o), F32(o + 4), F32(o + 8));
+        public Vector4 V4(long o) => new(F32(o), F32(o + 4), F32(o + 8), F32(o + 12));
         /// <summary>Virtual pointer -> file offset, -1 for null or anything outside the virtual segment.</summary>
         public long Ptr(long o)
         {
@@ -179,7 +179,7 @@ public static class Rpf9SecMotion
             case 3: ReadType3(r, z); break;
             case 4: ReadType4(r, z); break;
             case 5: ReadType5(r, z); break;
-            default: throw new BadDataException("unknown secondary motion type " + z.Type);
+            default: throw new BadDataException($"unknown secondary motion type {z.Type}");
         }
         return z;
     }
@@ -439,7 +439,7 @@ public static class Rpf9SecMotion
             if (v < 0) continue;
             uint h = r.U32(v);
             int n = (int)((h >> 3) + (h & 7));
-            if (n > 4096) throw new BadDataException("implausible list length " + n);
+            if (n > 4096) throw new BadDataException($"implausible list length {n}");
             var list = new ulong[n];
             for (int i = 0; i < n; i++) list[i] = r.U64(v + 4 + 8L * i);
             res[key] = list;
@@ -450,7 +450,7 @@ public static class Rpf9SecMotion
     // ------------------------------------------------------------------ text
 
     static string F(float f) => f.ToString("0.####", CultureInfo.InvariantCulture);
-    static string F(Vector3 v) => "(" + F(v.X) + ", " + F(v.Y) + ", " + F(v.Z) + ")";
+    static string F(Vector3 v) => $"({F(v.X)}, {F(v.Y)}, {F(v.Z)})";
 
     /// <summary>Readable summary. boneName resolves a bone tag (null/unknown = hex).</summary>
     public static string Summary(Zsm z, Func<uint, string> boneName = null, IEnumerable<string> usedBy = null)
@@ -459,18 +459,18 @@ public static class Rpf9SecMotion
         {
             if (h == 0) return "-";
             var n = boneName?.Invoke(h);
-            return string.IsNullOrEmpty(n) ? "0x" + h.ToString("x8") : n;
+            return string.IsNullOrEmpty(n) ? $"0x{h:x8}" : n;
         }
         var sb = new StringBuilder();
-        sb.AppendLine("Secondary motion, type " + z.Type + ": " + Zsm.TypeName(z.Type));
-        sb.AppendLine("tag 0x" + z.Tag.ToString("x8") + ", flags 0x" + z.Flags.ToString("x8") + ", layout 0x" + z.LayoutFlags.ToString("x8"));
+        sb.AppendLine($"Secondary motion, type {z.Type}: {Zsm.TypeName(z.Type)}");
+        sb.AppendLine($"tag 0x{z.Tag:x8}, flags 0x{z.Flags:x8}, layout 0x{z.LayoutFlags:x8}");
         if (usedBy != null)
         {
             var u = usedBy.ToList();
             if (u.Count > 0)
             {
                 sb.AppendLine("used by:");
-                foreach (var s in u) sb.AppendLine("  " + s);
+                foreach (var s in u) sb.AppendLine($"  {s}");
             }
         }
         sb.AppendLine();
@@ -479,7 +479,7 @@ public static class Rpf9SecMotion
             case 2:
                 foreach (var set in z.Sets)
                 {
-                    sb.AppendLine(set.Name + ": " + set.Particles.Count + " particles, " + set.Edges.Count + " edges");
+                    sb.AppendLine($"{set.Name}: {set.Particles.Count} particles, {set.Edges.Count} edges");
                     var bones = new Dictionary<uint, int>();
                     foreach (var p in set.Particles)
                         for (int k = 0; k < 8; k++)
@@ -488,43 +488,47 @@ public static class Rpf9SecMotion
                     {
                         var mn = set.Particles[0].Position; var mx = mn;
                         foreach (var p in set.Particles) { mn = Vector3.Min(mn, p.Position); mx = Vector3.Max(mx, p.Position); }
-                        sb.AppendLine("  bounds " + F(mn) + " - " + F(mx));
+                        sb.AppendLine($"  bounds {F(mn)} - {F(mx)}");
                     }
-                    sb.AppendLine("  skinned to " + bones.Count + " bones: " + string.Join(", ", bones.OrderByDescending(kv => kv.Value).Take(12).Select(kv => B(kv.Key) + " x" + kv.Value)) + (bones.Count > 12 ? ", ..." : ""));
+                    sb.AppendLine(
+                        $"  skinned to {bones.Count} bones: {string.Join(", ", bones.OrderByDescending(kv => kv.Value).Take(12).Select(kv => $"{B(kv.Key)} x{kv.Value}"))}{(bones.Count > 12 ? ", ..." : "")}");
                     if (set.NamedSets.Count > 0)
-                        sb.AppendLine("  per-particle masks: " + string.Join(", ", set.NamedSets.Select(kv => NamedSetName(kv.Key))));
+                        sb.AppendLine(
+                            $"  per-particle masks: {string.Join(", ", set.NamedSets.Select(kv => NamedSetName(kv.Key)))}");
                     sb.AppendLine("  particles (x, y, z, w; bone:weight):");
                     for (int i = 0; i < set.Particles.Count; i++)
                     {
                         var p = set.Particles[i];
                         var bw = new List<string>();
-                        for (int k = 0; k < 8; k++) if (p.Weights[k] != 0) bw.Add(B(p.Bones[k]) + ":" + p.Weights[k]);
-                        sb.AppendLine("    " + i + ": " + F(p.Position) + " " + F(p.W) + "  " + string.Join(" ", bw));
+                        for (int k = 0; k < 8; k++) if (p.Weights[k] != 0) bw.Add($"{B(p.Bones[k])}:{p.Weights[k]}");
+                        sb.AppendLine($"    {i}: {F(p.Position)} {F(p.W)}  {string.Join(" ", bw)}");
                     }
                     sb.AppendLine();
                 }
-                if (z.SkinMap0 + z.SkinMap1 > 0) sb.AppendLine("vertex maps: " + z.SkinMap0 + " + " + z.SkinMap1 + " barycentric entries");
+                if (z.SkinMap0 + z.SkinMap1 > 0) sb.AppendLine(
+                    $"vertex maps: {z.SkinMap0} + {z.SkinMap1} barycentric entries");
                 break;
             case 1:
-                sb.AppendLine("dangle bones: " + string.Join(", ", z.Bones.Select(B)));
-                foreach (var l in z.Links) sb.AppendLine("  " + l.Kind + ": " + B(l.BoneA) + " -> " + B(l.BoneB));
+                sb.AppendLine($"dangle bones: {string.Join(", ", z.Bones.Select(B))}");
+                foreach (var l in z.Links) sb.AppendLine($"  {l.Kind}: {B(l.BoneA)} -> {B(l.BoneB)}");
                 break;
             case 3:
-                if (z.HasBounds) sb.AppendLine("bounds " + F(z.BoundsMin) + " - " + F(z.BoundsMax));
-                sb.AppendLine("GPU buffer: " + z.GpuCount + " x " + z.GpuStride + " bytes");
-                if (z.StrandBones.Count > 0) sb.AppendLine("bones: " + string.Join(", ", z.StrandBones.Select(B)));
-                sb.AppendLine("hashes: " + string.Join(", ", z.Hashes.Select(B)));
-                if (z.StrandError != null) { sb.AppendLine("strands: " + z.StrandError); break; }
+                if (z.HasBounds) sb.AppendLine($"bounds {F(z.BoundsMin)} - {F(z.BoundsMax)}");
+                sb.AppendLine($"GPU buffer: {z.GpuCount} x {z.GpuStride} bytes");
+                if (z.StrandBones.Count > 0) sb.AppendLine($"bones: {string.Join(", ", z.StrandBones.Select(B))}");
+                sb.AppendLine($"hashes: {string.Join(", ", z.Hashes.Select(B))}");
+                if (z.StrandError != null) { sb.AppendLine($"strands: {z.StrandError}"); break; }
                 int np = z.Strands.Count > 0 ? z.Strands[0].Length : 0;
-                sb.AppendLine("strands: " + z.Strands.Count + " guide strands x " + np + " points, " + z.StrandTriangles.Length / 3 + " root triangles");
+                sb.AppendLine(
+                    $"strands: {z.Strands.Count} guide strands x {np} points, {z.StrandTriangles.Length / 3} root triangles");
                 sb.AppendLine("  points (x, y, z, thickness):");
                 for (int s = 0; s < z.Strands.Count; s++)
                 {
                     var pts = z.Strands[s];
                     float len = 0;
                     for (int k = 1; k < pts.Length; k++) len += (new Vector3(pts[k].X, pts[k].Y, pts[k].Z) - new Vector3(pts[k - 1].X, pts[k - 1].Y, pts[k - 1].Z)).Length();
-                    sb.AppendLine("  strand " + s + ", length " + F(len) + ":");
-                    foreach (var v in pts) sb.AppendLine("    " + F(new Vector3(v.X, v.Y, v.Z)) + " " + F(v.W));
+                    sb.AppendLine($"  strand {s}, length {F(len)}:");
+                    foreach (var v in pts) sb.AppendLine($"    {F(new Vector3(v.X, v.Y, v.Z))} {F(v.W)}");
                 }
                 break;
             case 4:
@@ -532,9 +536,11 @@ public static class Rpf9SecMotion
                 for (int i = 0; i < z.Springs.Count; i++)
                 {
                     var s = z.Springs[i];
-                    sb.AppendLine("spring " + i + ": offset " + F(new Vector3(s.Offset.X, s.Offset.Y, s.Offset.Z)) + ", rotation (" + F(s.Rotation.X) + ", " + F(s.Rotation.Y) + ", " + F(s.Rotation.Z) + ", " + F(s.Rotation.W) + "), extent " + F(s.Extent) + ", mode " + s.Mode + ", flags " + s.Flags);
+                    sb.AppendLine(
+                        $"spring {i}: offset {F(new Vector3(s.Offset.X, s.Offset.Y, s.Offset.Z))}, rotation ({F(s.Rotation.X)}, {F(s.Rotation.Y)}, {F(s.Rotation.Z)}, {F(s.Rotation.W)}), extent {F(s.Extent)}, mode {s.Mode}, flags {s.Flags}");
                 }
-                foreach (var kv in z.SpringKeys) sb.AppendLine("key " + B(kv.Key) + ": springs " + string.Join(", ", kv.Value));
+                foreach (var kv in z.SpringKeys) sb.AppendLine(
+                    $"key {B(kv.Key)}: springs {string.Join(", ", kv.Value)}");
                 break;
         }
         return sb.ToString();
@@ -546,7 +552,7 @@ public static class Rpf9SecMotion
         {
             case 0xe4df46d5: return "default";
             case 0xe3da9c8b: return "legacy";
-            default: return "0x" + h.ToString("x8");
+            default: return $"0x{h:x8}";
         }
     }
 }

@@ -63,7 +63,7 @@ namespace CodeWalker.Utils
                 var str = "Text Input - CodeWalker by dexyfex";
                 if (!string.IsNullOrEmpty(_TitleText))
                 {
-                    Text = _TitleText + " - " + str;
+                    Text = $"{_TitleText} - {str}";
                 }
                 else
                 {

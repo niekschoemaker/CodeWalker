@@ -2,7 +2,10 @@
   "profiles": {
     "CodeWalker": {
       "commandName": "Project",
-      "workingDirectory": ".."
+      "workingDirectory": "..",
+      "environmentVariables": {
+        "CODEWALKER_CHECK_CROSS_THREAD_CALLS": "1"
+      }
     }
   }
 }

@@ -166,9 +166,9 @@ public sealed class MetaXml : MetaXmlBase
     public static string GetXml(YmtFile ymt, out string filename)
     {
         var fn = (ymt?.RpfFileEntry?.Name) ?? "";
-        if (ymt.Meta != null) { filename = fn + ".xml"; return GetXml(ymt.Meta); }
-        else if (ymt.Pso != null) { filename = fn + ".pso.xml"; return PsoXml.GetXml(ymt.Pso); }
-        else if (ymt.Rbf != null) { filename = fn + ".rbf.xml"; return RbfXml.GetXml(ymt.Rbf); }
+        if (ymt.Meta != null) { filename = $"{fn}.xml"; return GetXml(ymt.Meta); }
+        else if (ymt.Pso != null) { filename = $"{fn}.pso.xml"; return PsoXml.GetXml(ymt.Pso); }
+        else if (ymt.Rbf != null) { filename = $"{fn}.rbf.xml"; return RbfXml.GetXml(ymt.Rbf); }
         filename = string.Empty;
         return string.Empty;
     }
@@ -177,15 +177,15 @@ public sealed class MetaXml : MetaXmlBase
         var fn = (ymf?.FileEntry?.Name) ?? "";
         if (ymf.Meta != null)
         {
-            filename = fn + ".xml"; return GetXml(ymf.Meta);
+            filename = $"{fn}.xml"; return GetXml(ymf.Meta);
         }
         else if (ymf.Pso != null)
         {
-            filename = fn + ".pso.xml"; return PsoXml.GetXml(ymf.Pso);
+            filename = $"{fn}.pso.xml"; return PsoXml.GetXml(ymf.Pso);
         }
         else if (ymf.Rbf != null)
         {
-            filename = fn + ".rbf.xml"; return RbfXml.GetXml(ymf.Rbf);
+            filename = $"{fn}.rbf.xml"; return RbfXml.GetXml(ymf.Rbf);
         }
         filename = string.Empty;
         return string.Empty;
@@ -195,17 +195,17 @@ public sealed class MetaXml : MetaXmlBase
         var fn = (ymap?.RpfFileEntry?.Name) ?? "";
         if (ymap.Meta != null)
         {
-            filename = fn + ".xml";
+            filename = $"{fn}.xml";
             return GetXml(ymap.Meta);
         }
         else if (ymap.Pso != null)
         {
-            filename = fn + ".pso.xml";
+            filename = $"{fn}.pso.xml";
             return PsoXml.GetXml(ymap.Pso);
         }
         else if (ymap.Rbf != null)
         {
-            filename = fn + ".rbf.xml";
+            filename = $"{fn}.rbf.xml";
             return RbfXml.GetXml(ymap.Rbf);
         }
 
@@ -217,17 +217,17 @@ public sealed class MetaXml : MetaXmlBase
         var fn = (ytyp?.RpfFileEntry?.Name) ?? "";
         if (ytyp.Meta is { } ytypMeta)
         {
-            filename = fn + ".xml";
+            filename = $"{fn}.xml";
             return GetXml(ytypMeta);
         }
         else if (ytyp.Pso is { } ytypPso)
         {
-            filename = fn + ".pso.xml";
+            filename = $"{fn}.pso.xml";
             return PsoXml.GetXml(ytypPso);
         }
         else if (ytyp.Rbf is { } ytypRbf)
         {
-            filename = fn + ".rbf.xml";
+            filename = $"{fn}.rbf.xml";
             return RbfXml.GetXml(ytypRbf);
         }
 
@@ -237,141 +237,141 @@ public sealed class MetaXml : MetaXmlBase
     public static string GetXml(JPsoFile pso, out string filename)
     {
         var fn = (pso?.FileEntry?.Name) ?? "";
-        if (pso.Pso is { } psoPso) { filename = fn + ".pso.xml"; return PsoXml.GetXml(psoPso); }
+        if (pso.Pso is { } psoPso) { filename = $"{fn}.pso.xml"; return PsoXml.GetXml(psoPso); }
         filename = string.Empty;
         return string.Empty;
     }
     public static string GetXml(CutFile cut, out string filename)
     {
         var fn = (cut?.FileEntry?.Name) ?? "";
-        if (cut.Pso != null) { filename = fn + ".pso.xml"; return PsoXml.GetXml(cut.Pso); }
+        if (cut.Pso != null) { filename = $"{fn}.pso.xml"; return PsoXml.GetXml(cut.Pso); }
         filename = string.Empty;
         return string.Empty;
     }
     public static string GetXml(RelFile rel, out string filename)
     {
         var fn = (rel?.RpfFileEntry?.Name) ?? "";
-        filename = fn + ".xml";
+        filename = $"{fn}.xml";
         return RelXml.GetXml(rel);
     }
     public static string GetXml(YndFile ynd, out string filename)
     {
         var fn = (ynd?.RpfFileEntry?.Name) ?? "";
-        filename = fn + ".xml";
+        filename = $"{fn}.xml";
         return YndXml.GetXml(ynd);
     }
     public static string GetXml(YnvFile ynv, out string filename)
     {
         var fn = (ynv?.RpfFileEntry?.Name) ?? "";
-        filename = fn + ".xml";
+        filename = $"{fn}.xml";
         return YnvXml.GetXml(ynv);
     }
     public static string GetXml(YcdFile ycd, out string filename)
     {
         var fn = (ycd?.RpfFileEntry?.Name) ?? "";
-        filename = fn + ".xml";
+        filename = $"{fn}.xml";
         return YcdXml.GetXml(ycd);
     }
     public static string GetXml(YbnFile ybn, out string filename)
     {
         var fn = (ybn?.RpfFileEntry?.Name) ?? "";
-        filename = fn + ".xml";
+        filename = $"{fn}.xml";
         return YbnXml.GetXml(ybn);
     }
     public static string GetXml(YtdFile ytd, out string filename, string outputfolder)
     {
         var fn = (ytd?.Name) ?? "";
-        filename = fn + ".xml";
+        filename = $"{fn}.xml";
         return YtdXml.GetXml(ytd, outputfolder);
     }
     public static string GetXml(YdrFile ydr, out string filename, string outputfolder)
     {
         var fn = (ydr?.Name) ?? "";
-        filename = fn + ".xml";
+        filename = $"{fn}.xml";
         return YdrXml.GetXml(ydr, outputfolder);
     }
     public static string GetXml(YddFile ydd, out string filename, string outputfolder)
     {
         var fn = (ydd?.Name) ?? "";
-        filename = fn + ".xml";
+        filename = $"{fn}.xml";
         return YddXml.GetXml(ydd, outputfolder);
     }
     public static string GetXml(YftFile yft, out string filename, string outputfolder)
     {
         var fn = (yft?.Name) ?? "";
-        filename = fn + ".xml";
+        filename = $"{fn}.xml";
         return YftXml.GetXml(yft, outputfolder);
     }
     public static string GetXml(YptFile ypt, out string filename, string outputfolder)
     {
         var fn = (ypt?.Name) ?? "";
-        filename = fn + ".xml";
+        filename = $"{fn}.xml";
         return YptXml.GetXml(ypt, outputfolder);
     }
     public static string GetXml(YldFile yld, out string filename)
     {
         var fn = (yld?.Name) ?? "";
-        filename = fn + ".xml";
+        filename = $"{fn}.xml";
         return YldXml.GetXml(yld);
     }
     public static string GetXml(YedFile yed, out string filename)
     {
         var fn = (yed?.Name) ?? "";
-        filename = fn + ".xml";
+        filename = $"{fn}.xml";
         return YedXml.GetXml(yed);
     }
     public static string GetXml(YwrFile ywr, out string filename)
     {
         var fn = (ywr?.Name) ?? "";
-        filename = fn + ".xml";
+        filename = $"{fn}.xml";
         return YwrXml.GetXml(ywr);
     }
     public static string GetXml(YvrFile yvr, out string filename)
     {
         var fn = (yvr?.Name) ?? "";
-        filename = fn + ".xml";
+        filename = $"{fn}.xml";
         return YvrXml.GetXml(yvr);
     }
     public static string GetXml(YpdbFile ypdb, out string filename)
     {
         var fn = (ypdb?.Name) ?? "";
-        filename = fn + ".xml";
+        filename = $"{fn}.xml";
         return YpdbXml.GetXml(ypdb);
     }
     public static string GetXml(YfdFile yfd, out string filename)
     {
         var fn = (yfd?.Name) ?? "";
-        filename = fn + ".xml";
+        filename = $"{fn}.xml";
         return YfdXml.GetXml(yfd);
     }
     public static string GetXml(AwcFile awc, out string filename, string outputfolder)
     {
         var fn = (awc?.Name) ?? "";
-        filename = fn + ".xml";
+        filename = $"{fn}.xml";
         return AwcXml.GetXml(awc, outputfolder);
     }
     public static string GetXml(FxcFile fxc, out string filename, string outputfolder)
     {
         var fn = (fxc?.Name) ?? "";
-        filename = fn + ".xml";
+        filename = $"{fn}.xml";
         return FxcXml.GetXml(fxc, outputfolder);
     }
     public static string GetXml(CacheDatFile cdf, out string filename, string outputfolder)
     {
         var fn = (cdf?.FileEntry?.Name) ?? "";
-        filename = fn + ".xml";
+        filename = $"{fn}.xml";
         return CacheDatXml.GetXml(cdf);
     }
     public static string GetXml(HeightmapFile hmf, out string filename, string outputfolder)
     {
         var fn = (hmf?.Name) ?? "";
-        filename = fn + ".xml";
+        filename = $"{fn}.xml";
         return HmapXml.GetXml(hmf);
     }
     public static string GetXml(MrfFile mrf, out string filename, string outputfolder)
     {
         var fn = (mrf?.Name) ?? "";
-        filename = fn + ".xml";
+        filename = $"{fn}.xml";
         return MrfXml.GetXml(mrf);
     }
     
@@ -410,12 +410,12 @@ public sealed class MetaXml : MetaXmlBase
         var structInfo = cont.GetStructureInfo(structName);
         if (structInfo == null)
         {
-            ErrorXml(sb, indent, "Couldn't find structure info " + name + "!");
+            ErrorXml(sb, indent, $"Couldn't find structure info {name}!");
             return;
         }
         if (structInfo.Entries == null)
         {
-            ErrorXml(sb, indent, "Couldn't find structure info entries for " + name + "!");
+            ErrorXml(sb, indent, $"Couldn't find structure info entries for {name}!");
             return;
         }
 
@@ -429,7 +429,7 @@ public sealed class MetaXml : MetaXmlBase
                 OpenTag(sb, indent, "Item", true, metaName);
                 break;
             case XmlTagMode.ItemAndType:
-                OpenTag(sb, indent, "Item type=\"" + name + "\"", true, metaName);
+                OpenTag(sb, indent, $"Item type=\"{name}\"", true, metaName);
                 break;
         }
 
@@ -449,7 +449,7 @@ public sealed class MetaXml : MetaXmlBase
             switch (entry.DataType)
             {
                 default:
-                    ErrorXml(sb, cind, ename + ": Unexpected entry DataType: " + entry.DataType.ToString());
+                    ErrorXml(sb, cind, $"{ename}: Unexpected entry DataType: {entry.DataType}");
                     break;
                 case MetaStructureEntryDataType.Array:
 
@@ -567,7 +567,7 @@ public sealed class MetaXml : MetaXmlBase
                             ValueTag(sb, cind, ename, uintVal.ToString());
                             break;
                         case MetaName.color:
-                            ValueTag(sb, cind, ename, "0x" + uintVal.ToString("X").PadLeft(8, '0'));
+                            ValueTag(sb, cind, ename, $"0x{uintVal.ToString("X").PadLeft(8, '0')}");
                             break;
                     }
 
@@ -600,14 +600,14 @@ public sealed class MetaXml : MetaXmlBase
         switch (arrEntry.DataType)
         {
             default:
-                ErrorXml(sb, indent, ename + ": Unexpected array entry DataType: " + arrEntry.DataType.ToString());
+                ErrorXml(sb, indent, $"{ename}: Unexpected array entry DataType: {arrEntry.DataType}");
                 break;
             case MetaStructureEntryDataType.Structure:
                 var arrStruc = MetaTypes.ConvertData<Array_Structure>(data, eoffset);
                 var aBlockId = (int)arrStruc.PointerDataId;
                 var aOffset = (int)arrStruc.PointerDataOffset;
                 aCount = arrStruc.Count1;
-                arrTag += " itemType=\"" + HashString(arrEntry.ReferenceKey) + "\"";
+                arrTag += $" itemType=\"{HashString(arrEntry.ReferenceKey)}\"";
                 if (aCount > 0)
                 {
                     OpenTag(sb, indent, arrTag);
@@ -826,8 +826,8 @@ public sealed class MetaXml : MetaXmlBase
     {
         public Meta Meta { get; set; }
 
-        Dictionary<MetaName, MetaStructureInfo> structInfos = new Dictionary<MetaName, MetaStructureInfo>();
-        Dictionary<MetaName, MetaEnumInfo> enumInfos = new Dictionary<MetaName, MetaEnumInfo>();
+        Dictionary<MetaName, MetaStructureInfo> structInfos = new();
+        Dictionary<MetaName, MetaEnumInfo> enumInfos = new();
 
         public MetaCont(Meta meta)
         {
@@ -890,7 +890,7 @@ public sealed class PsoXml : MetaXmlBase
         var block = cont.Pso.GetBlock(blockId);
         if (block == null)
         {
-            ErrorXml(sb, indent, "Couldn't find block " + blockId + "!");
+            ErrorXml(sb, indent, $"Couldn't find block {blockId}!");
             return;
         }
 
@@ -916,12 +916,12 @@ public sealed class PsoXml : MetaXmlBase
         }
         if (structInfo == null)
         {
-            ErrorXml(sb, indent, "Couldn't find structure info " + name + "!");
+            ErrorXml(sb, indent, $"Couldn't find structure info {name}!");
             return;
         }
         if (structInfo.Entries == null)
         {
-            ErrorXml(sb, indent, "Couldn't find structure info entries for " + name + "!");
+            ErrorXml(sb, indent, $"Couldn't find structure info entries for {name}!");
             return;
         }
 
@@ -934,7 +934,7 @@ public sealed class PsoXml : MetaXmlBase
                 OpenTag(sb, indent, "Item");
                 break;
             case XmlTagMode.ItemAndType:
-                OpenTag(sb, indent, "Item type=\"" + name + "\"");
+                OpenTag(sb, indent, $"Item type=\"{name}\"");
                 break;
         }
 
@@ -952,7 +952,7 @@ public sealed class PsoXml : MetaXmlBase
             switch (entry.Type)
             {
                 default:
-                    ErrorXml(sb, cind, ename + ": Unexpected entry DataType: " + entry.Type.ToString());
+                    ErrorXml(sb, cind, $"{ename}: Unexpected entry DataType: {entry.Type}");
                     break;
                 case PsoDataType.Array:
 
@@ -978,7 +978,7 @@ public sealed class PsoXml : MetaXmlBase
                     switch (entry.Unk_5h)
                     {
                         default:
-                            ErrorXml(sb, cind, ename + ": Unexpected Enum subtype: " + entry.Unk_5h.ToString());
+                            ErrorXml(sb, cind, $"{ename}: Unexpected Enum subtype: {entry.Unk_5h}");
                             break;
                         case 0: //int enum
                             var intEVal = MetaTypes.SwapBytes(BitConverter.ToInt32(data, eoffset));
@@ -1009,7 +1009,7 @@ public sealed class PsoXml : MetaXmlBase
                     switch (entry.Unk_5h)
                     {
                         default:
-                            ErrorXml(sb, cind, ename + ": Unexpected Flags subtype: " + entry.Unk_5h.ToString());
+                            ErrorXml(sb, cind, $"{ename}: Unexpected Flags subtype: {entry.Unk_5h}");
                             break;
                         case 0: //int flags
                             flagsVal = MetaTypes.SwapBytes(BitConverter.ToUInt32(data, eoffset));
@@ -1052,23 +1052,28 @@ public sealed class PsoXml : MetaXmlBase
                     break;
                 case PsoDataType.Float2:
                     var v2 = MetaTypes.SwapBytes(MetaTypes.ConvertData<Vector2>(data, eoffset));
-                    SelfClosingTag(sb, cind, ename + " x=\"" + FloatUtil.ToString(v2.X) + "\" y=\"" + FloatUtil.ToString(v2.Y) + "\"");
+                    SelfClosingTag(sb, cind,
+                        $"{ename} x=\"{FloatUtil.ToString(v2.X)}\" y=\"{FloatUtil.ToString(v2.Y)}\"");
                     break;
                 case PsoDataType.Float3:
                     var v3 = MetaTypes.SwapBytes(MetaTypes.ConvertData<Vector3>(data, eoffset));
-                    SelfClosingTag(sb, cind, ename + " x=\"" + FloatUtil.ToString(v3.X) + "\" y=\"" + FloatUtil.ToString(v3.Y) + "\" z=\"" + FloatUtil.ToString(v3.Z) + "\"");
+                    SelfClosingTag(sb, cind,
+                        $"{ename} x=\"{FloatUtil.ToString(v3.X)}\" y=\"{FloatUtil.ToString(v3.Y)}\" z=\"{FloatUtil.ToString(v3.Z)}\"");
                     break;
                 case PsoDataType.Float3a: //TODO: check this!
                     var v3a = MetaTypes.SwapBytes(MetaTypes.ConvertData<Vector3>(data, eoffset));
-                    SelfClosingTag(sb, cind, ename + " x=\"" + FloatUtil.ToString(v3a.X) + "\" y=\"" + FloatUtil.ToString(v3a.Y) + "\" z=\"" + FloatUtil.ToString(v3a.Z) + "\"");
+                    SelfClosingTag(sb, cind,
+                        $"{ename} x=\"{FloatUtil.ToString(v3a.X)}\" y=\"{FloatUtil.ToString(v3a.Y)}\" z=\"{FloatUtil.ToString(v3a.Z)}\"");
                     break;
                 case PsoDataType.Float4a: //TODO: check this! //...why are there 3 different types of float3?
                     var v3b = MetaTypes.SwapBytes(MetaTypes.ConvertData<Vector3>(data, eoffset));
-                    SelfClosingTag(sb, cind, ename + " x=\"" + FloatUtil.ToString(v3b.X) + "\" y=\"" + FloatUtil.ToString(v3b.Y) + "\" z=\"" + FloatUtil.ToString(v3b.Z) + "\"");
+                    SelfClosingTag(sb, cind,
+                        $"{ename} x=\"{FloatUtil.ToString(v3b.X)}\" y=\"{FloatUtil.ToString(v3b.Y)}\" z=\"{FloatUtil.ToString(v3b.Z)}\"");
                     break;
                 case PsoDataType.Float4:
                     var v4 = MetaTypes.SwapBytes(MetaTypes.ConvertData<Vector4>(data, eoffset));
-                    SelfClosingTag(sb, cind, ename + " x=\"" + FloatUtil.ToString(v4.X) + "\" y=\"" + FloatUtil.ToString(v4.Y) + "\" z=\"" + FloatUtil.ToString(v4.Z) + "\" w=\"" + FloatUtil.ToString(v4.W) + "\"");
+                    SelfClosingTag(sb, cind,
+                        $"{ename} x=\"{FloatUtil.ToString(v4.X)}\" y=\"{FloatUtil.ToString(v4.Y)}\" z=\"{FloatUtil.ToString(v4.Z)}\" w=\"{FloatUtil.ToString(v4.W)}\"");
                     break;
                 case PsoDataType.SInt: //TODO: convert hashes?
                     var int5Val = MetaTypes.SwapBytes(BitConverter.ToInt32(data, eoffset));
@@ -1078,7 +1083,7 @@ public sealed class PsoXml : MetaXmlBase
                     switch (entry.Unk_5h)
                     {
                         default:
-                            ErrorXml(sb, cind, ename + ": Unexpected Integer subtype: " + entry.Unk_5h.ToString());
+                            ErrorXml(sb, cind, $"{ename}: Unexpected Integer subtype: {entry.Unk_5h}");
                             break;
                         case 0: //signed int (? flags?)
                             var int6aVal = MetaTypes.SwapBytes(BitConverter.ToInt32(data, eoffset));
@@ -1087,7 +1092,7 @@ public sealed class PsoXml : MetaXmlBase
                         case 1: //unsigned int
                             var int6bVal = MetaTypes.SwapBytes(BitConverter.ToUInt32(data, eoffset));
                             //ValueTag(sb, cind, ename, int6bVal.ToString());
-                            ValueTag(sb, cind, ename, "0x" + int6bVal.ToString("X").PadLeft(8, '0'));
+                            ValueTag(sb, cind, ename, $"0x{int6bVal.ToString("X").PadLeft(8, '0')}");
                             break;
                     }
                     break;
@@ -1127,7 +1132,7 @@ public sealed class PsoXml : MetaXmlBase
                     switch (entry.Unk_5h)
                     {
                         default:
-                            ErrorXml(sb, cind, ename + ": Unexpected Structure subtype: " + entry.Unk_5h.ToString());
+                            ErrorXml(sb, cind, $"{ename}: Unexpected Structure subtype: {entry.Unk_5h}");
                             break;
                         case 0: //default structure
                             OpenTag(sb, cind, ename);
@@ -1151,7 +1156,7 @@ public sealed class PsoXml : MetaXmlBase
                             if (pbok)
                             {
                                 var typename = HashString(cont.Pso.GetBlock(pbid).NameHash);
-                                OpenTag(sb, cind, ename + " type=\"" + typename + "\"");
+                                OpenTag(sb, cind, $"{ename} type=\"{typename}\"");
                                 WriteNode(sb, cind, cont, ptrVal.BlockID, (int)ptrVal.ItemOffset, XmlTagMode.None, (MetaName)entry.ReferenceKey);
                                 CloseTag(sb, cind, ename);
                             }
@@ -1205,7 +1210,7 @@ public sealed class PsoXml : MetaXmlBase
         PsoStructureEntryInfo arrEntry = estruct.GetEntry((int)arrEntInd);
         if (arrEntry == null)
         {
-            ErrorXml(sb, indent, "ARRAYINFO not found for " + ename + "!");
+            ErrorXml(sb, indent, $"ARRAYINFO not found for {ename}!");
             return;
         }
 
@@ -1215,7 +1220,7 @@ public sealed class PsoXml : MetaXmlBase
         switch (entry.Unk_5h)
         {
             default:
-                ErrorXml(sb, indent, ename + ": WIP! Unsupported Array subtype: " + entry.Unk_5h.ToString());
+                ErrorXml(sb, indent, $"{ename}: WIP! Unsupported Array subtype: {entry.Unk_5h}");
                 break;
             case 0: //Array_Structure
                 arrStruc = MetaTypes.ConvertData<Array_Structure>(data, eoffset);
@@ -1260,7 +1265,7 @@ public sealed class PsoXml : MetaXmlBase
         switch (arrEntry.Type)
         {
             default:
-                ErrorXml(sb, indent, ename + ": WIP! Unsupported array entry DataType: " + arrEntry.Type.ToString());
+                ErrorXml(sb, indent, $"{ename}: WIP! Unsupported array entry DataType: {arrEntry.Type}");
                 break;
             case PsoDataType.Array:
                 var rk0 = (entry.ReferenceKey >> 16) & 0x0000FFFF;
@@ -1318,21 +1323,22 @@ public sealed class PsoXml : MetaXmlBase
                     default:
                         break;
                 }
-                arrTag += " itemType=\"" + HashString((MetaName)arrEntry.ReferenceKey) + "\"";
+                arrTag += $" itemType=\"{HashString((MetaName)arrEntry.ReferenceKey)}\"";
                 if (aCount > 0)
                 {
                     var aBlock = cont.Pso.GetBlock(aBlockId);
                     var atyp = cont.GetStructureInfo((MetaName)arrEntry.ReferenceKey);
                     if (aBlock == null)
                     {
-                        ErrorXml(sb, indent, ename + ": Array block not found: " + aBlockId.ToString());
+                        ErrorXml(sb, indent, $"{ename}: Array block not found: {aBlockId}");
                     }
                     else if (aBlock.NameHash != (MetaName)MetaTypeName.PsoPOINTER)
                     {
                         OpenTag(sb, indent, arrTag);
                         if (atyp == null)
                         {
-                            ErrorXml(sb, indent, ename + ": Array type not found: " + HashString((MetaHash)arrEntry.ReferenceKey));
+                            ErrorXml(sb, indent,
+                                $"{ename}: Array type not found: {HashString((MetaHash)arrEntry.ReferenceKey)}");
                         }
                         else
                         {
@@ -1360,7 +1366,7 @@ public sealed class PsoXml : MetaXmlBase
                 switch (arrEntry.Unk_5h)
                 {
                     default:
-                        ErrorXml(sb, indent, ename + ": Unexpected String array subtype: " + entry.Unk_5h.ToString());
+                        ErrorXml(sb, indent, $"{ename}: Unexpected String array subtype: {entry.Unk_5h}");
                         break;
                     case 7: //hash array...
                     case 8:
@@ -1497,7 +1503,7 @@ public sealed class PsoXml : MetaXmlBase
         switch (entry.Unk_5h)
         {
             default:
-                ErrorXml(sb, cind, ename + ": Unexpected Map subtype: " + entry.Unk_5h.ToString());
+                ErrorXml(sb, cind, $"{ename}: Unexpected Map subtype: {entry.Unk_5h}");
                 break;
             case 1:
                 var mapidx1 = entry.ReferenceKey & 0x0000FFFF;
@@ -1538,7 +1544,7 @@ public sealed class PsoXml : MetaXmlBase
                 var xBlock = cont.Pso.GetBlock(xBlockId);
                 if ((xBlock == null) && (xCount1 > 0))
                 {
-                    ErrorXml(sb, cind, ename + ": Couldn't find Map xBlock: " + xBlockId.ToString());
+                    ErrorXml(sb, cind, $"{ename}: Couldn't find Map xBlock: {xBlockId}");
                 }
                 else
                 {
@@ -1563,23 +1569,24 @@ public sealed class PsoXml : MetaXmlBase
                         }
                         else if (xStruct == null)
                         {
-                            ErrorXml(sb, aind, ename + ": Map struct type not found: " + HashString(xBlock.NameHash));
+                            ErrorXml(sb, aind, $"{ename}: Map struct type not found: {HashString(xBlock.NameHash)}");
                         }
                         else if ((xStruct.IndexInfo == null))// || (xStruct.IndexInfo.NameHash != (MetaName)MetaTypeName.ARRAYINFO))
                         {
-                            ErrorXml(sb, aind, ename + ": Map struct was missing IndexInfo! " + (xStruct == null ? "" : xStruct.ToString()));
+                            ErrorXml(sb, aind,
+                                $"{ename}: Map struct was missing IndexInfo! {(xStruct == null ? "" : xStruct.ToString())}");
                         }
                         else if ((kEntry == null) || (iEntry == null))
                         {
-                            ErrorXml(sb, aind, ename + ": Map Key/Item entries not found!");
+                            ErrorXml(sb, aind, $"{ename}: Map Key/Item entries not found!");
                         }
                         else if (kEntry.Type != PsoDataType.String)
                         {
-                            ErrorXml(sb, aind, ename + ": Map Key was not a string!");
+                            ErrorXml(sb, aind, $"{ename}: Map Key was not a string!");
                         }
                         else if ((iEntry.Type != PsoDataType.Structure) && (iEntry.Type != PsoDataType.String))
                         {
-                            ErrorXml(sb, aind, ename + ": Map Item was not a structure or string!");
+                            ErrorXml(sb, aind, $"{ename}: Map Item was not a structure or string!");
                         }
                         //else if (iEntry.Unk_5h != 3)
                         //{
@@ -1593,7 +1600,7 @@ public sealed class PsoXml : MetaXmlBase
                             {
                                 if (xOffset >= xBlock.Length)
                                 {
-                                    ErrorXml(sb, aind, "Offset out of range! Count is " + xCount1.ToString());
+                                    ErrorXml(sb, aind, $"Offset out of range! Count is {xCount1}");
                                     break; //out of range...
                                 }
                                 //WriteNode(sb, aind, cont, xBlockId, xOffset, XmlTagMode.Item, xStruct.IndexInfo.NameHash);
@@ -1605,7 +1612,7 @@ public sealed class PsoXml : MetaXmlBase
                                 if (iEntry.Type == PsoDataType.String)
                                 {
                                     var iStr = GetStringValue(cont.Pso, iEntry, data, iOffset);
-                                    OpenTag(sb, aind, "Item type=\"String\" key=\"" + kStr + "\"", false);
+                                    OpenTag(sb, aind, $"Item type=\"String\" key=\"{kStr}\"", false);
                                     sb.Append(XmlEscape(iStr));
                                     CloseTag(sb, 0, "Item");
                                 }
@@ -1613,7 +1620,8 @@ public sealed class PsoXml : MetaXmlBase
                                 {
                                     //embedded map values
                                     var vOffset = (int)xOffset + iEntry.DataOffset;
-                                    OpenTag(sb, aind, "Item type=\"" + HashString((MetaName)iEntry.ReferenceKey) + "\" key=\"" + kStr + "\"");
+                                    OpenTag(sb, aind,
+                                        $"Item type=\"{HashString((MetaName)iEntry.ReferenceKey)}\" key=\"{kStr}\"");
                                     WriteNode(sb, aind, cont, xBlockId, vOffset, XmlTagMode.None, (MetaName)iEntry.ReferenceKey);
                                     CloseTag(sb, aind, "Item");
                                 }
@@ -1624,11 +1632,11 @@ public sealed class PsoXml : MetaXmlBase
                                     var iBlock = cont.Pso.GetBlock(iPtr.BlockID);
                                     if (iBlock == null)
                                     {
-                                        ErrorXml(sb, aind, ename + ": Could not find iBlock for Map entry!");
+                                        ErrorXml(sb, aind, $"{ename}: Could not find iBlock for Map entry!");
                                     }
                                     else
                                     {
-                                        var iStr = "Item type=\"" + HashString(iBlock.NameHash) + "\" key=\"" + kStr + "\"";
+                                        var iStr = $"Item type=\"{HashString(iBlock.NameHash)}\" key=\"{kStr}\"";
                                         var iStruc = cont.GetStructureInfo(iBlock.NameHash);
                                         if (iStruc?.EntriesCount == 0)
                                         {
@@ -1694,8 +1702,8 @@ public sealed class PsoXml : MetaXmlBase
     {
         public PsoFile Pso { get; set; }
 
-        public Dictionary<MetaName, PsoEnumInfo> EnumDict = new Dictionary<MetaName, PsoEnumInfo>();
-        public Dictionary<MetaName, PsoStructureInfo> StructDict = new Dictionary<MetaName, PsoStructureInfo>();
+        public Dictionary<MetaName, PsoEnumInfo> EnumDict = new();
+        public Dictionary<MetaName, PsoStructureInfo> StructDict = new();
 
 
         public PsoCont(PsoFile pso)
@@ -1804,7 +1812,7 @@ public sealed class RbfXml : MetaXmlBase
                 else
                 { }
             }
-            attStr = $"{asb.ToString()}";
+            attStr = $"{asb}";
         }
 
         if (rs.Children.Count == 0)
@@ -1848,7 +1856,7 @@ public sealed class RbfXml : MetaXmlBase
                     }
                     else
                     {
-                        ErrorXml(sb, cind, "Unexpected content type: " + contentField.Value);
+                        ErrorXml(sb, cind, $"Unexpected content type: {contentField.Value}");
                     }
                 }
                 else
@@ -1891,7 +1899,8 @@ public sealed class RbfXml : MetaXmlBase
             if (child is RbfFloat3)
             {
                 var v3 = child as RbfFloat3;
-                SelfClosingTag(sb, cind, v3.Name + " x=\"" + FloatUtil.ToString(v3.X) + "\" y=\"" + FloatUtil.ToString(v3.Y) + "\" z=\"" + FloatUtil.ToString(v3.Z) + "\"");
+                SelfClosingTag(sb, cind,
+                    $"{v3.Name} x=\"{FloatUtil.ToString(v3.X)}\" y=\"{FloatUtil.ToString(v3.Y)}\" z=\"{FloatUtil.ToString(v3.Z)}\"");
             }
 
 

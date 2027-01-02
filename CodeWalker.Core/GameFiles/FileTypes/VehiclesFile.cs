@@ -378,6 +378,6 @@ public sealed class VehicleDriver
 
     public override string ToString()
     {
-        return driverName + ", " + npcName;
+        return $"{driverName}, {npcName}";
     }
 }

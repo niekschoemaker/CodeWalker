@@ -211,7 +211,7 @@ public sealed class Rpf9Tests : IDisposable
     [Fact]
     public void Encrypted_parts_can_overlap_in_small_files()
     {
-        var items = Enumerable.Range(1, 30).Select(i => new Item("small" + i, 64, Bytes(i * 16, i), Encrypt: true)).ToArray();
+        var items = Enumerable.Range(1, 30).Select(i => new Item($"small{i}", 64, Bytes(i * 16, i), Encrypt: true)).ToArray();
         LoadKeys(items);
 
         var rpf = Scan(Build(false, items));

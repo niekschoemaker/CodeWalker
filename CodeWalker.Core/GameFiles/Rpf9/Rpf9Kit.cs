@@ -32,15 +32,15 @@ public class Rpf9Kit
         public string NameText;
         public uint Fragment;      // joaat(rig name), 0 if none
         public string FragmentText;
-        public List<uint> Refs = new List<uint>();
+        public List<uint> Refs = new();
     }
 
-    public Dictionary<uint, Part> Parts = new Dictionary<uint, Part>();
-    public List<Part> PartList = new List<Part>();
-    public List<Outfit> Outfits = new List<Outfit>();
+    public Dictionary<uint, Part> Parts = new();
+    public List<Part> PartList = new();
+    public List<Outfit> Outfits = new();
 
     static bool Is(XmlNode n, string name, uint hash) =>
-        n != null && (n.Name == name || n.Name.Equals("hash_" + hash.ToString("X8"), StringComparison.OrdinalIgnoreCase));
+        n != null && (n.Name == name || n.Name.Equals($"hash_{hash:X8}", StringComparison.OrdinalIgnoreCase));
 
     static XmlNode Child(XmlNode n, string name, uint hash)
     {
@@ -152,7 +152,7 @@ public class Rpf9Kit
     static string CategoryText(XmlNode it)
     {
         foreach (XmlNode c in it.ChildNodes)
-            if (c.Name == "Category" || c.Name.Equals("hash_" + Rpf9Psin.Joaat("Category", false).ToString("X8"), StringComparison.OrdinalIgnoreCase))
+            if (c.Name == "Category" || c.Name.Equals($"hash_{Rpf9Psin.Joaat("Category", false):X8}", StringComparison.OrdinalIgnoreCase))
                 return c.InnerText;
         return "";
     }

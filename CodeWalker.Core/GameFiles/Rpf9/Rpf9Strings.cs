@@ -17,8 +17,8 @@ public static class Rpf9Strings
 {
     public const string FileName = "strings_rpf9.txt";
     static bool loaded;
-    static readonly object sync = new object();
-    static readonly Dictionary<ulong, string> names64 = new Dictionary<ulong, string>();
+    static readonly object sync = new();
+    static readonly Dictionary<ulong, string> names64 = new();
     public static int Count { get; private set; }
 
     /// <summary>RPF9 archive name hash -> name, for every name in the list</summary>
@@ -36,7 +36,7 @@ public static class Rpf9Strings
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
             {
-                System.Diagnostics.Trace.TraceWarning("Unable to load " + FileName + ": " + ex.Message);
+                System.Diagnostics.Trace.TraceWarning($"Unable to load {FileName}: {ex.Message}");
             }
             loaded = true;
         }
@@ -51,7 +51,7 @@ public static class Rpf9Strings
         var settings = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CodeWalker");
         foreach (var folder in new[] { AppContext.BaseDirectory, settings })
         {
-            foreach (var name in new[] { FileName, FileName + ".gz" })
+            foreach (var name in new[] { FileName, $"{FileName}.gz" })
             {
                 var path = Path.Combine(folder, name);
                 if (File.Exists(path)) return path;

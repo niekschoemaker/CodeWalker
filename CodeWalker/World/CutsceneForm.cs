@@ -64,7 +64,7 @@ namespace CodeWalker.World
                     {
                         if (EnableAudio) // handle looping cutscenes, loop the audio also
                         {
-                            BeginInvoke(new Action(() => PlayAudio(Cutscene.PlaybackTime)));
+                            BeginInvoke(() => PlayAudio(Cutscene.PlaybackTime));
                         }
                     }
                 }
@@ -141,7 +141,7 @@ namespace CodeWalker.World
             {
                 try
                 {
-                    Invoke(new Action(() => { CutsceneLoaded(cs); }));
+                    Invoke(() => { CutsceneLoaded(cs); });
                 }
                 catch
                 { }
@@ -237,7 +237,7 @@ namespace CodeWalker.World
         {
             var tim = Cutscene?.PlaybackTime ?? 0.0f;
             var dur = Cutscene?.Duration ?? 0.0f;
-            TimeLabel.Text = tim.ToString("0.00") + " / " + dur.ToString("0.00");
+            TimeLabel.Text = $"{tim:0.00} / {dur:0.00}";
         }
 
 
@@ -553,7 +553,7 @@ namespace CodeWalker.World
             {
                 for (int i = 0; i < cutListCount; i++)
                 {
-                    var ycdname = shortName + "-" + i.ToString();
+                    var ycdname = $"{shortName}-{i}";
                     var ycdhash = JenkHash.GenHash(ycdname);
                     var ycd = GameFileCache.GetYcd(ycdhash);
                     while ((ycd != null) && (ycd.IsLoadPending))
@@ -1285,7 +1285,7 @@ namespace CodeWalker.World
                     refCounts.TryGetValue(hash, out refcount);
                     if (refcount > 0)
                     {
-                        var newstr = hash.ToString() + "^" + refcount.ToString();
+                        var newstr = $"{hash}^{refcount}";
                         sobj.AnimHash = JenkHash.GenHash(newstr);
                     }
                     refcount++;
@@ -1407,8 +1407,8 @@ namespace CodeWalker.World
             //how to know the correct name/hash to use?
             //sound name in the format: cutscenes_name_mastered_only
             var name = aud.cName.ToCleanString().ToLowerInvariant().Replace(".wav", "");
-            var soundname = "cutscenes_" + name + "_mastered";
-            var soundname2 = "cutscenes_" + name + "_mastered_only";
+            var soundname = $"cutscenes_{name}_mastered";
+            var soundname2 = $"cutscenes_{name}_mastered_only";
             uint soundhash = JenkHash.GenHash(soundname);
             uint soundhash2 = JenkHash.GenHash(soundname2);
 
@@ -1560,7 +1560,7 @@ namespace CodeWalker.World
 
         public override string ToString()
         {
-            return CutObject?.ToString() ?? (ObjectID.ToString() + ": " + Name.ToString());
+            return CutObject?.ToString() ?? (ObjectID + ": " + Name);
         }
     }
 

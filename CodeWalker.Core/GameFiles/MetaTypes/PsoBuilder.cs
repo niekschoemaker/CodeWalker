@@ -15,12 +15,12 @@ public sealed class PsoBuilder
 
     public PsoBuilderPointer RootPointer { get; set; }
 
-    List<string> STRFStrings = new List<string>();
-    List<string> STRSStrings = new List<string>();
+    List<string> STRFStrings = new();
+    List<string> STRSStrings = new();
 
 
-    Dictionary<MetaName, PsoStructureInfo> StructureInfos = new Dictionary<MetaName, PsoStructureInfo>();
-    Dictionary<MetaName, PsoEnumInfo> EnumInfos = new Dictionary<MetaName, PsoEnumInfo>();
+    Dictionary<MetaName, PsoStructureInfo> StructureInfos = new();
+    Dictionary<MetaName, PsoEnumInfo> EnumInfos = new();
 
 
     PsoFile? Source;
@@ -62,7 +62,7 @@ public sealed class PsoBuilder
     }
 
 
-    List<PsoBuilderBlock> Blocks = new List<PsoBuilderBlock>();
+    List<PsoBuilderBlock> Blocks = new();
     int MaxBlockLength = 0x100000; //TODO: figure what this should be!
 
     public PsoBuilderBlock EnsureBlock(MetaName type)
@@ -489,7 +489,7 @@ public sealed class PsoBuilder
 public sealed class PsoBuilderBlock
 {
     public MetaName StructureNameHash { get; set; }
-    public List<byte[]> Items { get; set; } = new List<byte[]>();
+    public List<byte[]> Items { get; set; } = new();
     public int TotalSize { get; set; } = 0;
     public int Index { get; set; } = 0;
 

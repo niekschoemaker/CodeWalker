@@ -254,7 +254,7 @@ public enum FrameFilterType : uint
 
     public override string ToString()
     {
-        return NameHash + " (" + Type + ")";
+        return $"{NameHash} ({Type})";
     }
 
     // used to calculate filter signatures
@@ -427,7 +427,7 @@ public enum FrameFilterType : uint
         public ushort BoneId { get; set; } // rage::crId
         public uint WeightIndex { get; set; }
 
-        public readonly override string ToString() => BoneId + ", " + Track + ": " + WeightIndex;
+        public readonly override string ToString() => $"{BoneId}, {Track}: {WeightIndex}";
 
         public readonly uint GetSortKey() => (uint)(BoneId | (Track << 16));
 

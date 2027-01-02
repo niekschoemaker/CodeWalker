@@ -315,8 +315,8 @@ public sealed class YpdbFile : GameFile, PackedFile
 
     public void WriteXml(StringBuilder sb, int indent)
     {
-        YpdbXml.SelfClosingTag(sb, indent, "BoundsMin " + FloatUtil.GetVector3XmlString(BoundsMin));
-        YpdbXml.SelfClosingTag(sb, indent, "BoundsMax " + FloatUtil.GetVector3XmlString(BoundsMax));
+        YpdbXml.SelfClosingTag(sb, indent, $"BoundsMin {FloatUtil.GetVector3XmlString(BoundsMin)}");
+        YpdbXml.SelfClosingTag(sb, indent, $"BoundsMax {FloatUtil.GetVector3XmlString(BoundsMax)}");
         YpdbXml.WriteRawArray(sb, Points, indent, "Points", "", YpdbXml.FormatVector3, 1);
         YpdbXml.WriteRawArray(sb, Weights, indent, "Weights", "", FloatUtil.ToString);
     }

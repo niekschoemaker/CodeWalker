@@ -469,7 +469,7 @@ public abstract class ListBase<T> : ResourceSystemBlock, ICustomTypeDescriptor, 
         private ListBase<T> collection = null;
         private int index = -1;
 
-        public ListBasePropertyDescriptor(ListBase<T> coll, int i) : base("#" + i.ToString(), null)
+        public ListBasePropertyDescriptor(ListBase<T> coll, int i) : base($"#{i}", null)
         {
             collection = coll;
             index = i;
@@ -512,7 +512,7 @@ public abstract class ListBase<T> : ResourceSystemBlock, ICustomTypeDescriptor, 
 
         public override string Name
         {
-            get { return "#" + index.ToString(); }
+            get { return $"#{index}"; }
         }
 
         public override Type PropertyType
@@ -904,7 +904,7 @@ public sealed class ResourceSimpleList64_s<T> : ResourceSystemBlock, IResourceNo
 
     public override string ToString()
     {
-        return "(Count: " + EntriesCount.ToString() + ")";
+        return $"(Count: {EntriesCount})";
     }
 }
 [TypeConverter(typeof(ExpandableObjectConverter))] public sealed class ResourceSimpleList64_ushort : ResourceSystemBlock, IResourceNoCacheBlock
@@ -982,7 +982,7 @@ public sealed class ResourceSimpleList64_s<T> : ResourceSystemBlock, IResourceNo
 
     public override string ToString()
     {
-        return "(Count: " + EntriesCount.ToString() + ")";
+        return $"(Count: {EntriesCount})";
     }
 }
 [TypeConverter(typeof(ExpandableObjectConverter))] public sealed class ResourceSimpleList64_uint : ResourceSystemBlock, IResourceNoCacheBlock
@@ -1060,7 +1060,7 @@ public sealed class ResourceSimpleList64_s<T> : ResourceSystemBlock, IResourceNo
 
     public override string ToString()
     {
-        return "(Count: " + EntriesCount.ToString() + ")";
+        return $"(Count: {EntriesCount})";
     }
 }
 [TypeConverter(typeof(ExpandableObjectConverter))] public sealed class ResourceSimpleList64_ulong : ResourceSystemBlock, IResourceNoCacheBlock
@@ -1138,7 +1138,7 @@ public sealed class ResourceSimpleList64_s<T> : ResourceSystemBlock, IResourceNo
 
     public override string ToString()
     {
-        return "(Count: " + EntriesCount.ToString() + ")";
+        return $"(Count: {EntriesCount})";
     }
 }
 [TypeConverter(typeof(ExpandableObjectConverter))] public sealed class ResourceSimpleList64_float : ResourceSystemBlock, IResourceNoCacheBlock
@@ -1216,7 +1216,7 @@ public sealed class ResourceSimpleList64_s<T> : ResourceSystemBlock, IResourceNo
 
     public override string ToString()
     {
-        return "(Count: " + EntriesCount.ToString() + ")";
+        return $"(Count: {EntriesCount})";
     }
 }
 

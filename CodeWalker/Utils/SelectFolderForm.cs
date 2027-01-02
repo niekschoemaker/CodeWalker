@@ -115,13 +115,13 @@ namespace CodeWalker.Utils
             string failReason;
             if (!(IsRpf9 ? GTAFolder.ValidateRpf9Folder(SelectedFolder, out failReason) : GTAFolder.ValidateGTAFolder(SelectedFolder, IsGen9, out failReason)))
             {
-                MessageBox.Show("The selected folder could not be used:\n\n" + failReason, "Invalid GTA Folder", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show($"The selected folder could not be used:\n\n{failReason}", "Invalid GTA Folder", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             if (IsRpf9 && Rpf9Keys.Length > 0 && !File.Exists(Rpf9Keys))
             {
-                MessageBox.Show("The file with the RPF9 keys doesn't exist:\n\n" + Rpf9Keys, "Invalid RPF9 keys", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show($"The file with the RPF9 keys doesn't exist:\n\n{Rpf9Keys}", "Invalid RPF9 keys", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 

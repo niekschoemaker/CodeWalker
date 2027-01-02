@@ -147,7 +147,8 @@ namespace CodeWalker.Project.Panels
                     var roads = new NavMeshRoads(space.NodeGrid.Cells.Cast<SpaceNodeGridCell>().Select(cell => cell.Ynd).Where(ynd => ynd != null && !projectAreas.Contains(ynd.AreaID)).Concat(projectYnds));
                     var generator = new NavMeshGenerator(space.NavGrid, options) { IsRoad = roads.IsRoad };
                     var result = generator.Generate(cells, loader.GetCollision, GetExisting, UpdateStatus, token);
-                    var data = result.Generated.Concat(result.ChangedNeighbours).Select(ynv => (GetName(space.NavGrid.GetCell(ynv.AreaID)) + ".ynv", ynv.Save())).ToList();
+                    var data = result.Generated.Concat(result.ChangedNeighbours).Select(ynv => (
+                        $"{GetName(space.NavGrid.GetCell(ynv.AreaID))}.ynv", ynv.Save())).ToList();
                     return (data, $"{result.Generated.Count} nav meshes with {result.PolygonCount} polygons, and {result.ChangedNeighbours.Count} neighbours joined to them", loader.Errors.ToList());
                 }, token);
 
@@ -179,7 +180,8 @@ namespace CodeWalker.Project.Panels
                 }
                 ProjectForm.AddSavedYnvsToProject(ynvs);
 
-                UpdateStatus($"Saved {stats}." + ((errors.Count > 0) ? $"\n{errors.Count} files with collision couldn't be loaded: {string.Join(", ", errors.Take(5))}" : string.Empty));
+                UpdateStatus(
+                    $"Saved {stats}.{((errors.Count > 0) ? $"\n{errors.Count} files with collision couldn't be loaded: {string.Join(", ", errors.Take(5))}" : string.Empty)}");
             }
             catch (OperationCanceledException)
             {
@@ -187,7 +189,7 @@ namespace CodeWalker.Project.Panels
             }
             catch (Exception ex)
             {
-                UpdateStatus("Unable to generate: " + ((ex as AggregateException)?.InnerException ?? ex).Message);
+                UpdateStatus($"Unable to generate: {((ex as AggregateException)?.InnerException ?? ex).Message}");
             }
             finally
             {
@@ -227,7 +229,7 @@ namespace CodeWalker.Project.Panels
             {
                 if (InvokeRequired)
                 {
-                    BeginInvoke(new Action(() => { UpdateStatus(text); }));
+                    BeginInvoke(() => { UpdateStatus(text); });
                 }
                 else
                 {

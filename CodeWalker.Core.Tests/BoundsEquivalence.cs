@@ -91,8 +91,8 @@ public static class BoundsEquivalence
             if (matches[i] == null)
             {
                 var near = index.Find(epolys[i], p => p.Type == epolys[i].Type);
-                return $"{path}: polygon {i} ({Describe(epolys[i])}) has no rebuilt counterpart within {tolerance}"
-                    + (near != null ? $"; nearest is {Describe(near)}" : "");
+                return
+                    $"{path}: polygon {i} ({Describe(epolys[i])}) has no rebuilt counterpart within {tolerance}{(near != null ? $"; nearest is {Describe(near)}" : "")}";
             }
         }
 

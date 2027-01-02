@@ -38,16 +38,15 @@ namespace CodeWalker.Project.Panels
 
         private void UpdateFormTitle()
         {
-            Text = (Items?.Length ?? 0).ToString() + " item" + ((Items?.Length == 1) ? "" : "s");
+            Text = $"{(Items?.Length ?? 0)} item{((Items?.Length == 1) ? "" : "s")}";
         }
 
 
         private void LoadItems()
         {
-            MultiItem = new MapSelection();
-            MultiItem.WorldForm = ProjectForm.WorldForm;
-            MultiItem.Clear();
-            MultiItem.SetMultipleSelectionItems(Items);
+            MultiItem = new MapSelection { WorldForm = ProjectForm.WorldForm }
+                .Cleared()
+                .WithMultipleSelectionItems(Items);
 
             if (Items == null)
             {
@@ -80,18 +79,16 @@ namespace CodeWalker.Project.Panels
 
         private void PositionTextBox_TextChanged(object sender, EventArgs e)
         {
-            if (Items == null) return;
+            if (Items == null)
+                return;
             if (populatingui) return;
             var v = FloatUtil.ParseVector3String(PositionTextBox.Text);
 
             var wf = ProjectForm.WorldForm;
-            if (wf != null)
+            wf?.BeginInvoke(() =>
             {
-                wf.BeginInvoke(new Action(() =>
-                {
-                    wf.ChangeMultiPosition(Items, v, false);
-                }));
-            }
+                wf.ChangeMultiPosition(Items, v, false);
+            });
 
         }
 
@@ -102,13 +99,10 @@ namespace CodeWalker.Project.Panels
             var q = RotationQuatBox.Value;
 
             var wf = ProjectForm.WorldForm;
-            if (wf != null)
+            wf?.BeginInvoke(() =>
             {
-                wf.BeginInvoke(new Action(() =>
-                {
-                    wf.ChangeMultiRotation(Items, q, false);
-                }));
-            }
+                wf.ChangeMultiRotation(Items, q, false);
+            });
         }
 
         private void ScaleTextBox_TextChanged(object sender, EventArgs e)
@@ -118,13 +112,10 @@ namespace CodeWalker.Project.Panels
             var v = FloatUtil.ParseVector3String(ScaleTextBox.Text);
 
             var wf = ProjectForm.WorldForm;
-            if (wf != null)
+            wf?.BeginInvoke(() =>
             {
-                wf.BeginInvoke(new Action(() =>
-                {
-                    wf.ChangeMultiScale(Items, v, false);
-                }));
-            }
+                wf.ChangeMultiScale(Items, v, false);
+            });
 
         }
 

@@ -921,7 +921,7 @@ public struct DataBlockPointer //8 bytes - pointer to data block
 
     public override string ToString()
     {
-        return "DataBlockPointer: " + Pointer.ToString();
+        return $"DataBlockPointer: {Pointer}";
     }
 
     public void SwapEnd()

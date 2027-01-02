@@ -16,7 +16,7 @@ public static class Rpf9Info
     public const ulong CpuBase = 0x50000000, GpuBase = 0x60000000;
 
     /// <summary>what the game calls each extension's store, where the exe names it</summary>
-    public static readonly Dictionary<string, string> Kinds = new Dictionary<string, string>
+    public static readonly Dictionary<string, string> Kinds = new()
     {
         { ".zfid", "facial identity: per-vertex head shape deltas (FacialIdentityStore)" },
         { ".zcg", "compute graph program (ComputeGraphStore)" },
@@ -65,7 +65,7 @@ public static class Rpf9Info
         var dicts = AtArray(r, 0x70, 16).Select(e => r.U32(e + 8)).ToList();
         var motions = AtMap(r, 0x48, 0x18);
         sb.AppendLine($"Parameterized motion set {AtString(r, 0x38)} (hash {r.U32(0x68):x8}), {motions.Count} motions");
-        sb.AppendLine("  clip dictionaries: " + string.Join(", ", dicts.Select(Name)));
+        sb.AppendLine($"  clip dictionaries: {string.Join(", ", dicts.Select(Name))}");
         sb.AppendLine($"  shared data: {r.U32(0xA8)} bytes at +0x{Math.Max(r.Ptr(0xA0), 0):x}");
         foreach (var me in motions)
         {
@@ -79,21 +79,23 @@ public static class Rpf9Info
             for (int i = 0; i < clips.Count; i++)
             {
                 uint d = r.U32(clips[i] + 12);
-                string dur = i < curves.Count ? $", duration {r.F32(curves[i]):0.###} s, curve " + string.Join(" ",
-                    AtArray(r, curves[i] + 8, 8).Select(p => $"{r.F32(p):0.###}>{r.F32(p + 4):0.###}")) : "";
+                string dur = i < curves.Count ? $", duration {r.F32(curves[i]):0.###} s, curve {string.Join(" ",
+                    AtArray(r, curves[i] + 8, 8).Select(p => $"{r.F32(p):0.###}>{r.F32(p + 4):0.###}"))}"
+                    : "";
                 sb.AppendLine($"    clip {i}: {Name(r.U32(clips[i] + 8))}, dictionary {dicts.IndexOf(d)}{dur}");
             }
             if (kind == 1)
             {
                 int n = r.Ptr(m + 0x138);
-                if (n >= 0) sb.AppendLine("    " + SamplerNode(r, n));
+                if (n >= 0) sb.AppendLine($"    {SamplerNode(r, n)}");
             }
             else if (kind == 2)
             {
                 foreach (var reg in AtArray(r, m + 0x120, 0x38))
                 {
                     int n = r.Ptr(reg + 0x18);
-                    sb.AppendLine($"    region: clips {r.U32(reg + 0x20)}..{r.U32(reg + 0x20) + r.U32(reg + 0x24) - 1}" + (n >= 0 ? ", " + SamplerNode(r, n) : ""));
+                    sb.AppendLine(
+                        $"    region: clips {r.U32(reg + 0x20)}..{r.U32(reg + 0x20) + r.U32(reg + 0x24) - 1}{(n >= 0 ? $", {SamplerNode(r, n)}" : "")}");
                 }
             }
         }
@@ -106,7 +108,7 @@ public static class Rpf9Info
         byte t = r.D[o + 15];
         return (t & 0x80) != 0 ? Encoding.ASCII.GetString(r.D, o, Math.Min(t & 0x7F, 15)) : CStr(r, o);
     }
-    static readonly Dictionary<uint, string> TrackTypes = new Dictionary<uint, string>
+    static readonly Dictionary<uint, string> TrackTypes = new()
     {
         { 0x98e1750c, "boneRotation" }, { 0xf791a95f, "boneTranslation" }, { 0x7aaa9f60, "boneScale" }, { 0x2deefadd, "genericControl" },
         { 0x60d0644c, "firstPersonCameraWeight" }, { 0x6ddef121, "cameraTranslation" }, { 0xf5c3a5b6, "genericTranslation" },
@@ -149,7 +151,7 @@ public static class Rpf9Info
         sb.AppendLine();
     }
 
-    static readonly Dictionary<uint, string> RigSections = new Dictionary<uint, string>
+    static readonly Dictionary<uint, string> RigSections = new()
     {
         { 0xe636c3e9, "ops" }, { 0x2316833f, "inputs" }, { 0x7224f987, "outputs" }, { 0xb00f0959, "data" },
         { 0x74d00508, "property fields" }, { 0x6257c371, "properties" },
@@ -185,7 +187,8 @@ public static class Rpf9Info
                     int f = fields + 4 + 8 * i;
                     if (r.U32(f) == 0xc9e2bfa4) name = Encoding.ASCII.GetString(r.D, props + U16(r, f + 4), U16(r, f + 6)).TrimEnd('\0');
                 }
-            sb.AppendLine($"  {name ?? r.U32(e).ToString("x8")}: " + (ops > 0 ? $"{ops} ops, {ins} inputs, {outs} outputs" : "table rig") + (secs.Count > 0 ? " + " + string.Join(" ", secs) : ""));
+            sb.AppendLine(
+                $"  {name ?? r.U32(e).ToString("x8")}: {(ops > 0 ? $"{ops} ops, {ins} inputs, {outs} outputs" : "table rig")}{(secs.Count > 0 ? $" + {string.Join(" ", secs)}" : "")}");
         }
         sb.AppendLine();
     }
@@ -195,7 +198,8 @@ public static class Rpf9Info
     {
         if (s < 0) return "";
         int n = U16(r, s + 0x6C), bp = r.Ptr(s + 0x28);
-        return $"{n} bones: " + string.Join(" ", Enumerable.Range(0, bp < 0 ? 0 : n).Select(i => CStr(r, bp + 0x50 * i + 0x30)));
+        return
+            $"{n} bones: {string.Join(" ", Enumerable.Range(0, bp < 0 ? 0 : n).Select(i => CStr(r, bp + 0x50 * i + 0x30)))}";
     }
 
     /// <summary>.zmmd: named dictionary of motion matchers (clip ranges, clip refs, skeleton)</summary>
@@ -212,7 +216,7 @@ public static class Rpf9Info
             var clips = Enumerable.Range(0, cp < 0 ? 0 : n).Select(i => r.U32(cp + 0x18 * i + 12)).Distinct().Count();
             sb.AppendLine($"  {SStr(r, v + 0x38)}: {n} ranges over {clips} clips, {r.U32(v + 0x90)} clip refs");
             int cfg = r.Ptr(v + 0x20);
-            if (cfg >= 0) sb.AppendLine("    " + SkeletonBones(r, r.Ptr(cfg + 0x28)));
+            if (cfg >= 0) sb.AppendLine($"    {SkeletonBones(r, r.Ptr(cfg + 0x28))}");
         }
         sb.AppendLine();
     }
@@ -229,7 +233,7 @@ public static class Rpf9Info
             var poses = AtArray(r, v + 0x20, 8).Select(r.Ptr).Where(p => p >= 0).ToList();
             sb.AppendLine($"  {SStr(r, v + 0x40)}: {poses.Count} poses, {AtArray(r, v + 0x30, 0x10).Count} weighted bones, frame time {r.F32(v + 0x68):0.#####}");
             foreach (var p in poses) sb.AppendLine($"    clip {Name(r.U32(p + 4))} of {Name(r.U32(p))}, frame {r.U32(p + 12)}, weight {r.F32(p + 8):0.###}");
-            sb.AppendLine("    " + SkeletonBones(r, r.Ptr(v + 0x50)));
+            sb.AppendLine($"    {SkeletonBones(r, r.Ptr(v + 0x50))}");
         }
         sb.AppendLine();
     }
@@ -244,7 +248,7 @@ public static class Rpf9Info
     }
 
     /// <summary>particle behaviour mask bit -> name; unnamed bits print as ?n</summary>
-    static readonly Dictionary<int, string> PtxBehaviours = new Dictionary<int, string>
+    static readonly Dictionary<int, string> PtxBehaviours = new()
     {
         { 1, "Age" }, { 2, "Acceleration" }, { 3, "Attractor" }, { 4, "Velocity" }, { 5, "Rotation" }, { 7, "Size" },
         { 8, "Dampening" }, { 9, "MatrixWeight" }, { 12, "ZCull" }, { 16, "Collision" }, { 17, "AnimateTexture" },
@@ -275,7 +279,8 @@ public static class Rpf9Info
                 int d = r.Ptr(e + 0x30 + 8 * k);
                 if (d < 0) continue;
                 uint shape = r.U32(d + 0x18C);
-                doms.Add(new[] { "creation", "target", "attractor" }[k] + " " + (shape < PtxDomainShapes.Length ? PtxDomainShapes[shape] : shape.ToString()));
+                doms.Add(
+                    $"{new[] { "creation", "target", "attractor" }[k]} {(shape < PtxDomainShapes.Length ? PtxDomainShapes[shape] : shape.ToString())}");
             }
             sb.AppendLine($"emitter {CStr(r, e + 0x20)}: {string.Join(", ", doms)}{(r.D[e + 0x2F0] != 0 ? ", one shot" : "")}");
         }
@@ -283,9 +288,9 @@ public static class Rpf9Info
         foreach (var p in particles.Where(x => x >= 0))
         {
             uint mask = r.U32(p + 0x180);
-            var bs = Enumerable.Range(0, 32).Where(k => (mask >> k & 1) != 0).Select(k => PtxBehaviours.TryGetValue(k, out var n) ? n : "?" + k);
+            var bs = Enumerable.Range(0, 32).Where(k => (mask >> k & 1) != 0).Select(k => PtxBehaviours.TryGetValue(k, out var n) ? n : $"?{k}");
             sb.AppendLine($"particle {CStr(r, p + 0x178)}: {string.Join(" ", bs)}");
-            foreach (var m in AtArray(r, p + 0x3B0, 0x20)) sb.AppendLine("  model " + CStr(r, m));
+            foreach (var m in AtArray(r, p + 0x3B0, 0x20)) sb.AppendLine($"  model {CStr(r, m)}");
         }
         sb.AppendLine();
     }
@@ -295,7 +300,8 @@ public static class Rpf9Info
         uint t = r.U32(n + 8);
         if (t != 3) return $"sampler type {t} ({(t == 1 ? "single clip" : "multi-parameter grid in the shared data")})";
         var pts = AtArray(r, n + 0x20, 8).Select(p => $"clip {r.U32(p)} at {r.F32(p + 4):0.####}");
-        return $"sampler type 3 (1D), range {r.F32(n + 0x30):0.####} .. {r.F32(n + 0x34):0.####}: " + string.Join(", ", pts);
+        return
+            $"sampler type 3 (1D), range {r.F32(n + 0x30):0.####} .. {r.F32(n + 0x34):0.####}: {string.Join(", ", pts)}";
     }
 
     public static string Summary(Rpf9FileEntry e, byte[] data)
@@ -304,11 +310,12 @@ public static class Rpf9Info
         var nl = e.NameLower ?? "";
         var ext = Path.GetExtension(nl);
         sb.AppendLine(e.Path);
-        if (Kinds.TryGetValue(ext, out var kind)) sb.AppendLine("Kind: " + kind);
-        sb.AppendLine("Extension id " + e.ExtensionId + ", name hash " + e.NameHash64.ToString("x16") + (e.IsNamed ? "" : " (unnamed)"));
+        if (Kinds.TryGetValue(ext, out var kind)) sb.AppendLine($"Kind: {kind}");
+        sb.AppendLine($"Extension id {e.ExtensionId}, name hash {e.NameHash64:x16}{(e.IsNamed ? "" : " (unnamed)")}");
         int cpu = e.IsResource ? (int)Math.Min(Math.Max(e.VirtualSize, 0), data.Length) : data.Length;
-        if (e.IsResource) sb.AppendLine("Resource version " + e.ResourceVersion + ", CPU part " + cpu + " bytes, GPU part " + (data.Length - cpu) + " bytes");
-        else sb.AppendLine("Plain file, " + data.Length + " bytes");
+        if (e.IsResource) sb.AppendLine(
+            $"Resource version {e.ResourceVersion}, CPU part {cpu} bytes, GPU part {(data.Length - cpu)} bytes");
+        else sb.AppendLine($"Plain file, {data.Length} bytes");
         sb.AppendLine();
 
         var r = new Res(data, cpu);
@@ -330,14 +337,14 @@ public static class Rpf9Info
                 case ".zpmd": PoseMatchers(sb, r); break;
             }
         }
-        catch (Exception ex) { sb.AppendLine("Decode stopped: " + ex.Message); sb.AppendLine(); }
+        catch (Exception ex) { sb.AppendLine($"Decode stopped: {ex.Message}"); sb.AppendLine(); }
 
         try
         {
             if (e.IsResource) Census(sb, r);
             else Plain(sb, data);
         }
-        catch (Exception ex) { sb.AppendLine("Census stopped: " + ex.Message); }
+        catch (Exception ex) { sb.AppendLine($"Census stopped: {ex.Message}"); }
 
         sb.AppendLine();
         sb.AppendLine(e.IsResource ? "CPU part, first bytes:" : "First bytes:");
@@ -367,7 +374,7 @@ public static class Rpf9Info
     static string Name(uint h)
     {
         var s = h == 0 ? null : Rpf9Strings.Get(h);
-        return s == null ? h.ToString("x8") : s + " (" + h.ToString("x8") + ")";
+        return s == null ? h.ToString("x8") : $"{s} ({h:x8})";
     }
 
     /// <summary>
@@ -385,7 +392,7 @@ public static class Rpf9Info
     static void FacialIdentity(StringBuilder sb, Res r)
     {
         sb.AppendLine("Facial identity");
-        sb.AppendLine("  base head: " + Name(r.U32(0x58)));
+        sb.AppendLine($"  base head: {Name(r.U32(0x58))}");
         int b = r.Ptr(0x10);
         if (b < 0) { sb.AppendLine("  no buffer record"); return; }
         int g = Buffer(sb, r, b, out int words);
@@ -425,7 +432,8 @@ public static class Rpf9Info
         {
             var hist = new Dictionary<uint, int>();
             for (int o = p; o + 4 <= Math.Min(p + size, r.Cpu); o += 4) { var v = r.U32(o); if (v > 0xff && v < 0x100000) hist[v] = hist.TryGetValue(v, out int c) ? c + 1 : 1; }
-            sb.AppendLine("  most frequent mid-size words (likely opcodes/node kinds): " + string.Join(", ", hist.OrderByDescending(kv => kv.Value).Take(10).Select(kv => $"0x{kv.Key:x} x{kv.Value}")));
+            sb.AppendLine(
+                $"  most frequent mid-size words (likely opcodes/node kinds): {string.Join(", ", hist.OrderByDescending(kv => kv.Value).Take(10).Select(kv => $"0x{kv.Key:x} x{kv.Value}"))}");
         }
         sb.AppendLine();
     }
@@ -441,7 +449,8 @@ public static class Rpf9Info
         int n = Math.Min(words, (r.D.Length - g) / 4), small = 0;
         while (small < n && r.U32(g + 4 * small) < 0x10000) small++;
         sb.AppendLine($"  leading run of {small} small u32 values (index lists), then {n - small} other words");
-        sb.AppendLine("  first values: " + string.Join(" ", Enumerable.Range(0, Math.Min(24, n)).Select(i => r.U32(g + 4 * i).ToString())));
+        sb.AppendLine(
+            $"  first values: {string.Join(" ", Enumerable.Range(0, Math.Min(24, n)).Select(i => r.U32(g + 4 * i).ToString()))}");
         sb.AppendLine();
     }
 
@@ -461,7 +470,8 @@ public static class Rpf9Info
     static void ParameterTables(StringBuilder sb, Res r)
     {
         sb.AppendLine("Compute graph parameter tables");
-        sb.AppendLine("  set hash: " + Name(r.U32(0x10)) + " (this file's 32-bit TOC name hash; the .zcg/.zcgc/.ztsl of the set share it, .zfc/.zlfc configs reference the set by it)");
+        sb.AppendLine(
+            $"  set hash: {Name(r.U32(0x10))} (this file's 32-bit TOC name hash; the .zcg/.zcgc/.ztsl of the set share it, .zfc/.zlfc configs reference the set by it)");
         // key tables: arrays of (u32 parameter name hash, u32 type/group hash)
         var groups = new Dictionary<uint, int>();
         var keys = new List<uint>();
@@ -481,9 +491,10 @@ public static class Rpf9Info
                 groups[t] = groups.TryGetValue(t, out int c) ? c + 1 : 1;
             }
         }
-        sb.AppendLine($"  {keys.Count} keyed parameters in groups: " + string.Join(", ", groups.Select(kv => Name(kv.Key) + " x" + kv.Value)));
+        sb.AppendLine(
+            $"  {keys.Count} keyed parameters in groups: {string.Join(", ", groups.Select(kv => $"{Name(kv.Key)} x{kv.Value}"))}");
         var named = keys.Select(k => Rpf9Strings.Get(k)).Where(s => s != null).Distinct().Take(40).ToList();
-        if (named.Count > 0) sb.AppendLine("  known parameter names: " + string.Join(", ", named));
+        if (named.Count > 0) sb.AppendLine($"  known parameter names: {string.Join(", ", named)}");
         sb.AppendLine();
     }
 
@@ -526,7 +537,7 @@ public static class Rpf9Info
         {
             sb.AppendLine($"Arrays ({{u32 count, u32 capacity, pointer}} records): {arrs.Count}");
             foreach (var a in arrs.Take(40))
-                sb.AppendLine($"  +0x{a.At:x4}: {a.Count} x {(a.Stride > 0 ? a.Stride + " bytes" : "?")} at +0x{a.Ptr:x}");
+                sb.AppendLine($"  +0x{a.At:x4}: {a.Count} x {(a.Stride > 0 ? $"{a.Stride} bytes" : "?")} at +0x{a.Ptr:x}");
         }
         var strs = Strings(r.D, 0, r.Cpu);
         if (strs.Count > 0)
@@ -554,7 +565,8 @@ public static class Rpf9Info
         if (d.Length >= 4)
         {
             var m = Encoding.ASCII.GetString(d, 0, 4);
-            sb.AppendLine("Magic: " + (m.All(c => c >= 0x20 && c < 0x7f) ? m : BitConverter.ToUInt32(d, 0).ToString("x8")));
+            sb.AppendLine(
+                $"Magic: {(m.All(c => c >= 0x20 && c < 0x7f) ? m : BitConverter.ToUInt32(d, 0).ToString("x8"))}");
         }
         var strs = Strings(d, 0, d.Length);
         if (strs.Count > 0)

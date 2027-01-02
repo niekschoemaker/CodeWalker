@@ -11,7 +11,7 @@ internal static class Standalone
     public static bool IsStandalone => string.IsNullOrEmpty(typeof(Standalone).Assembly.Location);
 
     public static string ToolUpdateCommand(SemanticVersion current) =>
-        "dotnet tool update -g Tedeapolis.CodeWalker.Cli" + (current.IsPrerelease ? " --prerelease" : "");
+        $"dotnet tool update -g Tedeapolis.CodeWalker.Cli{(current.IsPrerelease ? " --prerelease" : "")}";
 
     /// <summary>Puts <paramref name="newFile"/>, from the same folder, in the place of the running program.</summary>
     public static void Replace(string program, string newFile)
@@ -50,5 +50,5 @@ internal static class Standalone
         }
     }
 
-    private static string OldFile(string program) => program + ".old";
+    private static string OldFile(string program) => $"{program}.old";
 }

@@ -143,8 +143,8 @@ namespace CodeWalker.Project.Panels
                     QuantumTextBox.Text = FloatUtil.GetVector3String(bg.Quantum);
                     UnkFloat1TextBox.Text = FloatUtil.ToString(bg.Unknown_9Ch);
                     UnkFloat2TextBox.Text = FloatUtil.ToString(bg.Unknown_ACh);
-                    VertexCountLabel.Text = bg.VerticesCount.ToString() + ((bg.VerticesCount == 1) ? " vertex" : " vertices");
-                    PolyCountLabel.Text = bg.PolygonsCount.ToString() + ((bg.PolygonsCount == 1) ? " polygon" : " polygons");
+                    VertexCountLabel.Text = bg.VerticesCount + ((bg.VerticesCount == 1) ? " vertex" : " vertices");
+                    PolyCountLabel.Text = bg.PolygonsCount + ((bg.PolygonsCount == 1) ? " polygon" : " polygons");
                 }
                 else
                 {

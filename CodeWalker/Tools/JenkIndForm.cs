@@ -18,7 +18,7 @@ namespace CodeWalker.Tools
 {
     public partial class JenkIndForm : Form
     {
-        ConcurrentDictionary<uint, string> extraStrings = new ConcurrentDictionary<uint, string>();
+        ConcurrentDictionary<uint, string> extraStrings = new();
 
 
 
@@ -69,7 +69,7 @@ namespace CodeWalker.Tools
             {
                 if (InvokeRequired)
                 {
-                    Invoke(new Action(() => { UpdateStatus(text); }));
+                    Invoke(() => { UpdateStatus(text); });
                 }
                 else
                 {
@@ -84,7 +84,7 @@ namespace CodeWalker.Tools
             {
                 if (InvokeRequired)
                 {
-                    Invoke(new Action(() => { IndexBuildComplete(); }));
+                    Invoke(() => { IndexBuildComplete(); });
                 }
                 else
                 {
@@ -160,15 +160,15 @@ namespace CodeWalker.Tools
             }
             else if (hastxt)
             {
-                MatchTextBox.Text = "GlobalText match:\r\n" + txt;
+                MatchTextBox.Text = $"GlobalText match:\r\n{txt}";
             }
             else if (hasext)
             {
-                MatchTextBox.Text = "Extra strings match:\r\n" + ext;
+                MatchTextBox.Text = $"Extra strings match:\r\n{ext}";
             }
             else if (hassta)
             {
-                MatchTextBox.Text = "Stats match:\r\n" + sta;
+                MatchTextBox.Text = $"Stats match:\r\n{sta}";
             }
             else
             {
@@ -271,7 +271,7 @@ namespace CodeWalker.Tools
 
                 File.WriteAllLines(file, lines);
 
-                MessageBox.Show(lines.Length.ToString() + " strings exported successfully.");
+                MessageBox.Show($"{lines.Length} strings exported successfully.");
             }
             catch (Exception ex)
             {

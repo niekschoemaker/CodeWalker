@@ -516,9 +516,9 @@ namespace CodeWalker.GameFiles;
     {
         YnvXml.StringTag(sb, indent, "ContentFlags", Nav.ContentFlags.ToString());
         YnvXml.ValueTag(sb, indent, "AreaID", AreaID.ToString());
-        YnvXml.SelfClosingTag(sb, indent, "BBMin " + FloatUtil.GetVector3XmlString(Nav.AABBMin));
-        YnvXml.SelfClosingTag(sb, indent, "BBMax " + FloatUtil.GetVector3XmlString(Nav.AABBMax));
-        YnvXml.SelfClosingTag(sb, indent, "BBSize " + FloatUtil.GetVector3XmlString(Nav.AABBSize));
+        YnvXml.SelfClosingTag(sb, indent, $"BBMin {FloatUtil.GetVector3XmlString(Nav.AABBMin)}");
+        YnvXml.SelfClosingTag(sb, indent, $"BBMax {FloatUtil.GetVector3XmlString(Nav.AABBMax)}");
+        YnvXml.SelfClosingTag(sb, indent, $"BBSize {FloatUtil.GetVector3XmlString(Nav.AABBSize)}");
         YnvXml.WriteItemArray(sb, AllPolys, indent, "Polygons");
         YnvXml.WriteItemArray(sb, AllPortals, indent, "Portals");
         YnvXml.WriteItemArray(sb, AllPoints, indent, "Points");
@@ -1106,7 +1106,7 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return AreaID.ToString() + ", " + Index.ToString();
+        return $"{AreaID}, {Index}";
     }
 }
 
@@ -1180,8 +1180,8 @@ namespace CodeWalker.GameFiles;
         YnvXml.ValueTag(sb, indent, "Angle", FloatUtil.ToString(Direction));
         YnvXml.ValueTag(sb, indent, "PolyFrom", PolyIDFrom1.ToString());
         YnvXml.ValueTag(sb, indent, "PolyTo", PolyIDTo1.ToString());
-        YnvXml.SelfClosingTag(sb, indent, "PositionFrom " + FloatUtil.GetVector3XmlString(PositionFrom));
-        YnvXml.SelfClosingTag(sb, indent, "PositionTo " + FloatUtil.GetVector3XmlString(PositionTo));
+        YnvXml.SelfClosingTag(sb, indent, $"PositionFrom {FloatUtil.GetVector3XmlString(PositionFrom)}");
+        YnvXml.SelfClosingTag(sb, indent, $"PositionTo {FloatUtil.GetVector3XmlString(PositionTo)}");
     }
     public void ReadXml(XmlNode node)
     {
@@ -1253,7 +1253,7 @@ namespace CodeWalker.GameFiles;
     {
         YnvXml.ValueTag(sb, indent, "Type", Type.ToString());
         YnvXml.ValueTag(sb, indent, "Angle", FloatUtil.ToString(Direction));
-        YnvXml.SelfClosingTag(sb, indent, "Position " + FloatUtil.GetVector3XmlString(Position));
+        YnvXml.SelfClosingTag(sb, indent, $"Position {FloatUtil.GetVector3XmlString(Position)}");
     }
     public void ReadXml(XmlNode node)
     {
@@ -1264,7 +1264,7 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return Index.ToString() + ": " + Type.ToString();
+        return $"{Index}: {Type}";
     }
 }
 
@@ -1319,9 +1319,8 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return AreaID1.ToString() + ", " + AreaID2.ToString() + ", " + PolyID1.ToString() + ", " + PolyID2.ToString() + ", " +
-               _RawData._Poly1.Unk2.ToString() + ", " + _RawData._Poly2.Unk2.ToString() + ", " +
-               _RawData._Poly1.Unk3.ToString() + ", " + _RawData._Poly2.Unk3.ToString();
+        return
+            $"{AreaID1}, {AreaID2}, {PolyID1}, {PolyID2}, {_RawData._Poly1.Unk2}, {_RawData._Poly2.Unk2}, {_RawData._Poly1.Unk3}, {_RawData._Poly2.Unk3}";
     }
 
 }

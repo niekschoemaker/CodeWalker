@@ -15,14 +15,14 @@ namespace CodeWalker.Project.Panels
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public YmapFile? Ymap { get; set; }
 
-        private List<YmapFile> CurrentYmaps = new List<YmapFile>();
-        private HashSet<YmapEntityDef> CurrentEntities = new HashSet<YmapEntityDef>();
-        private Dictionary<YmapEntityDef, List<YmapEntityDef>> ChildMap = new Dictionary<YmapEntityDef, List<YmapEntityDef>>();
+        private List<YmapFile> CurrentYmaps = new();
+        private HashSet<YmapEntityDef> CurrentEntities = new();
+        private Dictionary<YmapEntityDef, List<YmapEntityDef>> ChildMap = new();
         private YmapEntityDef? MarkedParent = null;
 
-        private Dictionary<uint, YmapFile> LoadedYmaps = new Dictionary<uint, YmapFile>(); //of this hierarchy, not necessarily in the project
-        private HashSet<YmapFile> IncompleteYmaps = new HashSet<YmapFile>(); //with child ymaps that aren't loaded, so children are missing
-        private List<uint> PendingYmapHashes = new List<uint>();
+        private Dictionary<uint, YmapFile> LoadedYmaps = new(); //of this hierarchy, not necessarily in the project
+        private HashSet<YmapFile> IncompleteYmaps = new(); //with child ymaps that aren't loaded, so children are missing
+        private List<uint> PendingYmapHashes = new();
         private Timer? LoadTimer = null;
         private int LoadAttempts = 0;
         private long LastAutoRefreshTime = 0;
@@ -145,7 +145,7 @@ namespace CodeWalker.Project.Panels
 
         private void UpdateFormTitle()
         {
-            Text = "LOD Hierarchy" + ((Ymap != null) ? (" - " + Ymap.Name) : string.Empty);
+            Text = $"LOD Hierarchy{((Ymap != null) ? (" - " + Ymap.Name) : string.Empty)}";
         }
 
         private YmapEntityDef? SelectedEntity
@@ -284,15 +284,15 @@ namespace CodeWalker.Project.Panels
             {
                 const int maxlist = 30;
                 var msb = new StringBuilder();
-                msb.AppendLine(ents.Length.ToString() + " entities selected:");
+                msb.AppendLine($"{ents.Length} entities selected:");
                 for (int i = 0; (i < ents.Length) && (i < maxlist); i++)
                 {
                     var e = ents[i];
-                    msb.AppendLine(e.Name + " [" + LodLevelString(e._CEntityDef.lodLevel) + "] (" + (e.Ymap?.Name ?? "?") + ")");
+                    msb.AppendLine($"{e.Name} [{LodLevelString(e._CEntityDef.lodLevel)}] ({(e.Ymap?.Name ?? "?")})");
                 }
                 if (ents.Length > maxlist)
                 {
-                    msb.AppendLine("... and " + (ents.Length - maxlist).ToString() + " more");
+                    msb.AppendLine($"... and {(ents.Length - maxlist)} more");
                 }
                 DetailsTextBox.Text = msb.ToString();
                 return;
@@ -306,18 +306,18 @@ namespace CodeWalker.Project.Panels
             }
             int actual = ChildMap.TryGetValue(ent, out var clist) ? clist.Count : 0;
             var sb = new StringBuilder();
-            sb.AppendLine("Archetype: " + ent.Name);
-            sb.AppendLine("Ymap: " + (ent.Ymap?.Name ?? "(none)"));
-            sb.AppendLine("Index: " + ent.Index.ToString());
-            sb.AppendLine("Position: " + FloatUtil.GetVector3String(ent.Position));
-            sb.AppendLine("Lod level: " + LodLevelString(ent._CEntityDef.lodLevel));
-            sb.AppendLine("Lod dist: " + FloatUtil.ToString(ent._CEntityDef.lodDist));
-            sb.AppendLine("Child lod dist: " + FloatUtil.ToString(ent._CEntityDef.childLodDist));
-            sb.AppendLine("Num children: " + ent._CEntityDef.numChildren.ToString() + " (actual: " + actual.ToString() + ")");
-            sb.AppendLine("Parent index: " + ent._CEntityDef.parentIndex.ToString());
-            sb.AppendLine("Parent: " + (ent.Parent?.Name ?? "(none)"));
-            sb.AppendLine("Parent ymap: " + (ent.Parent?.Ymap?.Name ?? "(none)"));
-            sb.AppendLine("LOD in parent ymap flag: " + ent.LodInParentYmap.ToString());
+            sb.AppendLine($"Archetype: {ent.Name}");
+            sb.AppendLine($"Ymap: {(ent.Ymap?.Name ?? "(none)")}");
+            sb.AppendLine($"Index: {ent.Index}");
+            sb.AppendLine($"Position: {FloatUtil.GetVector3String(ent.Position)}");
+            sb.AppendLine($"Lod level: {LodLevelString(ent._CEntityDef.lodLevel)}");
+            sb.AppendLine($"Lod dist: {FloatUtil.ToString(ent._CEntityDef.lodDist)}");
+            sb.AppendLine($"Child lod dist: {FloatUtil.ToString(ent._CEntityDef.childLodDist)}");
+            sb.AppendLine($"Num children: {ent._CEntityDef.numChildren} (actual: {actual})");
+            sb.AppendLine($"Parent index: {ent._CEntityDef.parentIndex}");
+            sb.AppendLine($"Parent: {(ent.Parent?.Name ?? "(none)")}");
+            sb.AppendLine($"Parent ymap: {(ent.Parent?.Ymap?.Name ?? "(none)")}");
+            sb.AppendLine($"LOD in parent ymap flag: {ent.LodInParentYmap}");
             DetailsTextBox.Text = sb.ToString();
         }
 
@@ -332,7 +332,7 @@ namespace CodeWalker.Project.Panels
                 if (e.Parent != null) { anyparent = true; break; }
             }
             DeleteEntityButton.Enabled = any;
-            DeleteEntityButton.Text = (ents.Length > 1) ? ("Delete " + ents.Length.ToString() + " Entities") : "Delete Entity";
+            DeleteEntityButton.Text = (ents.Length > 1) ? ("Delete " + ents.Length + " Entities") : "Delete Entity";
             UnlinkParentButton.Enabled = anyparent;
             MarkParentButton.Enabled = (ent != null) && (ents.Length == 1); //marking needs an unambiguous single selection
             SetParentButton.Enabled = (MarkedParent != null) && any && !((ents.Length == 1) && (ents[0] == MarkedParent));
@@ -394,16 +394,16 @@ namespace CodeWalker.Project.Panels
             var msg = new StringBuilder();
             if (ents.Length == 1)
             {
-                msg.AppendLine("Delete entity " + ents[0].Name + " from " + (ents[0].Ymap?.Name ?? "?") + "?");
+                msg.AppendLine($"Delete entity {ents[0].Name} from {(ents[0].Ymap?.Name ?? "?")}?");
             }
             else
             {
-                msg.AppendLine("Delete " + ents.Length.ToString() + " selected entities?");
+                msg.AppendLine($"Delete {ents.Length} selected entities?");
             }
             if (delchildren && (desccount > 0))
             {
                 msg.AppendLine();
-                msg.AppendLine(desccount.ToString() + " LOD descendant(s) will also be DELETED.");
+                msg.AppendLine($"{desccount} LOD descendant(s) will also be DELETED.");
             }
             else if (!delchildren)
             {
@@ -456,7 +456,7 @@ namespace CodeWalker.Project.Panels
 
             string msg = (ents.Count == 1)
                 ? ("Unlink " + ents[0].Name + " from its LOD parent " + ents[0].Parent?.Name + "?\nIt will become an orphan (parentIndex -1), and the parent's numChildren will be decremented.")
-                : ("Unlink " + ents.Count.ToString() + " entities from their LOD parents?\nThey will become orphans (parentIndex -1), and their parents' numChildren will be decremented.");
+                : ("Unlink " + ents.Count + " entities from their LOD parents?\nThey will become orphans (parentIndex -1), and their parents' numChildren will be decremented.");
             if (MessageBox.Show(msg, "Confirm unlink", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
 
             var changed = LinkedYmaps(ents);
@@ -504,7 +504,8 @@ namespace CodeWalker.Project.Panels
             {
                 if (cycleskips > 0)
                 {
-                    MessageBox.Show("Can't set parent: " + newp.Name + " is a LOD descendant of the selected entit" + ((cycleskips == 1) ? "y" : "ies") + ".");
+                    MessageBox.Show(
+                        $"Can't set parent: {newp.Name} is a LOD descendant of the selected entit{((cycleskips == 1) ? "y" : "ies")}.");
                 }
                 return;
             }
@@ -524,19 +525,22 @@ namespace CodeWalker.Project.Panels
             }
             if (levelissues > 0)
             {
-                warnings.AppendLine("- " + levelissues.ToString() + " entit" + ((levelissues == 1) ? "y's" : "ies'") + " lod level is not below the new parent's (" + LodLevelString(newp._CEntityDef.lodLevel) + ").");
+                warnings.AppendLine(
+                    $"- {levelissues} entit{((levelissues == 1) ? "y's" : "ies'")} lod level is not below the new parent's ({LodLevelString(newp._CEntityDef.lodLevel)}).");
             }
             if (orderissues > 0)
             {
-                warnings.AppendLine("- " + orderissues.ToString() + " entit" + ((orderissues == 1) ? "y" : "ies") + " come(s) before the parent's index in the same ymap - the game requires parents to come before children within a ymap.");
+                warnings.AppendLine(
+                    $"- {orderissues} entit{((orderissues == 1) ? "y" : "ies")} come(s) before the parent's index in the same ymap - the game requires parents to come before children within a ymap.");
             }
             if (cycleskips > 0)
             {
-                warnings.AppendLine("- " + cycleskips.ToString() + " selected entit" + ((cycleskips == 1) ? "y" : "ies") + " skipped (would create a LOD cycle).");
+                warnings.AppendLine(
+                    $"- {cycleskips} selected entit{((cycleskips == 1) ? "y" : "ies")} skipped (would create a LOD cycle).");
             }
             if (warnings.Length > 0)
             {
-                if (MessageBox.Show("Possible problems with this LOD parent assignment:\n" + warnings.ToString() + "\nContinue anyway?", "LOD chain warning", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+                if (MessageBox.Show($"Possible problems with this LOD parent assignment:\n{warnings}\nContinue anyway?", "LOD chain warning", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
             }
 
             //a ymap has one parent ymap, and entities can only have LOD parents in there or in their own ymap.
@@ -547,14 +551,16 @@ namespace CodeWalker.Project.Panels
                 if ((cymap == newp.Ymap) || (cymap._CMapData.parent == pname)) continue;
                 if (cymap.AllEntities.Any(e => e.LodInParentYmap && !targets.Contains(e)))
                 {
-                    MessageBox.Show("Other entities in " + cymap.Name + " have their LOD parent in another .ymap, so its parent can't be changed to " + newp.Ymap.Name + ".", "Can't set parent");
+                    MessageBox.Show(
+                        $"Other entities in {cymap.Name} have their LOD parent in another .ymap, so its parent can't be changed to {newp.Ymap.Name}.", "Can't set parent");
                     return;
                 }
                 childymaps.Add(cymap);
             }
             if (childymaps.Count > 0)
             {
-                if (MessageBox.Show("Entities can only have a LOD parent in the parent .ymap of their own .ymap.\n\nSet the parent of " + string.Join(", ", childymaps.Select(y => y.Name)) + " to " + newp.Ymap.Name + "?", "Set ymap parent", MessageBoxButtons.OKCancel) != DialogResult.OK) return;
+                if (MessageBox.Show(
+                        $"Entities can only have a LOD parent in the parent .ymap of their own .ymap.\n\nSet the parent of {string.Join(", ", childymaps.Select(y => y.Name))} to {newp.Ymap.Name}?", "Set ymap parent", MessageBoxButtons.OKCancel) != DialogResult.OK) return;
             }
 
             var changed = LinkedYmaps(targets);
@@ -582,7 +588,8 @@ namespace CodeWalker.Project.Panels
         {
             if (CurrentEntities.Count == 0) return;
 
-            if (MessageBox.Show("Recalculate numChildren and childLodDist for all " + CurrentEntities.Count.ToString() + " entities in view, from the actual LOD hierarchy?", "Confirm recalculate", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+            if (MessageBox.Show(
+                    $"Recalculate numChildren and childLodDist for all {CurrentEntities.Count} entities in view, from the actual LOD hierarchy?", "Confirm recalculate", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
 
             var updates = new Dictionary<YmapEntityDef, (uint NumChildren, float ChildLodDist)>();
             foreach (var ent in CurrentEntities)
@@ -598,10 +605,10 @@ namespace CodeWalker.Project.Panels
                 }
             }
 
-            var skipped = (IncompleteYmaps.Count > 0) ? ("\n\nSkipped " + IncompleteYmaps.Count.ToString() + " .ymap file(s), because not all of their child .ymap files are loaded.") : "";
+            var skipped = (IncompleteYmaps.Count > 0) ? ("\n\nSkipped " + IncompleteYmaps.Count + " .ymap file(s), because not all of their child .ymap files are loaded.") : "";
             if (updates.Count == 0)
             {
-                MessageBox.Show("All numChildren and childLodDist values were already correct." + skipped);
+                MessageBox.Show($"All numChildren and childLodDist values were already correct.{skipped}");
                 return;
             }
 
@@ -621,7 +628,7 @@ namespace CodeWalker.Project.Panels
             });
             ProjectForm.ShowYmapChanges(changed);
 
-            MessageBox.Show("Updated " + updates.Count.ToString() + " entities in " + changed.Count.ToString() + " ymap(s)." + skipped);
+            MessageBox.Show($"Updated {updates.Count} entities in {changed.Count} ymap(s).{skipped}");
 
             RefreshHierarchy();
         }

@@ -63,7 +63,8 @@ public class GameFileTests
             .ToList();
         if (wrong.Count > 0)
         {
-            Assert.Fail($"{wrong.Count} of {JenkIndex.Index.Count} index entries don't hash to their key:\n" + string.Join("\n", wrong.Take(20)));
+            Assert.Fail(
+                $"{wrong.Count} of {JenkIndex.Index.Count} index entries don't hash to their key:\n{string.Join("\n", wrong.Take(20))}");
         }
     }
 
@@ -87,8 +88,8 @@ public class GameFileTests
 
         if (regressions.Count > 0)
         {
-            Assert.Fail($"{regressions.Count} of {run.Files.Count} {run.Format.Name} files failed:\n"
-                + string.Join("\n", regressions.Select(f => $"  {f.Path}: {error(f)}")));
+            Assert.Fail(
+                $"{regressions.Count} of {run.Files.Count} {run.Format.Name} files failed:\n{string.Join("\n", regressions.Select(f => $"  {f.Path}: {error(f)}"))}");
         }
     }
 }

@@ -295,11 +295,11 @@ namespace CodeWalker.GameFiles;
         for (int i = 0; i < 6; i++)
         {
             var group = ShaderGroups[i];
-            var typen = group.Type.ToString() + "s";
+            var typen = $"{group.Type}s";
             var tagn = typen;
             if (group.OffsetBy1)
             {
-                tagn += " OffsetBy1=\"" + group.OffsetBy1.ToString() + "\"";
+                tagn += $" OffsetBy1=\"{group.OffsetBy1}\"";
             }
             if ((group.Shaders?.Length ?? 0) > 0)
             {
@@ -346,7 +346,7 @@ namespace CodeWalker.GameFiles;
             var shaders = new List<FxcShader>();
             FxcShaderGroup getShaderGroup(FxcShaderType type)
             {
-                var gname = type.ToString() + "s";
+                var gname = $"{type}s";
                 var gnode = snode.SelectSingleNodeFast(gname);
                 if (gnode == null) return null;
                 var group = new FxcShaderGroup();
@@ -397,9 +397,9 @@ namespace CodeWalker.GameFiles;
     public string GetMetaString()
     {
         StringBuilder sb = new StringBuilder();
-        sb.AppendLine("Name: " + Name);
-        sb.AppendLine("Hash: " + Hash.ToString());
-        sb.AppendLine("Vertex type: " + ((uint)VertexType).ToString());
+        sb.AppendLine($"Name: {Name}");
+        sb.AppendLine($"Hash: {Hash}");
+        sb.AppendLine($"Vertex type: {((uint)VertexType)}");
         sb.AppendLine();
 
         if (PresetParams != null)
@@ -407,7 +407,7 @@ namespace CodeWalker.GameFiles;
             sb.AppendLine("Header");
             foreach (var ext in PresetParams)
             {
-                sb.AppendLine("  " + ext.ToString());
+                sb.AppendLine($"  {ext}");
             }
             sb.AppendLine();
         }
@@ -417,23 +417,23 @@ namespace CodeWalker.GameFiles;
             sb.AppendLine("Sections");
             foreach (var chunk in ShaderGroups)
             {
-                sb.AppendLine("  " + chunk.ToString());
+                sb.AppendLine($"  {chunk}");
             }
             sb.AppendLine();
         }
 
         if (Shaders != null)
         {
-            sb.AppendLine("Shaders (" + Shaders.Length.ToString() + ")");
+            sb.AppendLine($"Shaders ({Shaders.Length})");
             foreach (var shader in Shaders)
             {
-                sb.AppendLine("  " + shader.Name);
+                sb.AppendLine($"  {shader.Name}");
                 if ((shader.Variables != null) && (shader.Variables.Length > 0))
                 {
                     sb.AppendLine("    (Params)");
                     foreach (var parm in shader.Variables)
                     {
-                        sb.AppendLine("      " + parm);
+                        sb.AppendLine($"      {parm}");
                     }
                 }
                 if ((shader.Buffers != null) && (shader.Buffers.Length > 0))
@@ -441,7 +441,7 @@ namespace CodeWalker.GameFiles;
                     sb.AppendLine("    (Buffers)");
                     foreach (var ext in shader.Buffers)
                     {
-                        sb.AppendLine("      " + ext.ToString());
+                        sb.AppendLine($"      {ext}");
                     }
                 }
             }
@@ -450,26 +450,26 @@ namespace CodeWalker.GameFiles;
 
         if (CBuffers1 != null)
         {
-            sb.AppendLine("CBuffers 1 (" + CBuffers1.Length.ToString() + ")");
+            sb.AppendLine($"CBuffers 1 ({CBuffers1.Length})");
             foreach (var p in CBuffers1)
             {
-                sb.AppendLine("  " + p.ToString());
+                sb.AppendLine($"  {p}");
             }
             sb.AppendLine();
         }
 
         if (Variables1 != null)
         {
-            sb.AppendLine("Variables 1 (" + Variables1.Length.ToString() + ")");
+            sb.AppendLine($"Variables 1 ({Variables1.Length})");
             foreach (var p in Variables1)
             {
-                sb.AppendLine("  " + p.ToString());
+                sb.AppendLine($"  {p}");
                 if ((p.Params != null) && (p.Params.Length > 0))
                 {
                     sb.AppendLine("    (Params)");
                     foreach (var c in p.Params)
                     {
-                        sb.AppendLine("      " + c.ToString());
+                        sb.AppendLine($"      {c}");
                     }
                 }
                 if ((p.ValuesF != null) && (p.ValuesF.Length > 0))
@@ -477,7 +477,7 @@ namespace CodeWalker.GameFiles;
                     sb.AppendLine("    (Values)");
                     foreach (var d in p.ValuesF)
                     {
-                        sb.AppendLine("      " + d.ToString());
+                        sb.AppendLine($"      {d}");
                     }
                 }
             }
@@ -486,26 +486,26 @@ namespace CodeWalker.GameFiles;
 
         if (CBuffers2 != null)
         {
-            sb.AppendLine("CBuffers 2 (" + CBuffers2.Length.ToString() + ")");
+            sb.AppendLine($"CBuffers 2 ({CBuffers2.Length})");
             foreach (var p in CBuffers2)
             {
-                sb.AppendLine("  " + p.ToString());
+                sb.AppendLine($"  {p}");
             }
             sb.AppendLine();
         }
 
         if (Variables2 != null)
         {
-            sb.AppendLine("Variables 2 (" + Variables2.Length.ToString() + ")");
+            sb.AppendLine($"Variables 2 ({Variables2.Length})");
             foreach (var p in Variables2)
             {
-                sb.AppendLine("  " + p.ToString());
+                sb.AppendLine($"  {p}");
                 if ((p.Params != null) && (p.Params.Length > 0))
                 {
                     sb.AppendLine("    (Params)");
                     foreach (var c in p.Params)
                     {
-                        sb.AppendLine("      " + c.ToString());
+                        sb.AppendLine($"      {c}");
                     }
                 }
                 if ((p.ValuesF != null) && (p.ValuesF.Length > 0))
@@ -513,7 +513,7 @@ namespace CodeWalker.GameFiles;
                     sb.AppendLine("    (Values)");
                     foreach (var d in p.ValuesF)
                     {
-                        sb.AppendLine("      " + d.ToString());
+                        sb.AppendLine($"      {d}");
                     }
                 }
             }
@@ -522,22 +522,22 @@ namespace CodeWalker.GameFiles;
 
         if (Techniques != null)
         {
-            sb.AppendLine("Techniques (" + Techniques.Length.ToString() + ")");
+            sb.AppendLine($"Techniques ({Techniques.Length})");
             foreach (var t in Techniques)
             {
-                sb.AppendLine("  " + t.Name);
+                sb.AppendLine($"  {t.Name}");
                 if ((t.PassCount > 0) && (t.Passes != null))
                 {
                     sb.AppendLine("    (Passes)");
                     foreach (var p in t.Passes)
                     {
-                        sb.AppendLine("      " + p.ToString());
+                        sb.AppendLine($"      {p}");
                         if ((p.ParamCount > 0) && (p.Params != null))
                         {
                             //sb.AppendLine("    Params");
                             foreach (var v in p.Params)
                             {
-                                sb.AppendLine("         " + v.ToString());
+                                sb.AppendLine($"         {v}");
                             }
                         }
                     }
@@ -775,7 +775,7 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return Name + ": " + Value.ToString();
+        return $"{Name}: {Value}";
     }
 }
 
@@ -878,7 +878,7 @@ public enum FxcShaderType
 
     public override string ToString()
     {
-        return Name + ": " + Type.ToString() + ": " + ShaderCount.ToString() + ": " + Unk1Byte.ToString() + ": " + Unk2Byte.ToString() + ": " + Unk3Uint.ToString();
+        return $"{Name}: {Type}: {ShaderCount}: {Unk1Byte}: {Unk2Byte}: {Unk3Uint}";
     }
 }
 
@@ -1030,7 +1030,7 @@ public enum FxcShaderType
 
     public void WriteXml(StringBuilder sb, int indent, string csofolder)
     {
-        var fname = (Name?.Replace("/", "")?.Replace("\\", "") ?? "NameError") + ".cso";
+        var fname = $"{(Name?.Replace("/", "")?.Replace("\\", "") ?? "NameError")}.cso";
         FxcXml.StringTag(sb, indent, "Name", FxcXml.XmlEscape(Name));
         FxcXml.StringTag(sb, indent, "File", FxcXml.XmlEscape(fname));
         if (OffsetBy1)
@@ -1116,7 +1116,7 @@ public enum FxcShaderType
             }
             else
             {
-                throw new Exception("Shader file not found:\n" + filepath);
+                throw new Exception($"Shader file not found:\n{filepath}");
             }
         }
 
@@ -1159,7 +1159,7 @@ public enum FxcShaderType
 
     public override string ToString()
     {
-        return Name + ": " + Slot.ToString();
+        return $"{Name}: {Slot}";
     }
 }
 
@@ -1227,7 +1227,7 @@ public enum FxcShaderType
 
     public override string ToString()
     {
-        return Name + ": " + Size + ", " + SlotVS + ", " + SlotPS + ", " + SlotCS + ", " + SlotDS + ", " + SlotGS + ", " + SlotHS;
+        return $"{Name}: {Size}, {SlotVS}, {SlotPS}, {SlotCS}, {SlotDS}, {SlotGS}, {SlotHS}";
     }
 
     public void AddVariable(FxcVariable vari)
@@ -1476,9 +1476,9 @@ public enum FxcVariableType : byte
 
     public override string ToString()
     {
-        var pstr = (ParamCount > 0) ? (", " + ParamCount.ToString() + " params") : "";
-        var vstr = (ValueCount > 0) ? (", " + ValueCount.ToString() + " values") : "";
-        return Type.ToString() + ", " + Count.ToString() + ", " + Slot.ToString() + ", " + Group.ToString() + ", " + Offset.ToString() + ", " + Variant.ToString() + ", " + CBufferName.ToString() + ", " + Name1 + ", " + Name2 + pstr + vstr;
+        var pstr = (ParamCount > 0) ? (", " + ParamCount + " params") : "";
+        var vstr = (ValueCount > 0) ? (", " + ValueCount + " values") : "";
+        return $"{Type}, {Count}, {Slot}, {Group}, {Offset}, {Variant}, {CBufferName}, {Name1}, {Name2}{pstr}{vstr}";
     }
 }
 
@@ -1571,7 +1571,7 @@ public enum FxcVariableParamType : byte
 
     public override string ToString()
     {
-        return Name + ": " + Value?.ToString();
+        return $"{Name}: {Value}";
     }
 }
 
@@ -1641,7 +1641,7 @@ public enum FxcVariableParamType : byte
 
     public override string ToString()
     {
-        return Name + " (" + PassCount.ToString() + " pass" + (PassCount != 1 ? "es" : "") + ")";
+        return $"{Name} ({PassCount} pass{(PassCount != 1 ? "es" : "")})";
     }
 }
 
@@ -1749,7 +1749,7 @@ public enum FxcVariableParamType : byte
 
     public override string ToString()
     {
-        return VS.ToString() + ", " + PS.ToString() + ", " + CS.ToString() + ", " + DS.ToString() + ", " + GS.ToString() + ", " + HS.ToString();
+        return $"{VS}, {PS}, {CS}, {DS}, {GS}, {HS}";
     }
 }
 
@@ -1842,7 +1842,7 @@ public enum FxcVariableParamType : byte
 
     public override string ToString()
     {
-        return Type.ToString() + ", " + Value.ToString();
+        return $"{Type}, {Value}";
     }
 }
 

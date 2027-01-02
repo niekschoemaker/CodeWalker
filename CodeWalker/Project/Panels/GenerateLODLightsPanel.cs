@@ -43,7 +43,7 @@ namespace CodeWalker.Project.Panels
             {
                 if (InvokeRequired)
                 {
-                    Invoke(new Action(() => { GenerateComplete(); }));
+                    Invoke(() => { GenerateComplete(); });
                 }
                 else
                 {
@@ -60,7 +60,7 @@ namespace CodeWalker.Project.Panels
             {
                 if (InvokeRequired)
                 {
-                    Invoke(new Action(() => { UpdateStatus(text); }));
+                    Invoke(() => { UpdateStatus(text); });
                 }
                 else
                 {
@@ -79,7 +79,7 @@ namespace CodeWalker.Project.Panels
             var gameFileCache = ProjectForm?.WorldForm?.GameFileCache;
             if (gameFileCache == null) return;
 
-            var path = ProjectForm.CurrentProjectFile.GetFullFilePath("lodlights") + "\\";
+            var path = $"{ProjectForm.CurrentProjectFile.GetFullFilePath("lodlights")}\\";
 
             GenerateButton.Enabled = false;
 
@@ -261,16 +261,16 @@ namespace CodeWalker.Project.Panels
                 distymap.CalcExtents();
 
 
-                var lodname = pname + "_lodlights";
-                var distname = pname + "_distantlights";
+                var lodname = $"{pname}_lodlights";
+                var distname = $"{pname}_distantlights";
                 lodymap.Name = lodname;
                 lodymap._CMapData.name = JenkHash.GenHash(lodname);
                 lodymap.RpfFileEntry = new RpfResourceFileEntry();
-                lodymap.RpfFileEntry.Name = lodname + ".ymap";
+                lodymap.RpfFileEntry.Name = $"{lodname}.ymap";
                 distymap.Name = distname;
                 distymap._CMapData.name = JenkHash.GenHash(distname);
                 distymap.RpfFileEntry = new RpfResourceFileEntry();
-                distymap.RpfFileEntry.Name = distname + ".ymap";
+                distymap.RpfFileEntry.Name = $"{distname}.ymap";
 
                 lodymap._CMapData.parent = distymap._CMapData.name;
                 lodymap.Loaded = true;
@@ -285,7 +285,7 @@ namespace CodeWalker.Project.Panels
                 });
 
                 var stats = "";
-                UpdateStatus("Process complete. " + stats);
+                UpdateStatus($"Process complete. {stats}");
                 GenerateComplete();
 
             });

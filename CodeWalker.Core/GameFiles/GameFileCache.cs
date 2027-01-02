@@ -39,7 +39,7 @@ public sealed partial class GameFileCache
     public Action<string> UpdateStatus { get; }
     public const int MaxItemsPerLoop = 10; //to keep things flowing...
 
-    private ConcurrentQueue<GameFile> requestQueue = new ConcurrentQueue<GameFile>();
+    private ConcurrentQueue<GameFile> requestQueue = new();
 
     public static GameFileCache? Instance { get; set; }
 
@@ -59,7 +59,7 @@ public sealed partial class GameFileCache
 
 
     private Dictionary<GameFileCacheKey, GameFile> projectFiles = new (); //for cache files loaded in project window: ydr,ydd,ytd,yft
-    private Dictionary<uint, BaseArchetype> projectArchetypes = new (); //used to override archetypes in world view with project ones
+    private readonly ConcurrentDictionary<uint, BaseArchetype> projectArchetypes = new (); //used to override archetypes in world view with project ones. read without a lock by the render thread
 
 
 
@@ -92,18 +92,18 @@ public sealed partial class GameFileCache
     public bool EnableDlc { get; set; } = false;//true;//
     public bool EnableMods { get; set; } = false;
 
-    public List<string> DlcPaths { get; set; } = new List<string>();
-    public List<RpfFile> DlcActiveRpfs { get; set; } = new List<RpfFile>();
-    public List<DlcSetupFile> DlcSetupFiles { get; set; } = new List<DlcSetupFile>();
-    public List<DlcExtraFolderMountFile> DlcExtraFolderMounts { get; set; } = new List<DlcExtraFolderMountFile>();
-    public Dictionary<string, string> DlcPatchedPaths { get; set; } = new Dictionary<string, string>();
-    public List<string> DlcCacheFileList { get; set; } = new List<string>();
-    public List<string> DlcNameList { get; set; } = new List<string>();
+    public List<string> DlcPaths { get; set; } = new();
+    public List<RpfFile> DlcActiveRpfs { get; set; } = new();
+    public List<DlcSetupFile> DlcSetupFiles { get; set; } = new();
+    public List<DlcExtraFolderMountFile> DlcExtraFolderMounts { get; set; } = new();
+    public Dictionary<string, string> DlcPatchedPaths { get; set; } = new();
+    public List<string> DlcCacheFileList { get; set; } = new();
+    public List<string> DlcNameList { get; set; } = new();
     public string SelectedDlc { get; set; } = string.Empty;
 
-    public Dictionary<string, RpfFile> ActiveMapRpfFiles { get; set; } = new Dictionary<string, RpfFile>();
+    public Dictionary<string, RpfFile> ActiveMapRpfFiles { get; set; } = new();
 
-    public Dictionary<uint, World.TimecycleMod> TimeCycleModsDict = new Dictionary<uint, World.TimecycleMod>();
+    public Dictionary<uint, World.TimecycleMod> TimeCycleModsDict = new();
 
     public Dictionary<MetaHash, VehicleInitData> VehiclesInitDict { get; set; }
     public Dictionary<MetaHash, CPedModelInfo__InitData> PedsInitDict { get; set; }
@@ -115,15 +115,15 @@ public sealed partial class GameFileCache
     public Dictionary<MetaHash, Dictionary<MetaHash, RpfFileEntry>> PedClothDicts { get; set; }
 
 
-    public List<RelFile> AudioDatRelFiles = new List<RelFile>();
-    public Dictionary<MetaHash, RelData> AudioConfigDict = new Dictionary<MetaHash, RelData>();
-    public Dictionary<MetaHash, RelData> AudioSpeechDict = new Dictionary<MetaHash, RelData>();
-    public Dictionary<MetaHash, RelData> AudioSynthsDict = new Dictionary<MetaHash, RelData>();
-    public Dictionary<MetaHash, RelData> AudioMixersDict = new Dictionary<MetaHash, RelData>();
-    public Dictionary<MetaHash, RelData> AudioCurvesDict = new Dictionary<MetaHash, RelData>();
-    public Dictionary<MetaHash, RelData> AudioCategsDict = new Dictionary<MetaHash, RelData>();
-    public Dictionary<MetaHash, RelData> AudioSoundsDict = new Dictionary<MetaHash, RelData>();
-    public Dictionary<MetaHash, RelData> AudioGameDict = new Dictionary<MetaHash, RelData>();
+    public List<RelFile> AudioDatRelFiles = new();
+    public Dictionary<MetaHash, RelData> AudioConfigDict = new();
+    public Dictionary<MetaHash, RelData> AudioSpeechDict = new();
+    public Dictionary<MetaHash, RelData> AudioSynthsDict = new();
+    public Dictionary<MetaHash, RelData> AudioMixersDict = new();
+    public Dictionary<MetaHash, RelData> AudioCurvesDict = new();
+    public Dictionary<MetaHash, RelData> AudioCategsDict = new();
+    public Dictionary<MetaHash, RelData> AudioSoundsDict = new();
+    public Dictionary<MetaHash, RelData> AudioGameDict = new();
 
 
 
@@ -363,7 +363,7 @@ public sealed partial class GameFileCache
         DlcPaths.Clear();
         if ((dlclistxml == null) || (dlclistxml.DocumentElement == null))
         {
-            Trace.TraceError("InitDlcList: Couldn't load " + dlclistpath + ".");
+            Trace.TraceError($"InitDlcList: Couldn't load {dlclistpath}.");
         }
         else
         {
@@ -403,11 +403,11 @@ public sealed partial class GameFileCache
 
         if (updrpffile != null)
         {
-            XmlDocument updsetupdoc = RpfMan.GetFileXml(updrpfpath + "\\setup2.xml");
+            XmlDocument updsetupdoc = RpfMan.GetFileXml($"{updrpfpath}\\setup2.xml");
             DlcSetupFile updsetupfile = new DlcSetupFile();
             updsetupfile.Load(updsetupdoc);
 
-            XmlDocument updcontentdoc = RpfMan.GetFileXml(updrpfpath + "\\" + updsetupfile.datFile);
+            XmlDocument updcontentdoc = RpfMan.GetFileXml($"{updrpfpath}\\{updsetupfile.datFile}");
             DlcContentFile updcontentfile = new DlcContentFile();
             updcontentfile.Load(updcontentdoc);
 
@@ -429,7 +429,7 @@ public sealed partial class GameFileCache
                     dlcDict2.TryGetValue(dlcname, out dlcfile);
                     if (dlcfile == null)
                     { continue; }
-                    var dlcpath = dlcfile.Path + "\\";
+                    var dlcpath = $"{dlcfile.Path}\\";
                     var files = updrpffile.GetFiles(relpath, true);
                     foreach (var file in files)
                     {
@@ -462,12 +462,12 @@ public sealed partial class GameFileCache
             {
                 try
                 {
-                    string setuppath = GetDlcPatchedPath(dlcfile.Path + "\\setup2.xml");
+                    string setuppath = GetDlcPatchedPath($"{dlcfile.Path}\\setup2.xml");
                     XmlDocument setupdoc = RpfMan.GetFileXml(setuppath);
                     DlcSetupFile setupfile = new DlcSetupFile();
                     setupfile.Load(setupdoc);
 
-                    string contentpath = GetDlcPatchedPath(dlcfile.Path + "\\" + setupfile.datFile);
+                    string contentpath = GetDlcPatchedPath($"{dlcfile.Path}\\{setupfile.datFile}");
                     XmlDocument contentdoc = RpfMan.GetFileXml(contentpath);
                     DlcContentFile contentfile = new DlcContentFile();
                     contentfile.Load(contentdoc);
@@ -487,7 +487,7 @@ public sealed partial class GameFileCache
                 }
                 catch (Exception ex)
                 {
-                    Trace.TraceError("InitDlcList: Error processing DLC " + path + "\n" + ex.ToString());
+                    Trace.TraceError($"InitDlcList: Error processing DLC {path}\n{ex}");
                 }
             }
         }
@@ -561,7 +561,7 @@ public sealed partial class GameFileCache
                 int bsind = path.IndexOf('/');
                 if ((bsind > 0) && (bsind < path.Length))
                 {
-                    path = "x64" + path.Substring(bsind);
+                    path = $"x64{path.Substring(bsind)}";
 
                     //if (ActiveMapRpfFiles.ContainsKey(path))
                     //{ } //x64d.rpf\levels\gta5\generic\cutsobjects.rpf // x64g.rpf\levels\gta5\generic\cutsobjects.rpf - identical?
@@ -610,7 +610,7 @@ public sealed partial class GameFileCache
 
                 for (int i = 1; i <= setupfile.subPackCount; i++)
                 {
-                    var subpackPath = dlcfile.Path.Replace("\\dlc.rpf", "\\dlc" + i.ToString() + ".rpf");
+                    var subpackPath = dlcfile.Path.Replace("\\dlc.rpf", $"\\dlc{i}.rpf");
                     var subpack = RpfMan.FindRpfFile(subpackPath);
                     if (subpack != null)
                     {
@@ -654,8 +654,8 @@ public sealed partial class GameFileCache
                     if (changeset.UseCacheLoader)
                     {
                         uint cachehash = JenkHash.GenHash(changeset.ChangeSetName.ToLowerInvariant());
-                        string cachefilename = dlcname + "_" + cachehash.ToString() + "_cache_y.dat";
-                        string cachefilepath = dlcfile.Path + "\\x64\\data\\cacheloaderdata_dlc\\" + cachefilename;
+                        string cachefilename = $"{dlcname}_{cachehash}_cache_y.dat";
+                        string cachefilepath = $"{dlcfile.Path}\\x64\\data\\cacheloaderdata_dlc\\{cachefilename}";
                         string cachefilepathpatched = GetDlcPatchedPath(cachefilepath);
                         DlcCacheFileList.Add(cachefilepathpatched);
 
@@ -819,8 +819,8 @@ public sealed partial class GameFileCache
         string fpath = GetDlcPlatformPath(path).ToLowerInvariant();
         string kpath = fpath;//.Replace(devname + ":\\", "");
         string dlcpath = setupfile.DlcFile.Path;
-        fpath = fpath.Replace(devname + ":", dlcpath);
-        fpath = fpath.Replace("x64:", dlcpath + "\\x64").Replace('/', '\\');
+        fpath = fpath.Replace($"{devname}:", dlcpath);
+        fpath = fpath.Replace("x64:", $"{dlcpath}\\x64").Replace('/', '\\');
         if (setupfile.DlcSubpacks != null)
         {
             if (RpfMan.FindRpfFile(fpath) == null)
@@ -828,8 +828,8 @@ public sealed partial class GameFileCache
                 foreach (var subpack in setupfile.DlcSubpacks)
                 {
                     dlcpath = subpack.Path;
-                    var tpath = kpath.Replace(devname + ":", dlcpath);
-                    tpath = tpath.Replace("x64:", dlcpath + "\\x64").Replace('/', '\\');
+                    var tpath = kpath.Replace($"{devname}:", dlcpath);
+                    tpath = tpath.Replace("x64:", $"{dlcpath}\\x64").Replace('/', '\\');
                     if (RpfMan.FindRpfFile(tpath) != null)
                     {
                         return GetDlcPatchedPath(tpath);
@@ -843,7 +843,7 @@ public sealed partial class GameFileCache
     {
         string devname = setupfile.deviceName.ToLowerInvariant();
         string fpath = path.Replace("%PLATFORM%", "x64").Replace('\\', '/').ToLowerInvariant();
-        string opath = fpath.Replace(devname + ":/", "");
+        string opath = fpath.Replace($"{devname}:/", "");
         return opath;
     }
     private string GetDlcRpfVirtualPath(string path)
@@ -862,7 +862,7 @@ public sealed partial class GameFileCache
             int bsind = path.IndexOf('/'); //replace x64*.rpf
             if ((bsind > 0) && (bsind < path.Length))
             {
-                path = "x64" + path.Substring(bsind);
+                path = $"x64{path.Substring(bsind)}";
             }
             else
             { } //no hits here
@@ -1124,7 +1124,7 @@ public sealed partial class GameFileCache
                     }
                     catch (Exception ex)
                     {
-                        string errstr = entry.Path + "\n" + ex.ToString();
+                        string errstr = $"{entry.Path}\n{ex}";
                         Trace.TraceError(errstr);
                     }
                 }
@@ -1185,7 +1185,7 @@ public sealed partial class GameFileCache
                     }
                     catch (Exception ex)
                     {
-                        string errstr = entry.Path + "\n" + ex.ToString();
+                        string errstr = $"{entry.Path}\n{ex}";
                         Trace.TraceError(errstr);
                     }
                 }
@@ -1247,7 +1247,8 @@ public sealed partial class GameFileCache
                 }
                 else if (finalAttempt)
                 {
-                    Trace.TraceError(path + ": main cachefile not loaded! Possibly an unsupported GTAV installation version.");
+                    Trace.TraceError(
+                        $"{path}: main cachefile not loaded! Possibly an unsupported GTAV installation version.");
                 }
                 else //update\x64\dlcpacks\mpspecialraces\dlc.rpf\x64\data\cacheloaderdata_dlc\mpspecialraces_3336915258_cache_y.dat (hash of: mpspecialraces_interior_additions)
                 { }
@@ -1255,7 +1256,7 @@ public sealed partial class GameFileCache
             }
             catch (Exception ex)
             {
-                Trace.TraceError(path + ": " + ex.ToString());
+                Trace.TraceError($"{path}: {ex}");
             }
             return null;
         }
@@ -1320,7 +1321,7 @@ public sealed partial class GameFileCache
                 }
                 catch (Exception ex)
                 {
-                    Trace.TraceError(entry.Path + ": " + ex.Message);
+                    Trace.TraceError($"{entry.Path}: {ex.Message}");
                 }
             }
         }
@@ -1352,7 +1353,7 @@ public sealed partial class GameFileCache
 
         if ((ytypfile.AllArchetypes == null) || (ytypfile.AllArchetypes.Length == 0))
         {
-            Trace.TraceError(entry.Path + ": no archetypes found");
+            Trace.TraceError($"{entry.Path}: no archetypes found");
         }
         else
         {
@@ -1479,9 +1480,9 @@ public sealed partial class GameFileCache
                         StatsNames.Ensure(statname);
                         StatsNames.Ensure(statnamel);
 
-                        StatsNames.Ensure("sp_" + statnamel);
-                        StatsNames.Ensure("mp0_" + statnamel);
-                        StatsNames.Ensure("mp1_" + statnamel);
+                        StatsNames.Ensure($"sp_{statnamel}");
+                        StatsNames.Ensure($"mp0_{statnamel}");
+                        StatsNames.Ensure($"mp1_{statnamel}");
 
                     }
                 }
@@ -1572,7 +1573,7 @@ public sealed partial class GameFileCache
             catch (Exception ex)
             {
                 failed[i] = true;
-                string errstr = entry.Path + "\n" + ex.ToString();
+                string errstr = $"{entry.Path}\n{ex}";
                 Trace.TraceError(errstr);
             }
 #endif
@@ -1646,7 +1647,7 @@ public sealed partial class GameFileCache
 #if !DEBUG
             catch (Exception ex)
             {
-                string errstr = entry.Path + "\n" + ex.ToString();
+                string errstr = $"{entry.Path}\n{ex}";
                 Trace.TraceError(errstr);
             }
 #endif
@@ -1815,7 +1816,7 @@ public sealed partial class GameFileCache
 #if !DEBUG
                     catch (Exception ex)
                     {
-                        string errstr = entry.Path + "\n" + ex.ToString();
+                        string errstr = $"{entry.Path}\n{ex}";
                         Trace.TraceError(errstr);
                     }
 #endif
@@ -1857,7 +1858,7 @@ public sealed partial class GameFileCache
 #if !DEBUG
                     catch (Exception ex)
                     {
-                        string errstr = entry.Path + "\n" + ex.ToString();
+                        string errstr = $"{entry.Path}\n{ex}";
                         Trace.TraceError(errstr);
                     }
 #endif
@@ -2148,7 +2149,7 @@ public sealed partial class GameFileCache
             projectArchetypes.TryGetValue(a.Hash, out tarch);
             if (tarch == a)
             {
-                projectArchetypes.Remove(a.Hash);
+                projectArchetypes.TryRemove(a.Hash, out _);
             }
         }
     }
@@ -2160,7 +2161,7 @@ public sealed partial class GameFileCache
         }
     }
 
-    public EventWaitHandle waitHandle = new EventWaitHandle(false, EventResetMode.AutoReset);
+    public EventWaitHandle waitHandle = new(false, EventResetMode.AutoReset);
 
     public void TryLoadEnqueue(GameFile gf)
     {
@@ -2970,9 +2971,17 @@ public sealed partial class GameFileCache
 
 
     public static Dictionary<MetaHash, ShaderGen9XmlDataCollection> ShadersGen9ConversionData;
+    private static readonly Lock shadersGen9ConversionLock = new();
     public static void EnsureShadersGen9ConversionData()
     {
-        if (ShadersGen9ConversionData != null) return;
+        if (Volatile.Read(ref ShadersGen9ConversionData) != null) return;
+        lock (shadersGen9ConversionLock) //files are loaded on multiple threads, only one has to do this
+        {
+            if (ShadersGen9ConversionData == null) LoadShadersGen9ConversionData();
+        }
+    }
+    private static void LoadShadersGen9ConversionData()
+    {
 
         var gen9xml = DataFile.ReadAllText("ShadersGen9Conversion.xml");
         var xdoc = new XmlDocument();
@@ -3055,7 +3064,7 @@ public sealed partial class GameFileCache
             dict[hash] = dc;
         }
 
-        ShadersGen9ConversionData = dict;
+        Volatile.Write(ref ShadersGen9ConversionData, dict);
 
     }
     public class ShaderGen9XmlDataCollection

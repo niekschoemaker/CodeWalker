@@ -105,7 +105,7 @@ public static class MemoryUsage
     {
         foreach (var item in textureDictionary.Textures.DataItems)
         {
-            grid.AddRow(new Text[] { new Text(""), new Text(item.Name), new Text($"{item.MemoryUsage / 1024f / 1024f:0.00}MB", GetStyleFromMemoryUsage(item.MemoryUsage)), new Text($"{item.Format}", GetStyleFromTexture(item)), new Text($"{item.Height} x {item.Width}") });
+            grid.AddRow(new Text[] { new(""), new(item.Name), new($"{item.MemoryUsage / 1024f / 1024f:0.00}MB", GetStyleFromMemoryUsage(item.MemoryUsage)), new($"{item.Format}", GetStyleFromTexture(item)), new($"{item.Height} x {item.Width}") });
         }
     }
 
@@ -116,7 +116,7 @@ public static class MemoryUsage
         table.AddColumns(new string[] { "Name", "Memory Usage", "Format", "Size" });
         foreach (var item in textureDictionary.Textures.DataItems)
         {
-            table.AddRow(new Text[] { new Text(item.Name), new Text($"{item.MemoryUsage / 1024f / 1024f:0.00}MB", GetStyleFromMemoryUsage(item.MemoryUsage)), new Text($"{item.Format}", GetStyleFromTexture(item)), new Text($"{item.Height} x {item.Width}") });
+            table.AddRow(new Text[] { new(item.Name), new($"{item.MemoryUsage / 1024f / 1024f:0.00}MB", GetStyleFromMemoryUsage(item.MemoryUsage)), new($"{item.Format}", GetStyleFromTexture(item)), new($"{item.Height} x {item.Width}") });
         }
 
         node.AddNode(table);
@@ -259,7 +259,7 @@ public static class MemoryUsage
         }
         foreach (var item in textureDictionary.Textures.DataItems.OrderBy(p => p.MemoryUsage))
         {
-            table.AddRow(new Text[] { new Text(item.Name), new Text($"{item.MemoryUsage / 1024f / 1024f:0.00}MB", GetStyleFromMemoryUsage(item.MemoryUsage)), new Text($"{item.Format}", GetStyleFromTexture(item)), new Text($"{item.Height} x {item.Width}") });
+            table.AddRow(new Text[] { new(item.Name), new($"{item.MemoryUsage / 1024f / 1024f:0.00}MB", GetStyleFromMemoryUsage(item.MemoryUsage)), new($"{item.Format}", GetStyleFromTexture(item)), new($"{item.Height} x {item.Width}") });
         }
 
         table.HideHeaders();

@@ -18,7 +18,7 @@ public sealed class YedFile : GameFile, PackedFile
 
 
 
-    public Dictionary<MetaHash, Expression> ExprMap { get; set; } = new Dictionary<MetaHash, Expression>();
+    public Dictionary<MetaHash, Expression> ExprMap { get; set; } = new();
 
 
 

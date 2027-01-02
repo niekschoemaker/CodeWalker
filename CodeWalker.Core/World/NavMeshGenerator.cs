@@ -42,9 +42,9 @@ public sealed class NavMeshOptions
 public sealed class NavMeshResult
 {
     /// <summary>The new nav meshes. Areas without any walkable ground are left out.</summary>
-    public List<YnvFile> Generated { get; } = new List<YnvFile>();
+    public List<YnvFile> Generated { get; } = new();
     /// <summary>Existing nav meshes around the new ones, whose edges were changed to join them. These have to be saved too.</summary>
-    public List<YnvFile> ChangedNeighbours { get; } = new List<YnvFile>();
+    public List<YnvFile> ChangedNeighbours { get; } = new();
     public int PolygonCount => Generated.Sum(ynv => ynv.Polys.Count);
 }
 
@@ -73,8 +73,8 @@ public sealed class NavMeshGenerator
     private readonly int gridSize;
     private readonly SpaceNavGrid grid;
 
-    private readonly List<Vector3> vertices = new List<Vector3>();
-    private readonly Dictionary<(int, int), List<Vector3>> removedEdgePoints = new Dictionary<(int, int), List<Vector3>>();
+    private readonly List<Vector3> vertices = new();
+    private readonly Dictionary<(int, int), List<Vector3>> removedEdgePoints = new();
 
     /// <summary>Whether a position on the ground is part of a road.</summary>
     public Func<Vector3, bool>? IsRoad { get; set; }
@@ -1302,9 +1302,9 @@ public sealed class NavMeshGenerator
 
     private sealed class Face
     {
-        public List<int> Vertices { get; } = new List<int>();
+        public List<int> Vertices { get; } = new();
         /// <summary>Vertices that disappeared by merging, to check that the face stays close to the ground.</summary>
-        public List<Vector3> InnerPoints { get; } = new List<Vector3>();
+        public List<Vector3> InnerPoints { get; } = new();
         public int Area;
         public bool Removed;
         public YnvPoly? Poly;
@@ -1315,8 +1315,8 @@ public sealed class NavMeshGenerator
         public required SpaceNavGridCell Cell;
         public Vector3 Min;
         public GroundLookup Ground = null!;
-        public List<Vector3> Positions { get; } = new List<Vector3>();
-        public List<Face> Faces { get; } = new List<Face>();
+        public List<Vector3> Positions { get; } = new();
+        public List<Face> Faces { get; } = new();
     }
 
     /// <summary>A side of a tile that has an existing nav mesh next to it.</summary>
@@ -1326,7 +1326,7 @@ public sealed class NavMeshGenerator
         public int Side { get; }
         public YnvFile Ynv { get; }
         public float Line { get; }
-        private readonly List<(YnvPoly Poly, int Index, Vector3 A, Vector3 B)> edges = new List<(YnvPoly, int, Vector3, Vector3)>();
+        private readonly List<(YnvPoly Poly, int Index, Vector3 A, Vector3 B)> edges = new();
 
         public Border(Tile tile, int side, YnvFile ynv, float line)
         {
@@ -1530,7 +1530,7 @@ public sealed class NavMeshGenerator
     {
         private const float BinSize = 2.0f;
         private readonly NavMeshCollision collision;
-        private readonly Dictionary<(int, int), List<int>> bins = new Dictionary<(int, int), List<int>>();
+        private readonly Dictionary<(int, int), List<int>> bins = new();
 
         public RayLookup(NavMeshCollision collision)
         {

@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
 using System.IO;
 using System.Linq;
@@ -24,16 +25,16 @@ namespace CodeWalker.Project
     public partial class ProjectForm : Form
     {
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public WorldForm WorldForm { get; private set; }
+        public WorldForm? WorldForm { get; }
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public ThemeBase Theme { get; private set; }
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public ProjectExplorerPanel ProjectExplorer { get; set; }
+        public ProjectExplorerPanel? ProjectExplorer { get; set; }
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public ProjectPanel PreviewPanel { get; set; }
+        public ProjectPanel? PreviewPanel { get; set; }
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public DeleteGrassPanel DeleteGrassPanel { get; set; }
@@ -44,45 +45,45 @@ namespace CodeWalker.Project
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
 
 
-        public bool IsProjectLoaded
-        {
-            get { return CurrentProjectFile != null; }
-        }
-        public ProjectFile CurrentProjectFile;
+        [MemberNotNullWhen(true, nameof(CurrentProjectFile))]
+        public bool IsProjectLoaded => CurrentProjectFile != null;
 
-        private MapSelection[] CurrentMulti;
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public ProjectFile? CurrentProjectFile { get; set; }
 
-        private YmapFile CurrentYmapFile;
-        private YmapEntityDef CurrentEntity;
-        private YmapCarGen CurrentCarGen;
-        private YmapLODLight CurrentLodLight;
-        private YmapBoxOccluder CurrentBoxOccluder;
-        private YmapOccludeModel CurrentOccludeModel;
-        private YmapOccludeModelTriangle CurrentOccludeModelTri;
-        private YmapGrassInstanceBatch CurrentGrassBatch;
+        private MapSelection[]? CurrentMulti;
 
-        private YtypFile CurrentYtypFile;
-        private BaseArchetype CurrentArchetype;
-        private MCEntityDef CurrentMloEntity;
-        private MCMloRoomDef CurrentMloRoom;
-        private MCMloPortalDef CurrentMloPortal;
-        private MCMloEntitySet CurrentMloEntitySet;
+        private YmapFile? CurrentYmapFile;
+        private YmapEntityDef? CurrentEntity;
+        private YmapCarGen? CurrentCarGen;
+        private YmapLODLight? CurrentLodLight;
+        private YmapBoxOccluder? CurrentBoxOccluder;
+        private YmapOccludeModel? CurrentOccludeModel;
+        private YmapOccludeModelTriangle? CurrentOccludeModelTri;
+        private YmapGrassInstanceBatch? CurrentGrassBatch;
 
-        private YndFile CurrentYndFile;
-        private YndNode CurrentPathNode;
-        private YndLink CurrentPathLink;
+        private YtypFile? CurrentYtypFile;
+        private BaseArchetype? CurrentArchetype;
+        private MCEntityDef? CurrentMloEntity;
+        private MCMloRoomDef? CurrentMloRoom;
+        private MCMloPortalDef? CurrentMloPortal;
+        private MCMloEntitySet? CurrentMloEntitySet;
 
-        private YnvFile CurrentYnvFile;
-        private YnvPoly CurrentNavPoly;
-        private YnvPoint CurrentNavPoint;
-        private YnvPortal CurrentNavPortal;
+        private YndFile? CurrentYndFile;
+        private YndNode? CurrentPathNode;
+        private YndLink? CurrentPathLink;
 
-        private TrainTrack CurrentTrainTrack;
-        private TrainTrackNode CurrentTrainNode;
+        private YnvFile? CurrentYnvFile;
+        private YnvPoly? CurrentNavPoly;
+        private YnvPoint? CurrentNavPoint;
+        private YnvPortal? CurrentNavPortal;
 
-        private YmtFile CurrentScenario;
-        private ScenarioNode CurrentScenarioNode;
-        private MCScenarioChainingEdge CurrentScenarioChainEdge;
+        private TrainTrack? CurrentTrainTrack;
+        private TrainTrackNode? CurrentTrainNode;
+
+        private YmtFile? CurrentScenario;
+        private ScenarioNode? CurrentScenarioNode;
+        private MCScenarioChainingEdge? CurrentScenarioChainEdge;
 
         private RelFile CurrentAudioFile;
         private AudioPlacement CurrentAudioAmbientZone;
@@ -93,15 +94,15 @@ namespace CodeWalker.Project
         private Dat151InteriorSettings CurrentAudioInterior;
         private Dat151InteriorRoom CurrentAudioInteriorRoom;
 
-        private YbnFile CurrentYbnFile;
-        private Bounds CurrentCollisionBounds;
-        private BoundPolygon CurrentCollisionPoly;
-        private BoundVertex CurrentCollisionVertex;
+        private YbnFile? CurrentYbnFile;
+        private Bounds? CurrentCollisionBounds;
+        private BoundPolygon? CurrentCollisionPoly;
+        private BoundVertex? CurrentCollisionVertex;
 
-        private YdrFile CurrentYdrFile;
-        private YddFile CurrentYddFile;
-        private YftFile CurrentYftFile;
-        private YtdFile CurrentYtdFile;
+        private YdrFile? CurrentYdrFile;
+        private YddFile? CurrentYddFile;
+        private YftFile? CurrentYftFile;
+        private YtdFile? CurrentYtdFile;
 
 
 
@@ -111,26 +112,29 @@ namespace CodeWalker.Project
         private bool autoymapextents = true;
         public bool displayentityindexes = false;
 
-        private object projectsyncroot = new object();
-        public object ProjectSyncRoot { get { return projectsyncroot; } }
+        private readonly Lock projectsyncroot = new ();
+        public Lock ProjectSyncRoot => projectsyncroot;
 
-        private Dictionary<string, YbnFile> visibleybns = new Dictionary<string, YbnFile>();
-        private Dictionary<int, YndFile> visibleynds = new Dictionary<int, YndFile>();
-        private Dictionary<int, YnvFile> visibleynvs = new Dictionary<int, YnvFile>();
-        private Dictionary<string, TrainTrack> visibletrains = new Dictionary<string, TrainTrack>();
-        private Dictionary<string, YmtFile> visiblescenarios = new Dictionary<string, YmtFile>();
-        private Dictionary<uint, YmapEntityDef> visiblemloentities = new Dictionary<uint, YmapEntityDef>();
-        private Dictionary<uint, RelFile> visibleaudiofiles = new Dictionary<uint, RelFile>();
+        private Dictionary<string, YbnFile> visibleybns = new();
+        private Dictionary<int, YndFile> visibleynds = new();
+        private Dictionary<int, YnvFile> visibleynvs = new();
+        private Dictionary<string, TrainTrack> visibletrains = new();
+        private Dictionary<string, YmtFile> visiblescenarios = new();
+        private Dictionary<uint, YmapEntityDef> visiblemloentities = new();
+        private Dictionary<uint, RelFile> visibleaudiofiles = new();
 
-        private Dictionary<uint, YbnFile> projectybns = new Dictionary<uint, YbnFile>();//used for handling interior ybns
+        private Dictionary<uint, YbnFile> projectybns = new();//used for handling interior ybns
 
-        private List<YmapEntityDef> interiorslist = new List<YmapEntityDef>(); //used for handling interiors ybns
+        private List<YmapEntityDef> interiorslist = new(); //used for handling interiors ybns
+
+        private readonly SemaphoreSlim openLock = new(1, 1); //files are opened one batch at a time
+        private CancellationTokenSource openCancel = new(); //cancelled when the project they're opened for is closed
 
         private bool ShowProjectItemInProcess = false;
         private bool WorldSelectionChangeInProcess = false;
 
 
-        public ProjectForm(WorldForm worldForm = null)
+        public ProjectForm(WorldForm? worldForm = null)
         {
             WorldForm = worldForm;
 
@@ -147,11 +151,11 @@ namespace CodeWalker.Project
             else
             {
                 GameFileCache = GameFileCacheFactory.Create(UpdateStatus);
-                new Thread(new ThreadStart(() =>
+                new Thread(() =>
                 {
                     GTA5Keys.LoadFromPath(GTAFolder.CurrentGTAFolder, GTAFolder.IsGen9, Settings.Default.Key);
                     GameFileCache.Init();
-                })).Start();
+                }).Start();
             }
         }
 
@@ -161,7 +165,7 @@ namespace CodeWalker.Project
             {
                 if (InvokeRequired)
                 {
-                    BeginInvoke(new Action(() => { UpdateStatus(text); }));
+                    BeginInvoke(() => { UpdateStatus(text); });
                 }
                 else
                 {
@@ -1158,21 +1162,27 @@ namespace CodeWalker.Project
 
         public void NewProject()
         {
+            CancelOpening();
             if (CurrentProjectFile != null)
             {
                 ////unload current project first
                 CloseProject();
             }
-
+            CreateProject();
+        }
+        private void CreateProject()
+        {
             CurrentProjectFile = new ProjectFile();
             CurrentProjectFile.Name = "New CodeWalker Project";
             CurrentProjectFile.Version = 1;
             CurrentProjectFile.HasChanged = false;
             LoadProjectUI();
         }
-        public void OpenProject()
+
+        /// <summary>Opens a project, or asks which one if there's no file given. It only becomes the current project once all its files are loaded.</summary>
+        public async Task OpenProjectAsync(string file = null)
         {
-            string file = ShowOpenDialog("CodeWalker Projects|*.cwproj", string.Empty);
+            file ??= ShowOpenDialog("CodeWalker Projects|*.cwproj", string.Empty);
             if (string.IsNullOrEmpty(file))
             {
                 return;
@@ -1180,220 +1190,32 @@ namespace CodeWalker.Project
 
             CloseProject();
 
-            CurrentProjectFile = new ProjectFile();
-            CurrentProjectFile.Load(file);
-
-            string cpath = new FileInfo(CurrentProjectFile.Filepath).Directory.FullName;
-
-            foreach (var ymap in CurrentProjectFile.YmapFiles)
+            OpeningFile[] files = null;
+            var errors = new List<string>();
+            var opened = await RunOpenAsync(async cancel =>
             {
-                string filename = ymap.FilePath;
-                if (!File.Exists(filename))
-                {
-                    filename = cpath + "\\" + filename;
-                }
-                if (File.Exists(filename))
-                {
-                    LoadYmapFromFile(ymap, filename);
-                }
-                else
-                {
-                    MessageBox.Show("Couldn't find file: " + filename);
-                }
-            }
+                var project = new ProjectFile();
+                await Task.Run(() => project.Load(file));
 
-            foreach (var ytyp in CurrentProjectFile.YtypFiles)
-            {
-                string filename = ytyp.FilePath;
-                if (!File.Exists(filename))
-                {
-                    filename = cpath + "\\" + filename;
-                }
-                if (File.Exists(filename))
-                {
-                    LoadYtypFromFile(ytyp, filename);
-                }
-                else
-                {
-                    MessageBox.Show("Couldn't find file: " + filename);
-                }
-            }
+                var folder = Path.GetDirectoryName(Path.GetFullPath(project.Filepath));
+                files = GetProjectItems(project).Select(item => new OpeningFile(item.Item, item.Path, folder)).ToArray();
+                await LoadFilesAsync(files, cancel);
 
-            foreach (var ybn in CurrentProjectFile.YbnFiles)
-            {
-                string filename = ybn.FilePath;
-                if (!File.Exists(filename))
+                AddLoadedFiles(project, files, errors, true);
+                lock (projectsyncroot)
                 {
-                    filename = cpath + "\\" + filename;
+                    CurrentProjectFile = project;
                 }
-                if (File.Exists(filename))
-                {
-                    LoadYbnFromFile(ybn, filename);
-                }
-                else
-                {
-                    MessageBox.Show("Couldn't find file: " + filename);
-                }
-            }
+                LoadProjectUI();
+            });
+            if (!opened) return;
 
-            foreach (var ynd in CurrentProjectFile.YndFiles)
-            {
-                string filename = ynd.FilePath;
-                if (!File.Exists(filename))
-                {
-                    filename = cpath + "\\" + filename;
-                }
-                if (File.Exists(filename))
-                {
-                    LoadYndFromFile(ynd, filename);
-                }
-                else
-                {
-                    MessageBox.Show("Couldn't find file: " + filename);
-                }
-            }
-
-            foreach (var ynv in CurrentProjectFile.YnvFiles)
-            {
-                string filename = ynv.FilePath;
-                if (!File.Exists(filename))
-                {
-                    filename = cpath + "\\" + filename;
-                }
-                if (File.Exists(filename))
-                {
-                    LoadYnvFromFile(ynv, filename);
-                }
-                else
-                {
-                    MessageBox.Show("Couldn't find file: " + filename);
-                }
-            }
-
-            foreach (var track in CurrentProjectFile.TrainsFiles)
-            {
-                string filename = track.FilePath;
-                if (!File.Exists(filename))
-                {
-                    filename = cpath + "\\" + filename;
-                }
-                if (File.Exists(filename))
-                {
-                    LoadTrainTrackFromFile(track, filename);
-                }
-                else
-                {
-                    MessageBox.Show("Couldn't find file: " + filename);
-                }
-            }
-
-            foreach (var scenario in CurrentProjectFile.ScenarioFiles)
-            {
-                string filename = scenario.FilePath;
-                if (!File.Exists(filename))
-                {
-                    filename = cpath + "\\" + filename;
-                }
-                if (File.Exists(filename))
-                {
-                    LoadScenarioFromFile(scenario, filename);
-                }
-                else
-                {
-                    MessageBox.Show("Couldn't find file: " + filename);
-                }
-            }
-
-            foreach (var datrel in CurrentProjectFile.AudioRelFiles)
-            {
-                string filename = datrel.FilePath;
-                if (!File.Exists(filename))
-                {
-                    filename = cpath + "\\" + filename;
-                }
-                if (File.Exists(filename))
-                {
-                    LoadAudioRelFromFile(datrel, filename);
-                }
-                else
-                {
-                    MessageBox.Show("Couldn't find file: " + filename);
-                }
-            }
-
-            foreach (var ydr in CurrentProjectFile.YdrFiles)
-            {
-                string filename = ydr.FilePath;
-                if (!File.Exists(filename))
-                {
-                    filename = cpath + "\\" + filename;
-                }
-                if (File.Exists(filename))
-                {
-                    LoadYdrFromFile(ydr, filename);
-                }
-                else
-                {
-                    MessageBox.Show("Couldn't find file: " + filename);
-                }
-            }
-
-            foreach (var ydd in CurrentProjectFile.YddFiles)
-            {
-                string filename = ydd.FilePath;
-                if (!File.Exists(filename))
-                {
-                    filename = cpath + "\\" + filename;
-                }
-                if (File.Exists(filename))
-                {
-                    LoadYddFromFile(ydd, filename);
-                }
-                else
-                {
-                    MessageBox.Show("Couldn't find file: " + filename);
-                }
-            }
-
-            foreach (var yft in CurrentProjectFile.YftFiles)
-            {
-                string filename = yft.FilePath;
-                if (!File.Exists(filename))
-                {
-                    filename = cpath + "\\" + filename;
-                }
-                if (File.Exists(filename))
-                {
-                    LoadYftFromFile(yft, filename);
-                }
-                else
-                {
-                    MessageBox.Show("Couldn't find file: " + filename);
-                }
-            }
-
-            foreach (var ytd in CurrentProjectFile.YtdFiles)
-            {
-                string filename = ytd.FilePath;
-                if (!File.Exists(filename))
-                {
-                    filename = cpath + "\\" + filename;
-                }
-                if (File.Exists(filename))
-                {
-                    LoadYtdFromFile(ytd, filename);
-                }
-                else
-                {
-                    MessageBox.Show("Couldn't find file: " + filename);
-                }
-            }
-
-
-            LoadProjectUI();
+            errors.AddRange(files.Where(f => f.Missing).Select(f => $"{f.Path}: Couldn't find file"));
+            ShowOpenErrors(files.Length, files.Count(f => f.Escrowed), errors);
         }
         public void CloseProject()
         {
+            CancelOpening();
             if (CurrentProjectFile == null) return;
 
             foreach (var ymap in CurrentProjectFile.YmapFiles)
@@ -1401,7 +1223,7 @@ namespace CodeWalker.Project
                 if ((ymap != null) && (ymap.HasChanged))
                 {
                     //save the current ymap first?
-                    if (MessageBox.Show("Would you like to save " + ymap.Name + " before closing?", "Save .ymap before closing?", MessageBoxButtons.YesNo) == DialogResult.Yes)
+                    if (MessageBox.Show($"Would you like to save {ymap.Name} before closing?", "Save .ymap before closing?", MessageBoxButtons.YesNo) == DialogResult.Yes)
                     {
                         CurrentYmapFile = ymap;
                         SaveYmap();
@@ -1414,7 +1236,7 @@ namespace CodeWalker.Project
                 if ((ytyp != null) && (ytyp.HasChanged))
                 {
                     //save the current ytyp first?
-                    if (MessageBox.Show("Would you like to save " + ytyp.Name + " before closing?", "Save .ytyp before closing?", MessageBoxButtons.YesNo) == DialogResult.Yes)
+                    if (MessageBox.Show($"Would you like to save {ytyp.Name} before closing?", "Save .ytyp before closing?", MessageBoxButtons.YesNo) == DialogResult.Yes)
                     {
                         CurrentYtypFile = ytyp;
                         SaveYtyp();
@@ -1427,7 +1249,7 @@ namespace CodeWalker.Project
                 if ((ybn != null) && (ybn.HasChanged))
                 {
                     //save the current ybn first?
-                    if (MessageBox.Show("Would you like to save " + ybn.Name + " before closing?", "Save .ybn before closing?", MessageBoxButtons.YesNo) == DialogResult.Yes)
+                    if (MessageBox.Show($"Would you like to save {ybn.Name} before closing?", "Save .ybn before closing?", MessageBoxButtons.YesNo) == DialogResult.Yes)
                     {
                         CurrentYbnFile = ybn;
                         SaveYbn();
@@ -1440,7 +1262,7 @@ namespace CodeWalker.Project
                 if ((ynd != null) && (ynd.HasChanged))
                 {
                     //save the current ynd first?
-                    if (MessageBox.Show("Would you like to save " + ynd.Name + " before closing?", "Save .ynd before closing?", MessageBoxButtons.YesNo) == DialogResult.Yes)
+                    if (MessageBox.Show($"Would you like to save {ynd.Name} before closing?", "Save .ynd before closing?", MessageBoxButtons.YesNo) == DialogResult.Yes)
                     {
                         CurrentYndFile = ynd;
                         SaveYnd();
@@ -1453,7 +1275,7 @@ namespace CodeWalker.Project
                 if ((ynv != null) && (ynv.HasChanged))
                 {
                     //save the current ynv first?
-                    if (MessageBox.Show("Would you like to save " + ynv.Name + " before closing?", "Save .ynv before closing?", MessageBoxButtons.YesNo) == DialogResult.Yes)
+                    if (MessageBox.Show($"Would you like to save {ynv.Name} before closing?", "Save .ynv before closing?", MessageBoxButtons.YesNo) == DialogResult.Yes)
                     {
                         CurrentYnvFile = ynv;
                         SaveYnv();
@@ -1466,7 +1288,7 @@ namespace CodeWalker.Project
                 if ((trains != null) && (trains.HasChanged))
                 {
                     //save the current trains file first?
-                    if (MessageBox.Show("Would you like to save " + trains.Name + " before closing?", "Save trains file before closing?", MessageBoxButtons.YesNo) == DialogResult.Yes)
+                    if (MessageBox.Show($"Would you like to save {trains.Name} before closing?", "Save trains file before closing?", MessageBoxButtons.YesNo) == DialogResult.Yes)
                     {
                         CurrentTrainTrack = trains;
                         SaveTrainTrack();
@@ -1479,7 +1301,7 @@ namespace CodeWalker.Project
                 if ((scenario != null) && (scenario.HasChanged))
                 {
                     //save the current scenario file first?
-                    if (MessageBox.Show("Would you like to save " + scenario.Name + " before closing?", "Save scenario file before closing?", MessageBoxButtons.YesNo) == DialogResult.Yes)
+                    if (MessageBox.Show($"Would you like to save {scenario.Name} before closing?", "Save scenario file before closing?", MessageBoxButtons.YesNo) == DialogResult.Yes)
                     {
                         CurrentScenario = scenario;
                         SaveScenario();
@@ -1492,7 +1314,7 @@ namespace CodeWalker.Project
                 if ((datrel != null) && (datrel.HasChanged))
                 {
                     //save the current scenario file first?
-                    if (MessageBox.Show("Would you like to save " + datrel.Name + " before closing?", "Save scenario file before closing?", MessageBoxButtons.YesNo) == DialogResult.Yes)
+                    if (MessageBox.Show($"Would you like to save {datrel.Name} before closing?", "Save scenario file before closing?", MessageBoxButtons.YesNo) == DialogResult.Yes)
                     {
                         CurrentAudioFile = datrel;
                         SaveAudioFile();
@@ -1533,12 +1355,12 @@ namespace CodeWalker.Project
             }
 
 
-            if (WorldForm != null)
+            if (WorldForm is not null)
             {
                 WorldForm.SelectItem(null);//make sure current selected item isn't still selected...
             }
 
-            if (GameFileCache != null)
+            if (GameFileCache is not null)
             {
                 GameFileCache.ClearProjectFiles();
                 GameFileCache.ClearProjectArchetypes();
@@ -1565,14 +1387,13 @@ namespace CodeWalker.Project
             SetProjectHasChanged(false);
         }
 
-        public void OpenFolder()
+        public async Task OpenFolderAsync()
         {
             if (FolderBrowserDialog.ShowDialogNew() != DialogResult.OK) return;
             var folder = FolderBrowserDialog.SelectedPath;
 
-            var files = Directory.GetFiles(folder, "*", SearchOption.AllDirectories);
+            var files = await Task.Run(() => Directory.GetFiles(folder, "*", SearchOption.AllDirectories));
 
-            if (files == null) return;
             if (files.Length > 100)
             {
                 if (MessageBox.Show("This folder contains many files, loading may take a long time!\nAre you sure you want to continue?", "Large folder warning", MessageBoxButtons.YesNo) != DialogResult.Yes)
@@ -1581,9 +1402,10 @@ namespace CodeWalker.Project
                 }
             }
 
-            OpenFiles(files);
+            await OpenFilesAsync(files);
         }
-        public void OpenFiles(string[] files = null)
+
+        public async Task OpenFilesAsync(string[] files = null)
         {
             if (files == null)
             {
@@ -1609,101 +1431,57 @@ namespace CodeWalker.Project
             if (files == null) return;
             if (files.Length == 0) return;
 
-            if (CurrentProjectFile == null)
+            OpeningFile[] opening = null;
+            var errors = new List<string>();
+            var opened = await RunOpenAsync(async cancel =>
             {
-                NewProject();
-            }
-
-            var errorFiles = new List<string>();
-            foreach (var file in files)
-            {
-                try
+                if (CurrentProjectFile == null)
                 {
-                    if (!File.Exists(file)) continue;
-                    var fl = file.ToLowerInvariant();
-                    var fn = Path.GetFileName(fl);
-                    var ext = Path.GetExtension(fl);
-                    switch (ext)
-                    {
-                        case ".ymap":
-                            var ymap = CurrentProjectFile.AddYmapFile(file);
-                            if (ymap != null) LoadYmapFromFile(ymap, file);
-                            break;
-                        case ".ytyp":
-                            var ytyp = CurrentProjectFile.AddYtypFile(file);
-                            if (ytyp != null) LoadYtypFromFile(ytyp, file);
-                            break;
-                        case ".ybn":
-                            var ybn = CurrentProjectFile.AddYbnFile(file);
-                            if (ybn != null) LoadYbnFromFile(ybn, file);
-                            break;
-                        case ".ydr":
-                            var ydr = CurrentProjectFile.AddYdrFile(file);
-                            if (ydr != null) LoadYdrFromFile(ydr, file);
-                            break;
-                        case ".ydd":
-                            var ydd = CurrentProjectFile.AddYddFile(file);
-                            if (ydd != null) LoadYddFromFile(ydd, file);
-                            break;
-                        case ".yft":
-                            var yft = CurrentProjectFile.AddYftFile(file);
-                            if (yft != null) LoadYftFromFile(yft, file);
-                            break;
-                        case ".ytd":
-                            var ytd = CurrentProjectFile.AddYtdFile(file);
-                            if (ytd != null) LoadYtdFromFile(ytd, file);
-                            break;
-                        case ".ynd":
-                            var ynd = CurrentProjectFile.AddYndFile(file);
-                            if (ynd != null) LoadYndFromFile(ynd, file);
-                            break;
-                        case ".ynv":
-                            var ynv = CurrentProjectFile.AddYnvFile(file);
-                            if (ynv != null) LoadYnvFromFile(ynv, file);
-                            break;
-                        case ".ymt":
-                            var ymtdata = File.ReadAllBytes(file);
-                            var ymt = new YmtFile();
-                            ymt.Load(ymtdata);
-                            ymt.RpfFileEntry.Name = Path.GetFileName(file);
-                            ymt.FilePath = file;
-                            ymt.Name = ymt.RpfFileEntry.Name;
-                            if (ymt.ContentType == YmtFileContentType.ScenarioPointRegion)
-                            {
-                                CurrentProjectFile.AddScenarioFile(ymt);
-                            }
-                            break;
-                        case ".dat":
-                            if (fn.StartsWith("trains"))
-                            {
-                                var track = CurrentProjectFile.AddTrainsFile(file);
-                                if (track != null) LoadTrainTrackFromFile(track, file);
-                            }
-                            break;
-                        case ".rel":
-                            if (fn.EndsWith(".dat151.rel"))
-                            {
-                                var dat151 = CurrentProjectFile.AddAudioRelFile(file);
-                                if (dat151 != null) LoadAudioRelFromFile(dat151, file);
-                            }
-                            break;
-                    }
+                    CreateProject();
                 }
-                catch (Exception ex)
-                {
-                    Trace.TraceError(ex.ToString());
-                    errorFiles.Add(file);
-                }
-            }
+                var project = CurrentProjectFile;
 
-            SetProjectHasChanged(true);
-            LoadProjectTree();
+                //the files aren't added to the project until they're loaded, so nothing can use them while other threads load them
+                var staging = new ProjectFile { Filepath = project.Filepath };
+                opening = files.Where(f => IsProjectFileType(Path.GetExtension(f).ToLowerInvariant()))
+                    .Select(f => new OpeningFile(CreateProjectItem(staging, f), f)).ToArray();
+                await LoadFilesAsync(opening, cancel);
 
+                AddLoadedFiles(project, opening, errors, false);
+                SetProjectHasChanged(true);
+                LoadProjectTree();
+            });
+            if (!opened) return;
 
-            if (errorFiles.Count > 0)
+            ShowOpenErrors(files.Length, opening.Count(f => f.Escrowed), errors);
+        }
+
+        private void ShowOpenErrors(int fileCount, int escrowedCount, List<string> errors)
+        {
+            var escrowedText = (escrowedCount == 1) ? "1 escrowed file was skipped." : $"{escrowedCount} escrowed files were skipped.";
+            if (errors.Count > 0)
             {
-                MessageBox.Show("Errors were encountered while loading file(s):\n" + String.Join("\n", errorFiles));
+                var message = $"Errors were encountered while loading {errors.Count} of {fileCount} file(s):";
+                if (escrowedCount > 0) message = $"{escrowedText}\n{message}";
+                using var errorForm = new ErrorListForm(message, errors);
+                FormTheme.SetTheme(errorForm, Theme);
+                errorForm.ShowDialog(this);
             }
+            else if (escrowedCount > 0)
+            {
+                MessageBox.Show(this, escrowedText, "Escrowed files");
+            }
+        }
+
+        private static bool IsProjectFileType(string ext) => ext is ".ymap" or ".ytyp" or ".ybn" or ".ydr" or ".ydd" or ".yft"
+            or ".ytd" or ".ynd" or ".ynv" or ".ymt" or ".dat" or ".rel";
+
+        /// <summary>Whether the file is encrypted by FiveM's asset escrow, so only the game can open it.</summary>
+        private static bool IsEscrowed(string file)
+        {
+            using var stream = File.OpenRead(file);
+            Span<byte> header = stackalloc byte[4];
+            return stream.ReadAtLeast(header, 4, false) == 4 && header.SequenceEqual("FXAP"u8);
         }
 
         public void Save(bool saveas = false)
@@ -1853,86 +1631,78 @@ namespace CodeWalker.Project
 
 
 
-        public object NewObject(MapSelection sel, bool copyPosition = false, bool selectNew = true)
+        public object NewObject(in MapSelection sel, bool copyPosition = false, bool selectNew = true)
         {
             //general method to add a new object, given a map selection
-            if (sel.MultipleSelectionItems != null)
+            return sel.GetItem() switch
             {
-                var objs = new List<object>();
-                for (int i = 0; i < sel.MultipleSelectionItems.Length; i++)
-                {
-                    objs.Add(NewObject(sel.MultipleSelectionItems[i], copyPosition, false));
-                }
-                LoadProjectTree();
-                CurrentMulti = sel.MultipleSelectionItems;
-                return objs.ToArray();
-            }
-            else if (sel.CollisionPoly != null) return NewCollisionPoly(sel.CollisionPoly.Type, sel.CollisionPoly, copyPosition, selectNew);
-            else if (sel.CollisionBounds != null) return NewCollisionBounds(sel.CollisionBounds.Type, sel.CollisionBounds, copyPosition, selectNew);
-            else if (sel.EntityDef != null) return NewEntity(sel.EntityDef, copyPosition, selectNew);
-            else if (sel.CarGenerator != null) return NewCarGen(sel.CarGenerator, copyPosition, selectNew);
-            else if (sel.LodLight != null) return NewLodLight(sel.LodLight, copyPosition, selectNew);
-            else if (sel.BoxOccluder != null) return NewBoxOccluder(sel.BoxOccluder, copyPosition, selectNew);
-            else if (sel.OccludeModelTri != null) return NewOccludeModelTriangle(sel.OccludeModelTri, copyPosition, selectNew);
-            else if (sel.PathNode != null) return NewPathNode(sel.PathNode, copyPosition, selectNew);
-            else if (sel.NavPoly != null) return NewNavPoly(sel.NavPoly, copyPosition, selectNew);
-            else if (sel.NavPoint != null) return NewNavPoint(sel.NavPoint, copyPosition, selectNew);
-            else if (sel.NavPortal != null) return NewNavPortal(sel.NavPortal, copyPosition, selectNew);
-            else if (sel.TrainTrackNode != null) return NewTrainNode(sel.TrainTrackNode, copyPosition, selectNew);
-            else if (sel.ScenarioNode != null) return NewScenarioNode(sel.ScenarioNode, copyPosition, selectNew);
-            else if (sel.Audio?.AmbientZone != null) return NewAudioAmbientZone(sel.Audio, copyPosition, selectNew);
-            else if (sel.Audio?.AmbientRule != null) return NewAudioAmbientRule(sel.Audio, copyPosition, selectNew);
-            else if (sel.Audio?.StaticEmitter != null) return NewAudioStaticEmitter(sel.Audio, copyPosition, selectNew);
-            return null;
+                MapSelection[] items => NewObjects(items, copyPosition),
+                BoundVertex => NewObject(sel with { CollisionVertex = null }, copyPosition, selectNew), //a vertex can't be added by itself, so add its poly
+                BoundPolygon poly => NewCollisionPoly(poly.Type, poly, copyPosition, selectNew),
+                Bounds bounds => NewCollisionBounds(bounds.Type, bounds, copyPosition, selectNew),
+                YmapEntityDef entity => NewEntity(entity, copyPosition, selectNew),
+                YmapCarGen cargen => NewCarGen(cargen, copyPosition, selectNew),
+                YmapLODLight lodlight => NewLodLight(lodlight, copyPosition, selectNew),
+                YmapBoxOccluder box => NewBoxOccluder(box, copyPosition, selectNew),
+                YmapOccludeModelTriangle tri => NewOccludeModelTriangle(tri, copyPosition, selectNew),
+                YndNode node => NewPathNode(node, copyPosition, selectNew),
+                YnvPoly poly => NewNavPoly(poly, copyPosition, selectNew),
+                YnvPoint point => NewNavPoint(point, copyPosition, selectNew),
+                YnvPortal portal => NewNavPortal(portal, copyPosition, selectNew),
+                TrainTrackNode node => NewTrainNode(node, copyPosition, selectNew),
+                ScenarioNode node => NewScenarioNode(node, copyPosition, selectNew),
+                AudioPlacement { AmbientZone: not null } zone => NewAudioAmbientZone(zone, copyPosition, selectNew),
+                AudioPlacement { AmbientRule: not null } rule => NewAudioAmbientRule(rule, copyPosition, selectNew),
+                AudioPlacement emitter => NewAudioStaticEmitter(emitter, copyPosition, selectNew),
+                null => null,
+            };
         }
-        public void DeleteObject(MapSelection sel)
+        private object[] NewObjects(MapSelection[] items, bool copyPosition)
         {
-            SetObject(ref sel);
-            if (sel.MultipleSelectionItems != null)
+            var objs = new object[items.Length];
+            for (var i = 0; i < items.Length; i++)
             {
-                for (int i = 0; i < sel.MultipleSelectionItems.Length; i++)
-                {
-                    DeleteObject(sel.MultipleSelectionItems[i]);
-                }
+                objs[i] = NewObject(items[i], copyPosition, false);
             }
-            else if (sel.CollisionVertex != null) DeleteCollisionVertex();
-            else if (sel.CollisionPoly != null) DeleteCollisionPoly();
-            else if (sel.CollisionBounds != null) DeleteCollisionBounds();
-            else if (sel.EntityDef != null) DeleteEntity();
-            else if (sel.CarGenerator != null) DeleteCarGen();
-            else if (sel.LodLight != null) DeleteLodLight();
-            else if (sel.BoxOccluder != null) DeleteBoxOccluder();
-            else if (sel.OccludeModelTri != null) DeleteOccludeModelTriangle();
-            else if (sel.PathNode != null) DeletePathNode();
-            else if (sel.NavPoly != null) DeleteNavPoly();
-            else if (sel.NavPoint != null) DeleteNavPoint();
-            else if (sel.NavPortal != null) DeleteNavPortal();
-            else if (sel.TrainTrackNode != null) DeleteTrainNode();
-            else if (sel.ScenarioNode != null) DeleteScenarioNode();
-            else if (sel.Audio?.AmbientZone != null) DeleteAudioAmbientZone();
-            else if (sel.Audio?.AmbientRule != null) DeleteAudioAmbientRule();
-            else if (sel.Audio?.StaticEmitter != null) DeleteAudioStaticEmitter();
+            LoadProjectTree();
+            CurrentMulti = items;
+            return objs;
         }
-        private void SetObject(ref MapSelection sel)
+
+        public void DeleteObject(in MapSelection sel)
         {
-            if (sel.MultipleSelectionItems != null) SetProjectItem(sel.MultipleSelectionItems, false);
-            else if (sel.CollisionVertex != null) SetProjectItem(sel.CollisionVertex, false);
-            else if (sel.CollisionPoly != null) SetProjectItem(sel.CollisionPoly, false);
-            else if (sel.CollisionBounds != null) SetProjectItem(sel.CollisionBounds, false);
-            else if (sel.EntityDef != null) SetProjectItem(sel.EntityDef, false);
-            else if (sel.CarGenerator != null) SetProjectItem(sel.CarGenerator, false);
-            else if (sel.LodLight != null) SetProjectItem(sel.LodLight, false);
-            else if (sel.BoxOccluder != null) SetProjectItem(sel.BoxOccluder, false);
-            else if (sel.OccludeModelTri != null) SetProjectItem(sel.OccludeModelTri, false);
-            else if (sel.PathNode != null) SetProjectItem(sel.PathNode, false);
-            else if (sel.NavPoly != null) SetProjectItem(sel.NavPoly, false);
-            else if (sel.NavPoint != null) SetProjectItem(sel.NavPoint, false);
-            else if (sel.NavPortal != null) SetProjectItem(sel.NavPortal, false);
-            else if (sel.TrainTrackNode != null) SetProjectItem(sel.TrainTrackNode, false);
-            else if (sel.ScenarioNode != null) SetProjectItem(sel.ScenarioNode, false);
-            else if (sel.Audio?.AmbientZone != null) SetProjectItem(sel.Audio, false);
-            else if (sel.Audio?.AmbientRule != null) SetProjectItem(sel.Audio, false);
-            else if (sel.Audio?.StaticEmitter != null) SetProjectItem(sel.Audio, false);
+            SetObject(in sel);
+            _ = sel.GetItem() switch //an expression, so the compiler checks that every item is handled
+            {
+                MapSelection[] items => DeleteObjects(items),
+                BoundVertex => DeleteCollisionVertex(),
+                BoundPolygon => DeleteCollisionPoly(),
+                GameFiles.Bounds => DeleteCollisionBounds(),
+                YmapEntityDef => DeleteEntity(),
+                YmapCarGen => DeleteCarGen(),
+                YmapLODLight => DeleteLodLight(),
+                YmapBoxOccluder => DeleteBoxOccluder(),
+                YmapOccludeModelTriangle => DeleteOccludeModelTriangle(),
+                YndNode => DeletePathNode(),
+                YnvPoly => DeleteNavPoly(),
+                YnvPoint => DeleteNavPoint(),
+                YnvPortal => DeleteNavPortal(),
+                TrainTrackNode => DeleteTrainNode(),
+                ScenarioNode => DeleteScenarioNode(),
+                AudioPlacement { AmbientZone: not null } => DeleteAudioAmbientZone(),
+                AudioPlacement { AmbientRule: not null } => DeleteAudioAmbientRule(),
+                AudioPlacement => DeleteAudioStaticEmitter(),
+                null => false,
+            };
+        }
+        private bool DeleteObjects(MapSelection[] items)
+        {
+            foreach (var item in items) DeleteObject(item);
+            return true;
+        }
+        private void SetObject(in MapSelection sel)
+        {
+            if (sel.GetItem().Value is { } item) SetProjectItem(item, false);
         }
 
 
@@ -1951,7 +1721,7 @@ namespace CodeWalker.Project
             bool filenameok = false;
             while (!filenameok)
             {
-                fname = "map" + testi.ToString() + ".ymap";
+                fname = $"map{testi}.ymap";
                 filenameok = !CurrentProjectFile.ContainsYmap(fname);
                 testi++;
             }
@@ -2036,7 +1806,7 @@ namespace CodeWalker.Project
             if (ymap.SaveWarnings != null)
             {
                 string w = string.Join("\n", ymap.SaveWarnings);
-                MessageBox.Show(ymap.SaveWarnings.Count.ToString() + " warnings were generated while saving the ymap:\n" + w);
+                MessageBox.Show($"{ymap.SaveWarnings.Count} warnings were generated while saving the ymap:\n{w}");
                 ymap.SaveWarnings = null;//clear it out for next time..
             }
         }
@@ -2258,7 +2028,8 @@ namespace CodeWalker.Project
             var children = GetLodChildren(ent);
             if (children.Length > 0)
             {
-                if (MessageBox.Show("This entity has " + children.Length.ToString() + " LOD children. They will be kept, without a LOD parent.\n\nDelete this entity?", "Confirm delete", MessageBoxButtons.YesNo) != DialogResult.Yes)
+                if (MessageBox.Show(
+                        $"This entity has {children.Length} LOD children. They will be kept, without a LOD parent.\n\nDelete this entity?", "Confirm delete", MessageBoxButtons.YesNo) != DialogResult.Yes)
                 {
                     return true;
                 }
@@ -2340,8 +2111,8 @@ namespace CodeWalker.Project
 
             const int maxnames = 20;
             var names = string.Join("\n", missing.Take(maxnames).Select(y => y.Name));
-            if (missing.Length > maxnames) names += "\n... and " + (missing.Length - maxnames).ToString() + " more";
-            if (MessageBox.Show("This also changes these .ymap files, which will be added to the project:\n\n" + names, "Add ymaps to project", MessageBoxButtons.OKCancel) != DialogResult.OK) return false;
+            if (missing.Length > maxnames) names += $"\n... and {(missing.Length - maxnames)} more";
+            if (MessageBox.Show($"This also changes these .ymap files, which will be added to the project:\n\n{names}", "Add ymaps to project", MessageBoxButtons.OKCancel) != DialogResult.OK) return false;
 
             AddYmapsToProject(missing);
             return true;
@@ -2464,7 +2235,8 @@ namespace CodeWalker.Project
             if (CurrentGrassBatch.Ymap != CurrentYmapFile) return false;
             if (CurrentYmapFile.GrassInstanceBatches == null) return false; //nothing to delete..
 
-            if (MessageBox.Show("Are you sure you want to delete this grass batch?\n" + CurrentGrassBatch.ToString() + "\n\nThis operation cannot be undone. Continue?", "Confirm delete", MessageBoxButtons.YesNo) != DialogResult.Yes)
+            if (MessageBox.Show(
+                    $"Are you sure you want to delete this grass batch?\n{CurrentGrassBatch}\n\nThis operation cannot be undone. Continue?", "Confirm delete", MessageBoxButtons.YesNo) != DialogResult.Yes)
             {
                 return true;
             }
@@ -2509,7 +2281,7 @@ namespace CodeWalker.Project
             {
                 if (InvokeRequired)
                 {
-                    Invoke(new Action(() => { PaintGrass(mouseRay, input); }));
+                    Invoke(() => { PaintGrass(mouseRay, input); });
                     return;
                 }
 
@@ -3235,7 +3007,7 @@ namespace CodeWalker.Project
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Error loading file!\n" + ex.ToString());
+                MessageBox.Show($"Error loading file!\n{ex}");
             }
 
             if (string.IsNullOrEmpty(xmlstr)) return;
@@ -3250,7 +3022,7 @@ namespace CodeWalker.Project
 
 
 
-            string fname = menyooXml.Name + ".ymap";
+            string fname = $"{menyooXml.Name}.ymap";
             lock (ProjectSyncRoot)
             {
                 YmapFile ymap = CurrentProjectFile.AddYmapFile(fname);
@@ -3370,7 +3142,8 @@ namespace CodeWalker.Project
             ShowProjectItem(CurrentYmapFile, false);
 
 
-            MessageBox.Show(entcount.ToString() + " entities imported. \n" + carcount.ToString() + " car generators imported. \n" + pedcount.ToString() + " peds ignored. \n" + unkcount.ToString() + " others ignored.");
+            MessageBox.Show(
+                $"{entcount} entities imported. \n{carcount} car generators imported. \n{pedcount} peds ignored. \n{unkcount} others ignored.");
 
         }
 
@@ -3394,7 +3167,7 @@ namespace CodeWalker.Project
             bool filenameok = false;
             while (!filenameok)
             {
-                fname = "types" + testi.ToString() + ".ytyp";
+                fname = $"types{testi}.ytyp";
                 filenameok = !CurrentProjectFile.ContainsYtyp(fname);
                 testi++;
             }
@@ -3480,7 +3253,8 @@ namespace CodeWalker.Project
             if (CurrentYtypFile.SaveWarnings != null)
             {
                 string w = string.Join("\n", CurrentYtypFile.SaveWarnings);
-                MessageBox.Show(CurrentYtypFile.SaveWarnings.Count.ToString() + " warnings were generated while saving the ytyp:\n" + w);
+                MessageBox.Show(
+                    $"{CurrentYtypFile.SaveWarnings.Count} warnings were generated while saving the ytyp:\n{w}");
                 CurrentYtypFile.SaveWarnings = null;//clear it out for next time..
             }
         }
@@ -3840,7 +3614,8 @@ namespace CodeWalker.Project
             if (CurrentArchetype == null) return false;
             if (CurrentArchetype.Ytyp != CurrentYtypFile) return false;
 
-            if (MessageBox.Show("Are you sure you want to delete this archetype?\n" + CurrentArchetype.BaseArchetypeDef.name.ToString() + "\n\nThis operation cannot be undone. Continue?", "Confirm delete", MessageBoxButtons.YesNo) != DialogResult.Yes)
+            if (MessageBox.Show(
+                    $"Are you sure you want to delete this archetype?\n{CurrentArchetype.BaseArchetypeDef.name}\n\nThis operation cannot be undone. Continue?", "Confirm delete", MessageBoxButtons.YesNo) != DialogResult.Yes)
             {
                 return true;
             }
@@ -3932,7 +3707,7 @@ namespace CodeWalker.Project
             }
             catch (Exception e) // various failures could happen so we'll use a trycatch for when an exception is thrown.
             {
-                MessageBox.Show(this, "Cannot delete entity: " + Environment.NewLine + e.Message);
+                MessageBox.Show(this, $"Cannot delete entity: {Environment.NewLine}{e.Message}");
                 return false;
             }
 
@@ -3953,7 +3728,8 @@ namespace CodeWalker.Project
             var mlo = CurrentMloRoom?.OwnerMlo;
             if (mlo == null) return false;
 
-            if (MessageBox.Show("Are you sure you want to delete this room?\n" + CurrentMloRoom.Name + "\n\nDeleting existing rooms is generally not recommended, as it will mess up all the room IDs.\n\nThis operation cannot be undone. Continue?", "Confirm delete", MessageBoxButtons.YesNo) != DialogResult.Yes)
+            if (MessageBox.Show(
+                    $"Are you sure you want to delete this room?\n{CurrentMloRoom.Name}\n\nDeleting existing rooms is generally not recommended, as it will mess up all the room IDs.\n\nThis operation cannot be undone. Continue?", "Confirm delete", MessageBoxButtons.YesNo) != DialogResult.Yes)
             {
                 return true;
             }
@@ -3982,7 +3758,8 @@ namespace CodeWalker.Project
             var mlo = CurrentMloPortal?.OwnerMlo;
             if (mlo == null) return false;
 
-            if (MessageBox.Show("Are you sure you want to delete this portal?\n" + CurrentMloPortal.Name + "\n\nThis operation cannot be undone. Continue?", "Confirm delete", MessageBoxButtons.YesNo) != DialogResult.Yes)
+            if (MessageBox.Show(
+                    $"Are you sure you want to delete this portal?\n{CurrentMloPortal.Name}\n\nThis operation cannot be undone. Continue?", "Confirm delete", MessageBoxButtons.YesNo) != DialogResult.Yes)
             {
                 return true;
             }
@@ -4011,7 +3788,8 @@ namespace CodeWalker.Project
             var mlo = CurrentMloEntitySet?.OwnerMlo;
             if (mlo == null) return false;
 
-            if (MessageBox.Show("Are you sure you want to delete this entity set?\n" + CurrentMloEntitySet.Name + "\n\nThis operation cannot be undone. Continue?", "Confirm delete", MessageBoxButtons.YesNo) != DialogResult.Yes)
+            if (MessageBox.Show(
+                    $"Are you sure you want to delete this entity set?\n{CurrentMloEntitySet.Name}\n\nThis operation cannot be undone. Continue?", "Confirm delete", MessageBoxButtons.YesNo) != DialogResult.Yes)
             {
                 return true;
             }
@@ -4087,7 +3865,7 @@ namespace CodeWalker.Project
             bool filenameok = false;
             while (!filenameok)
             {
-                fname = "bounds" + testi.ToString() + ".ybn";
+                fname = $"bounds{testi}.ybn";
                 filenameok = !CurrentProjectFile.ContainsYbn(fname);
                 testi++;
             }
@@ -4358,7 +4136,8 @@ namespace CodeWalker.Project
             if (CurrentYbnFile == null) return false;
             if (CurrentCollisionBounds.GetRootYbn() != CurrentYbnFile) return false;
 
-            if (MessageBox.Show("Are you sure you want to delete this collision bounds?\n" + CurrentCollisionBounds.ToString() + "\n\nThis operation cannot be undone. Continue?", "Confirm delete", MessageBoxButtons.YesNo) != DialogResult.Yes)
+            if (MessageBox.Show(
+                    $"Are you sure you want to delete this collision bounds?\n{CurrentCollisionBounds}\n\nThis operation cannot be undone. Continue?", "Confirm delete", MessageBoxButtons.YesNo) != DialogResult.Yes)
             {
                 return true;
             }
@@ -4719,7 +4498,7 @@ namespace CodeWalker.Project
             bool filenameok = false;
             while (!filenameok)
             {
-                fname = "nodes" + testi.ToString() + ".ynd";
+                fname = $"nodes{testi}.ynd";
                 filenameok = !CurrentProjectFile.ContainsYnd(fname);
                 testi++;
             }
@@ -5006,7 +4785,7 @@ namespace CodeWalker.Project
             bool filenameok = false;
             while (!filenameok)
             {
-                fname = "navmesh" + testi.ToString() + ".ynv";
+                fname = $"navmesh{testi}.ynv";
                 filenameok = !CurrentProjectFile.ContainsYnv(fname);
                 testi++;
             }
@@ -5207,7 +4986,7 @@ namespace CodeWalker.Project
             bool filenameok = false;
             while (!filenameok)
             {
-                fname = "trains" + testi.ToString() + ".dat";
+                fname = $"trains{testi}.dat";
                 filenameok = !CurrentProjectFile.ContainsTrainTrack(fname);
                 testi++;
             }
@@ -5444,7 +5223,7 @@ namespace CodeWalker.Project
             bool filenameok = false;
             while (!filenameok)
             {
-                fname = "scenario" + testi.ToString() + ".ymt";
+                fname = $"scenario{testi}.ymt";
                 filenameok = !CurrentProjectFile.ContainsScenario(fname);
                 testi++;
             }
@@ -6069,7 +5848,8 @@ namespace CodeWalker.Project
             if (rgn == null) return;
 
 
-            if (MessageBox.Show("Are you sure you want to delete this scenario chain?\n" + chain.ToString() + "\n\nThis operation cannot be undone. Continue?", "Confirm delete", MessageBoxButtons.YesNo) != DialogResult.Yes)
+            if (MessageBox.Show(
+                    $"Are you sure you want to delete this scenario chain?\n{chain}\n\nThis operation cannot be undone. Continue?", "Confirm delete", MessageBoxButtons.YesNo) != DialogResult.Yes)
             {
                 return;
             }
@@ -6128,7 +5908,8 @@ namespace CodeWalker.Project
             if (rgn == null) return;
 
 
-            if (MessageBox.Show("Are you sure you want to delete this scenario cluster?\n" + cluster.ToString() + "\n\nThis operation cannot be undone. Continue?", "Confirm delete", MessageBoxButtons.YesNo) != DialogResult.Yes)
+            if (MessageBox.Show(
+                    $"Are you sure you want to delete this scenario cluster?\n{cluster}\n\nThis operation cannot be undone. Continue?", "Confirm delete", MessageBoxButtons.YesNo) != DialogResult.Yes)
             {
                 return;
             }
@@ -6187,7 +5968,8 @@ namespace CodeWalker.Project
             if (rgn == null) return;
 
 
-            if (MessageBox.Show("Are you sure you want to delete this scenario entity override, and all its override points?\n" + entity.ToString() + "\n\nThis operation cannot be undone. Continue?", "Confirm delete", MessageBoxButtons.YesNo) != DialogResult.Yes)
+            if (MessageBox.Show(
+                    $"Are you sure you want to delete this scenario entity override, and all its override points?\n{entity}\n\nThis operation cannot be undone. Continue?", "Confirm delete", MessageBoxButtons.YesNo) != DialogResult.Yes)
             {
                 return;
             }
@@ -6429,7 +6211,7 @@ namespace CodeWalker.Project
             bool filenameok = false;
             while (!filenameok)
             {
-                fname = "dlc" + testi.ToString() + "_game.dat151.rel";
+                fname = $"dlc{testi}_game.dat151.rel";
                 filenameok = !CurrentProjectFile.ContainsAudioRel(fname);
                 testi++;
             }
@@ -7069,7 +6851,8 @@ namespace CodeWalker.Project
             if (CurrentAudioFile?.RelDatasSorted == null) return false; //nothing to delete..
 
 
-            if (MessageBox.Show("Are you sure you want to delete this audio interior?\n" + CurrentAudioInterior.GetNameString() + "\n\nThis operation cannot be undone. Continue?", "Confirm delete", MessageBoxButtons.YesNo) != DialogResult.Yes)
+            if (MessageBox.Show(
+                    $"Are you sure you want to delete this audio interior?\n{CurrentAudioInterior.GetNameString()}\n\nThis operation cannot be undone. Continue?", "Confirm delete", MessageBoxButtons.YesNo) != DialogResult.Yes)
             {
                 return true;
             }
@@ -7136,7 +6919,8 @@ namespace CodeWalker.Project
             if (CurrentAudioFile?.RelDatasSorted == null) return false; //nothing to delete..
 
 
-            if (MessageBox.Show("Are you sure you want to delete this audio interior room?\n" + CurrentAudioInteriorRoom.GetNameString() + "\n\nThis operation cannot be undone. Continue?", "Confirm delete", MessageBoxButtons.YesNo) != DialogResult.Yes)
+            if (MessageBox.Show(
+                    $"Are you sure you want to delete this audio interior room?\n{CurrentAudioInteriorRoom.GetNameString()}\n\nThis operation cannot be undone. Continue?", "Confirm delete", MessageBoxButtons.YesNo) != DialogResult.Yes)
             {
                 return true;
             }
@@ -7657,7 +7441,7 @@ namespace CodeWalker.Project
 
             if (hidegtavmap && (curybn != null))
             {
-                curHit.Clear();
+                curHit = curHit.Cleared();
             }
 
 
@@ -7672,7 +7456,7 @@ namespace CodeWalker.Project
                         {
                             if (ybn.Name == curybn?.Name)
                             {
-                                curHit.Clear();
+                                curHit = curHit.Cleared();
                             }
 
                             if (ybn.Bounds != null)
@@ -7680,7 +7464,7 @@ namespace CodeWalker.Project
                                 var hit = ybn.Bounds.RayIntersect(ref mray);
                                 if (hit.Hit && (hit.HitDist < curHit.HitDist))
                                 {
-                                    curHit.UpdateCollisionFromRayHit(ref hit, camera);
+                                    curHit = curHit.WithCollisionHit(hit, camera);
                                 }
                             }
                         }
@@ -7704,7 +7488,7 @@ namespace CodeWalker.Project
                                     hit.HitEntity = mlo;
                                     hit.Position = mlo.Orientation.Multiply(hit.Position) + mlo.Position;
                                     hit.Normal = mlo.Orientation.Multiply(hit.Normal);
-                                    curHit.UpdateCollisionFromRayHit(ref hit, camera);
+                                    curHit = curHit.WithCollisionHit(hit, camera);
                                 }
                             }
                         }
@@ -7729,12 +7513,13 @@ namespace CodeWalker.Project
         }
 
 
-        public void OnWorldSelectionChanged(MapSelection sel)
+        public void OnWorldSelectionChanged(in MapSelection sel)
         {
             if (WorldSelectionChangeInProcess) return;
             if (InvokeRequired)
             {
-                BeginInvoke(new Action(() => { OnWorldSelectionChanged(sel); }));
+                var copy = sel; //a lambda can't capture an in parameter
+                BeginInvoke(() => { OnWorldSelectionChanged(in copy); });
                 return;
             }
             WorldSelectionChangeInProcess = true;
@@ -7744,8 +7529,8 @@ namespace CodeWalker.Project
                 var wasmult = (CurrentMulti != null);
                 if ((sel.MultipleSelectionItems != null) && (sel.MultipleSelectionItems.Length > 0))
                 {
-                    SetObject(ref sel.MultipleSelectionItems[sel.MultipleSelectionItems.Length - 1]);
-                    SetObject(ref sel);
+                    SetObject(in sel.MultipleSelectionItems[sel.MultipleSelectionItems.Length - 1]);
+                    SetObject(in sel);
                     ProjectExplorer?.DeselectNode();
                     ShowProjectItemInProcess = true;
                     ShowCurrentProjectItem(false);
@@ -7911,6 +7696,7 @@ namespace CodeWalker.Project
                 }
 
                 CurrentMloRoom = room;
+                CurrentMloEntity = null;
                 CurrentMloPortal = null;
                 CurrentMloEntitySet = null;
                 CurrentYmapFile = ymap;
@@ -7945,6 +7731,8 @@ namespace CodeWalker.Project
                 CurrentAudioStaticEmitter = (audiopl?.StaticEmitter != null) ? audiopl : null;
                 CurrentAudioAmbientZoneList = null;
                 CurrentAudioStaticEmitterList = null;
+                CurrentAudioInterior = null;
+                CurrentAudioInteriorRoom = null;
                 CurrentYdrFile = null;
                 CurrentYddFile = null;
                 CurrentYftFile = null;
@@ -7964,80 +7752,39 @@ namespace CodeWalker.Project
 
             WorldSelectionChangeInProcess = false;
         }
-        public void OnWorldSelectionModified(MapSelection sel)
+        public void OnWorldSelectionModified(in MapSelection sel)
         {
             try
             {
                 if (InvokeRequired)
                 {
-                    BeginInvoke(new Action(() => { OnWorldSelectionModified(sel); }));
+                    var copy = sel; //a lambda can't capture an in parameter
+                    BeginInvoke(() => { OnWorldSelectionModified(in copy); });
                 }
                 else
                 {
-                    if (sel.MultipleSelectionItems != null)
+                    var pathlink = sel.PathLink;
+                    Action modified = sel.GetItem() switch //an expression, so the compiler checks that every item is handled
                     {
-                        OnWorldMultiModified(sel.MultipleSelectionItems);
-                    }
-                    else if (sel.CollisionVertex != null)
-                    {
-                        OnWorldCollisionVertexModified(sel.CollisionVertex);
-                    }
-                    else if (sel.CollisionPoly != null)
-                    {
-                        OnWorldCollisionPolyModified(sel.CollisionPoly);
-                    }
-                    else if (sel.CollisionBounds != null)
-                    {
-                        OnWorldCollisionBoundsModified(sel.CollisionBounds);
-                    }
-                    else if (sel.EntityDef != null)
-                    {
-                        OnWorldEntityModified(sel.EntityDef);
-                    }
-                    else if (sel.CarGenerator != null)
-                    {
-                        OnWorldCarGenModified(sel.CarGenerator);
-                    }
-                    else if (sel.LodLight != null)
-                    {
-                        OnWorldLodLightModified(sel.LodLight);
-                    }
-                    else if (sel.BoxOccluder != null)
-                    {
-                        OnWorldBoxOccluderModified(sel.BoxOccluder);
-                    }
-                    else if (sel.OccludeModelTri != null)
-                    {
-                        OnWorldOccludeModelTriModified(sel.OccludeModelTri);
-                    }
-                    else if (sel.PathNode != null)
-                    {
-                        OnWorldPathNodeModified(sel.PathNode, sel.PathLink);
-                    }
-                    else if (sel.NavPoly != null)
-                    {
-                        OnWorldNavPolyModified(sel.NavPoly);
-                    }
-                    else if (sel.NavPoint != null)
-                    {
-                        OnWorldNavPointModified(sel.NavPoint);
-                    }
-                    else if (sel.NavPortal != null)
-                    {
-                        OnWorldNavPortalModified(sel.NavPortal);
-                    }
-                    else if (sel.TrainTrackNode != null)
-                    {
-                        OnWorldTrainNodeModified(sel.TrainTrackNode);
-                    }
-                    else if (sel.ScenarioNode != null)
-                    {
-                        OnWorldScenarioNodeModified(sel.ScenarioNode);
-                    }
-                    else if (sel.Audio != null)
-                    {
-                        OnWorldAudioPlacementModified(sel.Audio);
-                    }
+                        MapSelection[] items => () => OnWorldMultiModified(items),
+                        BoundVertex vertex => () => OnWorldCollisionVertexModified(vertex),
+                        BoundPolygon poly => () => OnWorldCollisionPolyModified(poly),
+                        Bounds bounds => () => OnWorldCollisionBoundsModified(bounds),
+                        YmapEntityDef entity => () => OnWorldEntityModified(entity),
+                        YmapCarGen cargen => () => OnWorldCarGenModified(cargen),
+                        YmapLODLight lodlight => () => OnWorldLodLightModified(lodlight),
+                        YmapBoxOccluder box => () => OnWorldBoxOccluderModified(box),
+                        YmapOccludeModelTriangle tri => () => OnWorldOccludeModelTriModified(tri),
+                        YndNode node => () => OnWorldPathNodeModified(node, pathlink),
+                        YnvPoly poly => () => OnWorldNavPolyModified(poly),
+                        YnvPoint point => () => OnWorldNavPointModified(point),
+                        YnvPortal portal => () => OnWorldNavPortalModified(portal),
+                        TrainTrackNode node => () => OnWorldTrainNodeModified(node),
+                        ScenarioNode node => () => OnWorldScenarioNodeModified(node),
+                        AudioPlacement audio => () => OnWorldAudioPlacementModified(audio),
+                        null => null,
+                    };
+                    modified?.Invoke();
                 }
             }
             catch (Exception ex)
@@ -8885,162 +8632,256 @@ namespace CodeWalker.Project
 
         //######## Private methods
 
-        private void LoadYmapFromFile(YmapFile ymap, string filename)
+        /// <summary>A file that is being opened. Only the thread that loads it uses it until then.</summary>
+        private sealed class OpeningFile(object item, string path, string? folder = null)
         {
-            byte[] data = File.ReadAllBytes(filename);
-
-            ymap.Load(data);
-
-            ymap.InitYmapEntityArchetypes(GameFileCache); //this needs to be done after calling YmapFile.Load()
+            /// <summary>What the file is loaded into, or null if it isn't added to the project.</summary>
+            public object Item { get; } = item;
+            public string Path { get; set; } = path;
+            /// <summary>Where to look for the file if it isn't at its path.</summary>
+            public string? Folder { get; } = folder;
+            public bool Missing { get; set; }
+            public bool Escrowed { get; set; }
+            public Exception Error { get; set; }
         }
-        private void LoadYtypFromFile(YtypFile ytyp, string filename)
+
+        private void CancelOpening()
         {
-            byte[] data = File.ReadAllBytes(filename);
-
-            ytyp.Load(data);
-
-            AddProjectArchetypes(ytyp);
+            openCancel.Cancel();
+            openCancel = new CancellationTokenSource();
         }
-        private void LoadYbnFromFile(YbnFile ybn, string filename)
+
+        /// <summary>Waits for files that are already being opened, then opens more. Returns false if the project was closed before it was done.</summary>
+        private async Task<bool> RunOpenAsync(Func<CancellationToken, Task> open)
         {
-            byte[] data = File.ReadAllBytes(filename);
-
-            ybn.Load(data);
-
-            if (WorldForm != null)
+            var cancel = openCancel.Token;
+            try
             {
-                if (ybn?.Bounds != null)
+                await openLock.WaitAsync(cancel);
+                try
                 {
-                    WorldForm.UpdateCollisionBoundsGraphics(ybn?.Bounds);
+                    await open(cancel);
                 }
+                finally
+                {
+                    openLock.Release();
+                    UpdateFormTitleText(); //it showed the progress
+                }
+                return true;
+            }
+            catch (OperationCanceledException) when (cancel.IsCancellationRequested)
+            {
+                return false;
             }
         }
-        private void LoadYndFromFile(YndFile ynd, string filename)
+
+        /// <summary>Reads and parses the files on multiple threads, and shows the progress in the title.</summary>
+        private async Task LoadFilesAsync(OpeningFile[] files, CancellationToken cancel)
         {
-            byte[] data = File.ReadAllBytes(filename);
-            ynd.Load(data);
-            WorldForm.Space.PatchYndFile(ynd);
-
-            if (WorldForm != null)
+            var done = 0;
+            var options = new ParallelOptions
             {
-                HashSet<YndFile> updatedFiles = new HashSet<YndFile>();
-                Dictionary<YndFile, List<YndFile>> dependencyCache = new Dictionary<YndFile, List<YndFile>>();
-
-                foreach (var file in CurrentProjectFile.YndFiles)
+                CancellationToken = cancel,
+                MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1), //leave one for the windows
+            };
+            var loading = Parallel.ForEachAsync(files, options, async (file, ct) =>
+            {
+                try
                 {
-                    if (!dependencyCache.TryGetValue(file, out var dependencies))
-                    {
-                        dependencies = WorldForm.Space.GetYndFilesThatDependOnYndFile(file).ToList();
-                        dependencyCache[file] = dependencies;
-                    }
+                    await LoadFileAsync(file, ct);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    file.Error = ex;
+                }
+                Interlocked.Increment(ref done);
+            });
+            while (await Task.WhenAny(loading, Task.Delay(100)) != loading) //not cancelled, as this would then spin until the last files are loaded
+            {
+                Text = $"Opening files ({Volatile.Read(ref done)} of {files.Length}) - CodeWalker by dexyfex";
+            }
+            await loading;
+            cancel.ThrowIfCancellationRequested(); //it can still be cancelled after the last file
+        }
 
-                    foreach (var affected in dependencies)
+        /// <summary>Runs on any thread, so it can't use anything but the file itself and things that are thread safe.</summary>
+        private async Task LoadFileAsync(OpeningFile file, CancellationToken cancel)
+        {
+            if (!File.Exists(file.Path) && file.Folder is not null)
+                file.Path = Path.Combine(file.Folder, file.Path);
+
+            if (!File.Exists(file.Path))
+            {
+                file.Missing = true;
+                return;
+            }
+            if (IsEscrowed(file.Path))
+            {
+                AddFilenameToJenkIndex(file.Path);//ymaps and ytyps can still refer to it by name
+                file.Escrowed = true;
+                return;
+            }
+            if (file.Item is null)
+                return;
+
+            if (file.Item is YdrFile or YddFile or YftFile or YtdFile) AddFilenameToJenkIndex(file.Path);
+
+            var data = await File.ReadAllBytesAsync(file.Path, cancel);
+            switch (file.Item)
+            {
+                case YmapFile ymap: ymap.Load(data); break;
+                case YtypFile ytyp: ytyp.Load(data); break;
+                case YbnFile ybn:
+                    ybn.Load(data);
+                    if (WorldForm != null)
                     {
-                        if (!CurrentProjectFile.ContainsYnd(affected) && updatedFiles.Add(affected))
+                        if (ybn.Bounds is BoundBVH bvh) bvh.BuildBVH();
+                        else if (ybn.Bounds is BoundComposite composite) composite.BuildBVH();
+                    }
+                    break;
+                case YdrFile ydr: ydr.Load(data); break;
+                case YddFile ydd: ydd.Load(data); break;
+                case YftFile yft: yft.Load(data); break;
+                case YtdFile ytd: ytd.Load(data); break;
+                case YndFile ynd: ynd.Load(data); break;
+                case YnvFile ynv: ynv.Load(data); break;
+                case TrainTrack track:
+                    track.Load(data);
+                    track.Name = Path.GetFileName(file.Path);
+                    track.FilePath = file.Path;
+                    track.RpfFileEntry.Name = track.Name;
+                    break;
+                case YmtFile { RpfFileEntry: not null } scenario: scenario.Load(data); break; //from a project
+                case YmtFile ymt:
+                    ymt.Load(data);
+                    ymt.RpfFileEntry.Name = Path.GetFileName(file.Path);
+                    ymt.FilePath = file.Path;
+                    ymt.Name = ymt.RpfFileEntry.Name;
+                    break;
+                case RelFile rel: rel.Load(data, rel.RpfFileEntry); break;
+            }
+        }
+
+        /// <summary>
+        /// Adds loaded files to the project and the world view. This has to be on the UI thread, as the files depend on each other
+        /// and the rest of the window uses them without locks.
+        /// </summary>
+        private void AddLoadedFiles(ProjectFile project, OpeningFile[] files, List<string> errors, bool inProject)
+        {
+            var anyYnds = false;
+            foreach (var file in files.OrderBy(f => f.Item is YmapFile)) //ymaps need the archetypes of the ytyps
+            {
+                if (file.Missing || file.Escrowed) continue;
+                try
+                {
+                    lock (projectsyncroot) //the render thread uses the files of the project
+                    {
+                        var added = inProject || AddProjectItem(project, file);
+                        if (added && file.Error == null)
                         {
-                            WorldForm.UpdatePathYndGraphics(affected, true);
+                            switch (file.Item)
+                            {
+                                case YtypFile ytyp: AddProjectArchetypes(ytyp); break;
+                                case YmapFile ymap: ymap.InitYmapEntityArchetypes(GameFileCache); break; //this needs to be done after calling YmapFile.Load()
+                                case YdrFile or YddFile or YftFile or YtdFile: GameFileCache?.AddProjectFile((GameFile)file.Item); break;
+                                case YndFile ynd:
+                                    WorldForm?.Space.PatchYndFile(ynd);
+                                    anyYnds = true;
+                                    break;
+                            }
                         }
                     }
-
-                    WorldForm.UpdatePathYndGraphics(file, true); // No need for HashSet check here
+                }
+                catch (Exception ex)
+                {
+                    file.Error ??= ex;
+                }
+                if (file.Error != null)
+                {
+                    Trace.TraceError(file.Error.ToString());
+                    errors.Add($"{file.Path}: {file.Error.Message}");
                 }
             }
+
+            //outside the lock, as the render thread takes that one while it has the render lock
+            if (anyYnds && WorldForm != null) UpdateProjectYndGraphics(project);
         }
 
-        private void LoadYnvFromFile(YnvFile ynv, string filename)
+        private void UpdateProjectYndGraphics(ProjectFile project)
         {
-            byte[] data = File.ReadAllBytes(filename);
-
-            ynv.Load(data);
-
-            if (WorldForm != null)
+            var updated = new HashSet<YndFile>();
+            foreach (var ynd in project.YndFiles)
             {
-                WorldForm.UpdateNavYnvGraphics(ynv, true); //polys don't get drawn until something changes otherwise
-            }
-        }
-        private void LoadTrainTrackFromFile(TrainTrack track, string filename)
-        {
-            byte[] data = File.ReadAllBytes(filename);
-
-            string fname = new FileInfo(filename).Name;
-
-            track.Load(data);
-            track.Name = fname;
-            track.FilePath = filename;
-            track.RpfFileEntry.Name = fname;
-
-            if (WorldForm != null)
-            {
-                WorldForm.UpdateTrainTrackGraphics(track, true); //links don't get drawn until something changes otherwise
-            }
-        }
-        private void LoadScenarioFromFile(YmtFile ymt, string filename)
-        {
-            byte[] data = File.ReadAllBytes(filename);
-
-            ymt.Load(data);
-        }
-        private void LoadAudioRelFromFile(RelFile rel, string filename)
-        {
-            byte[] data = File.ReadAllBytes(filename);
-
-            rel.Load(data, rel?.RpfFileEntry);
-        }
-        private void LoadYdrFromFile(YdrFile ydr, string filename)
-        {
-            AddFilenameToJenkIndex(filename);
-
-            byte[] data = File.ReadAllBytes(filename);
-
-            ydr.Load(data);
-
-            if (GameFileCache != null)
-            {
-                GameFileCache.AddProjectFile(ydr);
-            }
-        }
-        private void LoadYddFromFile(YddFile ydd, string filename)
-        {
-            AddFilenameToJenkIndex(filename);
-
-            byte[] data = File.ReadAllBytes(filename);
-
-            ydd.Load(data);
-
-            if (GameFileCache != null)
-            {
-                GameFileCache.AddProjectFile(ydd);
-            }
-        }
-        private void LoadYftFromFile(YftFile yft, string filename)
-        {
-            AddFilenameToJenkIndex(filename);
-
-            byte[] data = File.ReadAllBytes(filename);
-
-            yft.Load(data);
-
-            if (GameFileCache != null)
-            {
-                GameFileCache.AddProjectFile(yft);
-            }
-        }
-        private void LoadYtdFromFile(YtdFile ytd, string filename)
-        {
-            AddFilenameToJenkIndex(filename);
-
-            byte[] data = File.ReadAllBytes(filename);
-
-            ytd.Load(data);
-
-            if (GameFileCache != null)
-            {
-                GameFileCache.AddProjectFile(ytd);
+                if (!ynd.Loaded) continue;
+                foreach (var affected in WorldForm.Space.GetYndFilesThatDependOnYndFile(ynd))
+                {
+                    if (!project.ContainsYnd(affected) && updated.Add(affected))
+                    {
+                        WorldForm.UpdatePathYndGraphics(affected, true);
+                    }
+                }
+                WorldForm.UpdatePathYndGraphics(ynd, true);
             }
         }
 
+        private static IEnumerable<(object Item, string Path)> GetProjectItems(ProjectFile project) =>
+        [
+            .. project.YmapFiles.Select(f => ((object)f, f.FilePath)),
+            .. project.YtypFiles.Select(f => ((object)f, f.FilePath)),
+            .. project.YbnFiles.Select(f => ((object)f, f.FilePath)),
+            .. project.YndFiles.Select(f => ((object)f, f.FilePath)),
+            .. project.YnvFiles.Select(f => ((object)f, f.FilePath)),
+            .. project.TrainsFiles.Select(f => ((object)f, f.FilePath)),
+            .. project.ScenarioFiles.Select(f => ((object)f, f.FilePath)),
+            .. project.AudioRelFiles.Select(f => ((object)f, f.FilePath)),
+            .. project.YdrFiles.Select(f => ((object)f, f.FilePath)),
+            .. project.YddFiles.Select(f => ((object)f, f.FilePath)),
+            .. project.YftFiles.Select(f => ((object)f, f.FilePath)),
+            .. project.YtdFiles.Select(f => ((object)f, f.FilePath)),
+        ];
 
-        private void AddFilenameToJenkIndex(string filename)
+        /// <summary>Creates what the file will be loaded into, or returns null if it's not a file for a project or already there.</summary>
+        private static object CreateProjectItem(ProjectFile project, string file)
+        {
+            var name = Path.GetFileName(file).ToLowerInvariant();
+            return Path.GetExtension(name) switch
+            {
+                ".ymap" => project.AddYmapFile(file),
+                ".ytyp" => project.AddYtypFile(file),
+                ".ybn" => project.AddYbnFile(file),
+                ".ydr" => project.AddYdrFile(file),
+                ".ydd" => project.AddYddFile(file),
+                ".yft" => project.AddYftFile(file),
+                ".ytd" => project.AddYtdFile(file),
+                ".ynd" => project.AddYndFile(file),
+                ".ynv" => project.AddYnvFile(file),
+                ".ymt" => new YmtFile(), //whether it's a scenario is only known once it's loaded
+                ".dat" when name.StartsWith("trains") => project.AddTrainsFile(file),
+                ".rel" when name.EndsWith(".dat151.rel") => project.AddAudioRelFile(file),
+                _ => null,
+            };
+        }
+
+        /// <summary>Returns false if the file is already in the project, or isn't for a project.</summary>
+        private static bool AddProjectItem(ProjectFile project, OpeningFile file) => file.Item switch
+        {
+            YmapFile ymap => project.AddYmapFile(ymap),
+            YtypFile ytyp => project.AddYtypFile(ytyp),
+            YbnFile ybn => project.AddYbnFile(ybn),
+            YdrFile ydr => project.AddYdrFile(ydr),
+            YddFile ydd => project.AddYddFile(ydd),
+            YftFile yft => project.AddYftFile(yft),
+            YtdFile ytd => project.AddYtdFile(ytd),
+            YndFile ynd => project.AddYndFile(ynd),
+            YnvFile ynv => project.AddYnvFile(ynv),
+            YmtFile { ContentType: YmtFileContentType.ScenarioPointRegion } ymt => file.Error == null && project.AddScenarioFile(ymt),
+            TrainTrack track => project.AddTrainsFile(track),
+            RelFile rel => project.AddAudioRelFile(rel),
+            _ => false,
+        };
+
+
+        private static void AddFilenameToJenkIndex(string filename)
         {
             var n = Path.GetFileNameWithoutExtension(filename).ToLowerInvariant();
             JenkIndex.Ensure(n);
@@ -9069,7 +8910,7 @@ namespace CodeWalker.Project
             }
             else
             {
-                Text = CurrentProjectFile.Name + " - CodeWalker by dexyfex";
+                Text = $"{CurrentProjectFile.Name} - CodeWalker by dexyfex";
             }
         }
 
@@ -9121,7 +8962,7 @@ namespace CodeWalker.Project
 
             if (CurrentYmapFile != null)
             {
-                YmapNameMenu.Text = "(" + CurrentYmapFile.Name + ")";
+                YmapNameMenu.Text = $"({CurrentYmapFile.Name})";
             }
             else
             {
@@ -9176,7 +9017,7 @@ namespace CodeWalker.Project
 
             if (CurrentYtypFile != null)
             {
-                YtypNameMenu.Text = "(" + CurrentYtypFile.Name + ")";
+                YtypNameMenu.Text = $"({CurrentYtypFile.Name})";
             }
             else
             {
@@ -9202,7 +9043,7 @@ namespace CodeWalker.Project
 
             if (CurrentYbnFile != null)
             {
-                YbnNameMenu.Text = "(" + CurrentYbnFile.Name + ")";
+                YbnNameMenu.Text = $"({CurrentYbnFile.Name})";
             }
             else
             {
@@ -9227,7 +9068,7 @@ namespace CodeWalker.Project
 
             if (CurrentYndFile != null)
             {
-                YndNameMenu.Text = "(" + CurrentYndFile.Name + ")";
+                YndNameMenu.Text = $"({CurrentYndFile.Name})";
             }
             else
             {
@@ -9252,7 +9093,7 @@ namespace CodeWalker.Project
 
             if (CurrentYnvFile != null)
             {
-                YnvNameMenu.Text = "(" + CurrentYnvFile.Name + ")";
+                YnvNameMenu.Text = $"({CurrentYnvFile.Name})";
             }
             else
             {
@@ -9277,7 +9118,7 @@ namespace CodeWalker.Project
 
             if (CurrentTrainTrack != null)
             {
-                TrainsNameMenu.Text = "(" + CurrentTrainTrack.Name + ")";
+                TrainsNameMenu.Text = $"({CurrentTrainTrack.Name})";
             }
             else
             {
@@ -9307,7 +9148,7 @@ namespace CodeWalker.Project
 
             if (CurrentScenario != null)
             {
-                ScenarioNameMenu.Text = "(" + CurrentScenario.Name + ")";
+                ScenarioNameMenu.Text = $"({CurrentScenario.Name})";
             }
             else
             {
@@ -9338,7 +9179,7 @@ namespace CodeWalker.Project
 
             if (CurrentAudioFile != null)
             {
-                AudioNameMenu.Text = "(" + CurrentAudioFile.Name + ")";
+                AudioNameMenu.Text = $"({CurrentAudioFile.Name})";
             }
             else
             {
@@ -9361,7 +9202,7 @@ namespace CodeWalker.Project
 
             if (CurrentYdrFile != null)
             {
-                YdrNameMenu.Text = "(" + CurrentYdrFile.Name + ")";
+                YdrNameMenu.Text = $"({CurrentYdrFile.Name})";
             }
             else
             {
@@ -9379,7 +9220,7 @@ namespace CodeWalker.Project
 
             if (CurrentYddFile != null)
             {
-                YddNameMenu.Text = "(" + CurrentYddFile.Name + ")";
+                YddNameMenu.Text = $"({CurrentYddFile.Name})";
             }
             else
             {
@@ -9397,7 +9238,7 @@ namespace CodeWalker.Project
 
             if (CurrentYftFile != null)
             {
-                YftNameMenu.Text = "(" + CurrentYftFile.Name + ")";
+                YftNameMenu.Text = $"({CurrentYftFile.Name})";
             }
             else
             {
@@ -9415,7 +9256,7 @@ namespace CodeWalker.Project
 
             if (CurrentYtdFile != null)
             {
-                YtdNameMenu.Text = "(" + CurrentYtdFile.Name + ")";
+                YtdNameMenu.Text = $"({CurrentYtdFile.Name})";
             }
             else
             {
@@ -9468,9 +9309,9 @@ namespace CodeWalker.Project
 
             if (enable)
             {
-                FileSaveItemMenu.Text = "Save " + filename;
-                FileSaveItemAsMenu.Text = "Save " + filename + " As...";
-                ToolbarSaveButton.Text = "Save " + filename;
+                FileSaveItemMenu.Text = $"Save {filename}";
+                FileSaveItemAsMenu.Text = $"Save {filename} As...";
+                ToolbarSaveButton.Text = $"Save {filename}";
             }
             else
             {
@@ -9636,17 +9477,17 @@ namespace CodeWalker.Project
         {
             NewAudioFile();
         }
-        private void FileOpenProjectMenu_Click(object sender, EventArgs e)
+        private async void FileOpenProjectMenu_Click(object sender, EventArgs e)
         {
-            OpenProject();
+            await OpenProjectAsync();
         }
-        private void FileOpenFilesMenu_Click(object sender, EventArgs e)
+        private async void FileOpenFilesMenu_Click(object sender, EventArgs e)
         {
-            OpenFiles();
+            await OpenFilesAsync();
         }
-        private void FileOpenFolderMenu_Click(object sender, EventArgs e)
+        private async void FileOpenFolderMenu_Click(object sender, EventArgs e)
         {
-            OpenFolder();
+            await OpenFolderAsync();
         }
         private void FileCloseProjectMenu_Click(object sender, EventArgs e)
         {
@@ -10046,28 +9887,28 @@ namespace CodeWalker.Project
         {
             NewScenario();
         }
-        private void ToolbarOpenButton_ButtonClick(object sender, EventArgs e)
+        private async void ToolbarOpenButton_ButtonClick(object sender, EventArgs e)
         {
             if (CurrentProjectFile == null)
             {
-                OpenProject();
+                await OpenProjectAsync();
             }
             else
             {
-                OpenFiles();
+                await OpenFilesAsync();
             }
         }
-        private void ToolbarOpenProjectMenu_Click(object sender, EventArgs e)
+        private async void ToolbarOpenProjectMenu_Click(object sender, EventArgs e)
         {
-            OpenProject();
+            await OpenProjectAsync();
         }
-        private void ToolbarOpenFilesMenu_Click(object sender, EventArgs e)
+        private async void ToolbarOpenFilesMenu_Click(object sender, EventArgs e)
         {
-            OpenFiles();
+            await OpenFilesAsync();
         }
-        private void ToolbarOpenFolderMenu_Click(object sender, EventArgs e)
+        private async void ToolbarOpenFolderMenu_Click(object sender, EventArgs e)
         {
-            OpenFolder();
+            await OpenFolderAsync();
         }
         private void ToolbarSaveButton_Click(object sender, EventArgs e)
         {

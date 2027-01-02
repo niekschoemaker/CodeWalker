@@ -100,7 +100,7 @@ namespace CodeWalker
 
         public static bool IsGen9Folder(string folder)
         {
-            return File.Exists(folder + @"\gta5_enhanced.exe");
+            return File.Exists($@"{folder}\gta5_enhanced.exe");
         }
 
         public static bool ValidateGTAFolder(string folder, bool gen9, out string failReason)
@@ -121,7 +121,7 @@ namespace CodeWalker
 
             if (gen9)
             {
-                if (!File.Exists(folder + @"\gta5_enhanced.exe"))
+                if (!File.Exists($@"{folder}\gta5_enhanced.exe"))
                 {
                     failReason = $"GTA5_Enhanced.exe not found in folder \"{folder}\"";
                     return false;
@@ -129,7 +129,7 @@ namespace CodeWalker
             }
             else
             {
-                if(!File.Exists(folder + @"\gta5.exe"))
+                if(!File.Exists($@"{folder}\gta5.exe"))
                 {
                     failReason = $"GTA5.exe not found in folder \"{folder}\"";
                     return false;
@@ -232,7 +232,7 @@ namespace CodeWalker
             return false;
         }
 
-        public static string GetCurrentGTAFolderWithTrailingSlash() =>CurrentGTAFolder.EndsWith(@"\") ? CurrentGTAFolder : CurrentGTAFolder + @"\";
+        public static string GetCurrentGTAFolderWithTrailingSlash() =>CurrentGTAFolder.EndsWith(@"\") ? CurrentGTAFolder : $@"{CurrentGTAFolder}\";
 
         public static bool AutoDetectFolder(out Dictionary<string, string> matches)
         {
@@ -289,16 +289,16 @@ namespace CodeWalker
 
         public static void UpdateSettings()
         {
-            if (string.IsNullOrEmpty(Settings.Default.Key) && (GTA5Keys.PC_AES_KEY != null))
+            if (string.IsNullOrEmpty(Settings.Default.Key) && (GTA5Keys.PcAesKey != null))
             {
-                Settings.Default.Key = Convert.ToBase64String(GTA5Keys.PC_AES_KEY);
+                Settings.Default.Key = Convert.ToBase64String(GTA5Keys.PcAesKey);
                 Settings.Default.Save();
             }
         }
 
         public static string GetEnhancedFormTitle(string t)
         {
-            return t + " (GTAV Enhanced)";
+            return $"{t} (GTAV Enhanced)";
         }
         public static void UpdateEnhancedFormTitle(Form form)
         {

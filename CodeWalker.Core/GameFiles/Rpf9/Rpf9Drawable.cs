@@ -34,8 +34,8 @@ public static class Rpf9Drawable
         public int MaxJoint = -1; // highest blend index in the meshes as stored (-1 = no blend data)
         public int RigUse;        // with a rig skeleton: 0 not used, 1 skinned to the rig, 2 own skeleton appended to the rig's
         public int MissingBones;  // bones the meshes name that the skeleton lacks (bound to bone 0)
-        public List<TexRef> TexRefs = new List<TexRef>();
-        public HashSet<int> Uv2Shaders = new HashSet<int>();   // shaders with a mesh that has the slot 14 (livery) uv
+        public List<TexRef> TexRefs = new();
+        public HashSet<int> Uv2Shaders = new();   // shaders with a mesh that has the slot 14 (livery) uv
     }
 
     /// <summary>Decoded geometry, before conversion.</summary>
@@ -88,7 +88,7 @@ public static class Rpf9Drawable
         ushort es = r.U16(o + 12);
         uint t = r.U32(o + 16);
         ulong g = r.U64(o + 0x18);
-        if (t != type || es != 4 || g < P_GPU || g >= P_GPU + 0x10000000) Bad("buffer type " + t.ToString("x"));
+        if (t != type || es != 4 || g < P_GPU || g >= P_GPU + 0x10000000) Bad($"buffer type {t:x}");
         return new[] { (long)(g - P_GPU), (long)n * 4 };
     }
 
@@ -217,7 +217,7 @@ public static class Rpf9Drawable
             var f = new float[8];
             Buffer.BlockCopy(g, b0 + 0x60, f, 0, 32);
             uint k = U(0x6c);
-            if (k > 2) Bad("axis code " + k);
+            if (k > 2) Bad($"axis code {k}");
             var ax = AXES[k];
             m.Positions = new float[3 * nv];
             var raw = new double[3];
@@ -233,7 +233,7 @@ public static class Rpf9Drawable
                 m.Positions[3 * v + 2] = (float)raw[ax[2]];
             }
         }
-        else { Bad("vertex block magic " + magic.ToString("x")); return null; }
+        else { Bad($"vertex block magic {magic:x}"); return null; }
         m.VertexCount = nv;
 
         byte[] w2 = null, j2 = null;   // slots 7 / 9: second set of 4 weights / blend indices
@@ -241,7 +241,7 @@ public static class Rpf9Drawable
         {
             int slot = s[0], o = s[1], fm = s[2];
             int es = fm == 0 ? 1 : (fm >> 5) * 4;     // format 0: one byte per vertex (vehicle blend index)
-            if (es == 0) Bad("vertex format " + fm.ToString("x2"));
+            if (es == 0) Bad($"vertex format {fm:x2}");
             if ((long)o + (long)es * nv > len) Bad("stream past block end");
             int p = b0 + o;
             int uvi = Array.IndexOf(UV_SLOTS, slot);
@@ -409,7 +409,7 @@ public static class Rpf9Drawable
         long nwords = ms / 4;
         uint U(long wi) => BitConverter.ToUInt32(g, (int)(b0 + 4 * wi));
         uint h = U(0);
-        if ((h >> 31) != 1) Bad("meshlet block magic " + h.ToString("x"));
+        if ((h >> 31) != 1) Bad($"meshlet block magic {h:x}");
         int nm = (int)(h & 0xffff);
         long ntri = U(1), nvl = U(2);
         long triw = 3 + 4L * nm;
@@ -437,7 +437,7 @@ public static class Rpf9Drawable
                     long li = vo + loc;
                     if (li >= nvl) Bad("vertex list index");
                     int vi = BitConverter.ToUInt16(g, (int)(vlb + 2 * li));
-                    if (vi >= nv) Bad("vertex index " + vi + " >= " + nv);
+                    if (vi >= nv) Bad($"vertex index {vi} >= {nv}");
                     idx.Add(vi);
                 }
             }
@@ -457,7 +457,8 @@ public static class Rpf9Drawable
         public int Shader, Slot;
         public uint Hash;
         public ulong Key;
-        public override string ToString() => Shader + "/" + Slot + " " + Hash.ToString("x8") + (Key != 0 ? " key " + Key.ToString("x16") : "");
+        public override string ToString() =>
+            $"{Shader}/{Slot} {Hash:x8}{(Key != 0 ? $" key {Key:x16}" : "")}";
     }
 
     /// <summary>Debug: when set, TexRefs reports every texture slot of every shader (pointer, flags, property tags).</summary>
@@ -483,7 +484,7 @@ public static class Rpf9Drawable
                 if (pp >= 0 && f != 0x10)
                 {
                     l2 += " ->";
-                    for (int i = 0; i < 0x60 && pp + i + 4 <= r.C.Length; i += 4) l2 += " " + r.U32(pp + i).ToString("x8");
+                    for (int i = 0; i < 0x60 && pp + i + 4 <= r.C.Length; i += 4) l2 += $" {r.U32(pp + i):x8}";
                 }
                 SlotDebug(l2);
             }
@@ -575,7 +576,7 @@ public static class Rpf9Drawable
         var sh = new ShaderFX
         {
             Name = new MetaHash(h),
-            FileName = new MetaHash(nm != null ? JenkHash.GenHash(nm + ".sps") : 0),
+            FileName = new MetaHash(nm != null ? JenkHash.GenHash($"{nm}.sps") : 0),
             RenderBucket = 0,
         };
         sh.ParametersList = new ShaderParametersBlock
@@ -590,10 +591,9 @@ public static class Rpf9Drawable
     // ------------------------------------------------------------------ skeleton
 
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Skeleton, Dictionary<uint, ushort>> boneHashes =
-        new System.Runtime.CompilerServices.ConditionalWeakTable<Skeleton, Dictionary<uint, ushort>>();
+        new();
     // per bone: joaat of the rig bone a part's root bone hangs from (bone +0x2c)
-    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Skeleton, uint[]> attachHashes =
-        new System.Runtime.CompilerServices.ConditionalWeakTable<Skeleton, uint[]>();
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Skeleton, uint[]> attachHashes = new();
 
     /// <summary>
     /// Skeleton at drawable +0x18 as a CodeWalker Skeleton, or null. Bone.Tag = bone index (RPF9 animations
@@ -718,7 +718,7 @@ public static class Rpf9Drawable
             }
             return best;
         }
-        Bone Copy(Bone b, int idx, int parent) => new Bone
+        Bone Copy(Bone b, int idx, int parent) => new()
         {
             Rotation = b.Rotation, Translation = b.Translation, Scale = b.Scale,
             AnimRotation = b.Rotation, AnimTranslation = b.Translation, AnimScale = b.Scale,
@@ -788,7 +788,7 @@ public static class Rpf9Drawable
     const int STRIDE = 52; // VertexType.DefaultEx: pos f3, normal f3, colour u32, uv0 f2, tangent f4
     const int STRIDE_SKIN = 60; // VertexType.PBBNCTX: pos f3, weights u32, indices u32, normal f3, colour u32, uv0 f2, tangent f4
 
-    static VertexDeclaration DeclDefaultEx() => new VertexDeclaration
+    static VertexDeclaration DeclDefaultEx() => new()
     {
         Flags = (uint)VertexType.DefaultEx,
         Stride = STRIDE,
@@ -796,7 +796,7 @@ public static class Rpf9Drawable
         Types = VertexDeclarationTypes.GTAV1,
     };
 
-    static VertexDeclaration DeclSkin() => new VertexDeclaration
+    static VertexDeclaration DeclSkin() => new()
     {
         Flags = (uint)VertexType.PBBNCTX,
         Stride = STRIDE_SKIN,
@@ -808,7 +808,7 @@ public static class Rpf9Drawable
     const int STRIDE_UV2 = 60; // VertexType.PNCTTX: pos f3, normal f3, colour u32, uv0 f2, uv1 f2, tangent f4
     const int STRIDE_SKIN_UV2 = 68; // VertexType.PBBNCTTX: pos f3, weights u32, indices u32, normal f3, colour u32, uv0 f2, uv1 f2, tangent f4
 
-    static VertexDeclaration DeclUv2() => new VertexDeclaration
+    static VertexDeclaration DeclUv2() => new()
     {
         Flags = (uint)VertexType.PNCTTX,
         Stride = STRIDE_UV2,
@@ -816,7 +816,7 @@ public static class Rpf9Drawable
         Types = VertexDeclarationTypes.GTAV1,
     };
 
-    static VertexDeclaration DeclSkinUv2() => new VertexDeclaration
+    static VertexDeclaration DeclSkinUv2() => new()
     {
         Flags = (uint)VertexType.PBBNCTTX,
         Stride = STRIDE_SKIN_UV2,
@@ -1156,9 +1156,9 @@ public static class Rpf9Drawable
                 it.Drawable = Build(r, it, rig);
                 outl.Add(it);
             }
-            catch (BadDataException ex) { notes?.Add((it.Name ?? "drawable") + ": " + ex.Message); }
-            catch (ArgumentException ex) { notes?.Add((it.Name ?? "drawable") + ": " + ex.Message); }
-            catch (IndexOutOfRangeException ex) { notes?.Add((it.Name ?? "drawable") + ": " + ex.Message); }
+            catch (BadDataException ex) { notes?.Add($"{(it.Name ?? "drawable")}: {ex.Message}"); }
+            catch (ArgumentException ex) { notes?.Add($"{(it.Name ?? "drawable")}: {ex.Message}"); }
+            catch (IndexOutOfRangeException ex) { notes?.Add($"{(it.Name ?? "drawable")}: {ex.Message}"); }
         }
         return outl;
     }
@@ -1216,11 +1216,11 @@ public static class Rpf9Drawable
             {
                 var r = Split(p.Data, p.VirtualSize);
                 var it = FindDrawables(r).FirstOrDefault();
-                if (it == null) { notes?.Add(p.Name + ": no drawable"); continue; }
+                if (it == null) { notes?.Add($"{p.Name}: no drawable"); continue; }
                 loaded.Add(new LoadedPart { P = p, R = r, It = it, Own = ReadSkeleton(r, it.Root) });
             }
             catch (Exception ex) when (ex is BadDataException || ex is ArgumentException || ex is IndexOutOfRangeException)
-            { notes?.Add(p.Name + ": " + ex.Message); }
+            { notes?.Add($"{p.Name}: {ex.Message}"); }
         }
         // one skeleton for all parts
         var comb = rig;
@@ -1248,7 +1248,7 @@ public static class Rpf9Drawable
             if (miss.Count > 0)
             {
                 IList<Skeleton> donors = null;
-                try { donors = findDonors(miss); } catch (Exception ex) { notes?.Add("bone search: " + ex.Message); }
+                try { donors = findDonors(miss); } catch (Exception ex) { notes?.Add($"bone search: {ex.Message}"); }
                 if (donors != null)
                     foreach (var dsk in donors)
                     {
@@ -1267,7 +1267,7 @@ public static class Rpf9Drawable
                 built.Add(l);
             }
             catch (Exception ex) when (ex is BadDataException || ex is ArgumentException || ex is IndexOutOfRangeException)
-            { notes?.Add(l.P.Name + ": " + ex.Message); }
+            { notes?.Add($"{l.P.Name}: {ex.Message}"); }
         }
         if (built.Count == 0) return null;
 
@@ -1308,7 +1308,7 @@ public static class Rpf9Drawable
             res.Triangles += l.It.Triangles;
             res.MaxJoint = Math.Max(res.MaxJoint, l.It.MaxJoint);
             missing += l.It.MissingBones;
-            if (l.It.MissingBones > 0) notes?.Add(l.P.Name + ": " + l.It.MissingBones + " bones not in the skeleton");
+            if (l.It.MissingBones > 0) notes?.Add($"{l.P.Name}: {l.It.MissingBones} bones not in the skeleton");
         }
         res.MissingBones = missing;
         var sa = shaders.ToArray();
@@ -1372,7 +1372,8 @@ public static class Rpf9Drawable
         int merged = 0;
         foreach (var p in parts)
         {
-            if (!hmap.TryGetValue(p.Bone, out var bi) || bi >= skel.Bones.Items.Length) { notes?.Add(p.Name + ": bone " + p.Bone.ToString("X8") + " not in the skeleton"); continue; }
+            if (!hmap.TryGetValue(p.Bone, out var bi) || bi >= skel.Bones.Items.Length) { notes?.Add(
+                $"{p.Name}: bone {p.Bone:X8} not in the skeleton"); continue; }
             var bone = skel.Bones.Items[bi];
             var m4 = p.Local * bone.AbsTransform;
             bool flip = m4.GetDeterminant() < 0;
@@ -1408,11 +1409,11 @@ public static class Rpf9Drawable
             {
                 var r = Split(p.Data, p.VirtualSize);
                 it = FindDrawables(r).FirstOrDefault();
-                if (it == null) { notes?.Add(p.Name + ": no drawable"); continue; }
+                if (it == null) { notes?.Add($"{p.Name}: no drawable"); continue; }
                 it.Drawable = Build(r, it, skel, true, Prep);
             }
             catch (Exception ex) when (ex is BadDataException || ex is ArgumentException || ex is IndexOutOfRangeException)
-            { notes?.Add(p.Name + ": " + ex.Message); continue; }
+            { notes?.Add($"{p.Name}: {ex.Message}"); continue; }
             var d = it.Drawable;
             int off = shaders.Count;
             shaders.AddRange(d.ShaderGroup.Shaders.DataItems);
@@ -1494,7 +1495,7 @@ public static class Rpf9Drawable
                             }
                 res.Add(string.Format("{0}\t{1}\t{2}\t{3:R}", it.Name, nv, nt, Math.Round(sum, 2)));
             }
-            catch (Exception ex) { res.Add(it.Name + "\tBAD\t" + ex.Message); }
+            catch (Exception ex) { res.Add($"{it.Name}\tBAD\t{ex.Message}"); }
         }
         return res;
     }

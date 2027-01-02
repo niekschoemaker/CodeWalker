@@ -350,7 +350,7 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return "(Size: " + FloatUtil.GetVector3String(AABBSize) + ")";
+        return $"(Size: {FloatUtil.GetVector3String(AABBSize)})";
     }
 }
 
@@ -499,7 +499,7 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return "(Count: " + Count.ToString() + ")";
+        return $"(Count: {Count})";
     }
 }
 
@@ -646,7 +646,7 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return "(" + ItemCount.ToString() + " total items, " + ListPartsCount.ToString() + " parts)";
+        return $"({ItemCount} total items, {ListPartsCount} parts)";
     }
 }
 
@@ -701,7 +701,7 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return "(" + Count.ToString() + " items)";
+        return $"({Count} items)";
     }
 }
 
@@ -738,7 +738,7 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return X.ToString() + ", " + Y.ToString() + ", " + Z.ToString();
+        return $"{X}, {Y}, {Z}";
     }
 }
 
@@ -783,7 +783,7 @@ namespace CodeWalker.GameFiles;
     public override string ToString()
     {
         return //Poly1.Bin + " | " + Poly2.Bin + " | " + 
-            _Poly1.ToString() + " | " + _Poly2.ToString();
+            $"{_Poly1} | {_Poly2}";
     }
 }
 
@@ -807,7 +807,7 @@ namespace CodeWalker.GameFiles;
     public override string ToString()
     {
         string pid = (PolyID == 0x3FFF) ? "-" : PolyID.ToString();
-        return AreaIDInd.ToString() + ", " + pid + ", " + Unk2.ToString() + ", " + Unk3.ToString();
+        return $"{AreaIDInd}, {pid}, {Unk2}, {Unk3}";
     }
 }
 
@@ -855,17 +855,7 @@ namespace CodeWalker.GameFiles;
     public override string ToString()
     {
         return
-            PolyFlags0.ToString() + ", " +
-            //IndexFlags.ToString() + ", " + 
-            IndexCount.ToString() + ", " + //IndexUnk.ToString() + ", " +
-            IndexID.ToString() + ", " + AreaID.ToString() + ", " +
-            CellAABB.ToString() + ", " +
-            //PolyFlags1.ToString() + ", " + 
-            //PolyFlags2.ToString() + ", " + 
-            //PartFlags.ToString() + ", " + //PartUnk1.ToString() + ", " + 
-            PartID.ToString() + ", " + 
-            PortalLinkCount.ToString() + ", " +
-            PortalLinkID.ToString();
+            $"{PolyFlags0}, {IndexCount}, {IndexID}, {AreaID}, {CellAABB}, {PartID}, {PortalLinkCount}, {PortalLinkID}";
     }
 }
 
@@ -1058,7 +1048,7 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return "(Polys: " + PolyIDsCount.ToString() + ", PointsCount: " + PointsCount.ToString() + ", PointsStartID: " + PointsStartID.ToString() + ")";
+        return $"(Polys: {PolyIDsCount}, PointsCount: {PointsCount}, PointsStartID: {PointsStartID})";
     }
 }
 
@@ -1089,7 +1079,7 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return Type.ToString() + ": " + Angle.ToString() + ", " + Position.ToString();
+        return $"{Type}: {Angle}, {Position}";
     }
 
 
@@ -1116,11 +1106,8 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return AreaIDFrom.ToString() + ", " + AreaIDTo.ToString() + ", " + AreaUnk.ToString() + ", " +
-               PolyIDFrom1.ToString() + ", " + PolyIDFrom2.ToString() + ", " +
-               PolyIDTo1.ToString() + ", " + PolyIDTo2.ToString() + ", " +
-               Type.ToString() + ", " + Angle.ToString() + ", " + FlagsUnk.ToString() + ", " +
-               "(" + PositionFrom.ToString() + " | " + PositionTo.ToString() + ")";
+        return
+            $"{AreaIDFrom}, {AreaIDTo}, {AreaUnk}, {PolyIDFrom1}, {PolyIDFrom2}, {PolyIDTo1}, {PolyIDTo2}, {Type}, {Angle}, {FlagsUnk}, ({PositionFrom} | {PositionTo})";
     }
 }
 

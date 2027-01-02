@@ -30,7 +30,7 @@ namespace CodeWalker.Project.Panels
 
         private void UpdateFormTitle()
         {
-            Text = "Nav Poly " + YnvPoly.Index.ToString();
+            Text = $"Nav Poly {YnvPoly.Index}";
         }
 
 

@@ -34,7 +34,7 @@ var json = new JsonSerializerOptions { WriteIndented = true };
 switch (mode)
 {
     case "startup-once":
-        Console.WriteLine("RESULT " + JsonSerializer.Serialize(StartupBenchmark.RunOnce(TestSettings.Current)));
+        Console.WriteLine($"RESULT {JsonSerializer.Serialize(StartupBenchmark.RunOnce(TestSettings.Current))}");
         return 0;
 
     case "startup":

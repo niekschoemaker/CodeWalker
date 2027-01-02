@@ -32,9 +32,9 @@ public class Rpf9Pso
     int psinBase;
     uint root;
     Block[] blocks;
-    readonly Dictionary<uint, StructInfo> structs = new Dictionary<uint, StructInfo>();
-    readonly Dictionary<uint, Dictionary<int, uint>> enums = new Dictionary<uint, Dictionary<int, uint>>();
-    readonly StringBuilder sb = new StringBuilder();
+    readonly Dictionary<uint, StructInfo> structs = new();
+    readonly Dictionary<uint, Dictionary<int, uint>> enums = new();
+    readonly StringBuilder sb = new();
     int depth;
 
     Rpf9Pso(byte[] data) { b = data; }
@@ -152,7 +152,7 @@ public class Rpf9Pso
 
     // ---------------------------------------------------------------- names
 
-    static string Nm(uint h) => Rpf9Strings.Get(h) ?? "hash_" + h.ToString("X8");
+    static string Nm(uint h) => Rpf9Strings.Get(h) ?? $"hash_{h:X8}";
     static string HashText(uint h) => h == 0 ? "" : Nm(h);
     static string Esc(string s) => (s ?? "").Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;").Replace("\"", "&quot;");
     static string F(float f) => FloatUtil.ToString(f);
@@ -162,7 +162,7 @@ public class Rpf9Pso
     string Document()
     {
         sb.Append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
-        var bl = GetBlock((int)root) ?? throw new InvalidDataException("PSO: root block " + root + " missing");
+        var bl = GetBlock((int)root) ?? throw new InvalidDataException($"PSO: root block {root} missing");
         Node(bl.Name, psinBase + bl.Offset, Nm(bl.Name), "");
         return sb.ToString();
     }
@@ -217,7 +217,7 @@ public class Rpf9Pso
                 {
                     ulong h = U64(o);
                     if (h == 0) return "";
-                    return Rpf9Strings.Get((uint)(h >> 32)) ?? Rpf9Strings.Get((uint)h) ?? "0x" + h.ToString("X16");
+                    return Rpf9Strings.Get((uint)(h >> 32)) ?? Rpf9Strings.Get((uint)h) ?? $"0x{h:X16}";
                 }
         }
         throw new InvalidDataException($"PSO: string subtype {e.Sub}");
@@ -234,7 +234,7 @@ public class Rpf9Pso
             case 0x03: Val(tag, S16(o).ToString(c)); break;
             case 0x04: Val(tag, U16(o).ToString(c)); break;
             case 0x05: Val(tag, S32(o).ToString(c)); break;
-            case 0x06: Val(tag, e.Sub == 1 ? "0x" + U32(o).ToString("X8") : S32(o).ToString(c)); break;
+            case 0x06: Val(tag, e.Sub == 1 ? $"0x{U32(o):X8}" : S32(o).ToString(c)); break;
             case 0x07: Val(tag, F(F32(o))); break;
             case 0x08: Pad(); sb.Append('<').Append(tag).Append(" x=\"").Append(F(F32(o))).Append("\" y=\"").Append(F(F32(o + 4))).Append("\" />\n"); break;
             case 0x09:
@@ -254,7 +254,7 @@ public class Rpf9Pso
                 {
                     int p = Ptr(o, out uint bn);
                     if (p < 0) Empty(tag);
-                    else Node(structs.ContainsKey(bn) ? bn : e.Ref, p, tag, " type=\"" + Esc(Nm(bn)) + "\"");
+                    else Node(structs.ContainsKey(bn) ? bn : e.Ref, p, tag, $" type=\"{Esc(Nm(bn))}\"");
                 }
                 else throw new InvalidDataException($"PSO: struct subtype {e.Sub}");
                 break;
@@ -295,7 +295,8 @@ public class Rpf9Pso
         {
             case 0x0C:
                 if (a.Sub == 3 || a.Sub == 4) return 8;
-                return structs.TryGetValue(a.Ref, out var s) ? s.Length : throw new InvalidDataException("PSO: array item struct " + Nm(a.Ref) + " missing");
+                return structs.TryGetValue(a.Ref, out var s) ? s.Length : throw new InvalidDataException(
+                    $"PSO: array item struct {Nm(a.Ref)} missing");
             case 0x0B:
                 switch (a.Sub) { case 0: return (int)(a.Ref >> 16); case 1: case 2: case 14: return 8; case 3: return 16; case 7: case 8: case 10: return 4; }
                 break;
@@ -356,7 +357,7 @@ public class Rpf9Pso
                     case 0x03: sb.Append(S16(q).ToString(c)); break;
                     case 0x04: sb.Append(U16(q).ToString(c)); break;
                     case 0x05: sb.Append(S32(q).ToString(c)); break;
-                    case 0x06: sb.Append(a.Sub == 1 ? "0x" + U32(q).ToString("X8") : U32(q).ToString(c)); break;
+                    case 0x06: sb.Append(a.Sub == 1 ? $"0x{U32(q):X8}" : U32(q).ToString(c)); break;
                     case 0x07: sb.Append(F(F32(q))); break;
                 }
             }
@@ -380,7 +381,7 @@ public class Rpf9Pso
         int before = sb.Length;
         Field(st, ie, valAt, "Item");
         int at = sb.ToString(before, sb.Length - before).IndexOf("<Item", StringComparison.Ordinal);
-        if (at >= 0) sb.Insert(before + at + 5, " key=\"" + Esc(k) + "\"");
+        if (at >= 0) sb.Insert(before + at + 5, $" key=\"{Esc(k)}\"");
     }
 
     /// <summary>
@@ -395,13 +396,15 @@ public class Rpf9Pso
         uint slotName = 0;
         int p = cnt > 0 ? Ptr(o + 8, out slotName) : -1;
         if (p < 0) { Empty(tag); return; }
-        if (!structs.TryGetValue(slotName, out var slot)) throw new InvalidDataException("PSO: hash map slot struct " + Nm(slotName) + " missing");
+        if (!structs.TryGetValue(slotName, out var slot)) throw new InvalidDataException(
+            $"PSO: hash map slot struct {Nm(slotName)} missing");
         var se = slot.Entries.Where(x => x.Name != ARRAYINFO).OrderBy(x => x.Off).ToArray();
         int ki = (int)(e.Ref >> 16), vi = (int)(e.Ref & 0xFFFF);
         if (se.Length < 2 || ki >= st.Entries.Length || vi >= st.Entries.Length)
-            throw new InvalidDataException("PSO: hash map " + Nm(e.Name) + " has no key/value layout");
+            throw new InvalidDataException($"PSO: hash map {Nm(e.Name)} has no key/value layout");
         int gsz = 16 + 16 * slot.Length;
-        if (groups <= 0 || p + (long)groups * gsz > b.Length) throw new InvalidDataException("PSO: hash map " + Nm(e.Name) + " runs past the end");
+        if (groups <= 0 || p + (long)groups * gsz > b.Length) throw new InvalidDataException(
+            $"PSO: hash map {Nm(e.Name)} runs past the end");
         var full = new List<int>();
         for (int g = 0; g < groups; g++)
             for (int i = 0; i < 16; i++)
@@ -423,9 +426,11 @@ public class Rpf9Pso
         uint pairName = 0;
         int p = cnt > 0 ? Ptr(o + 8, out pairName) : -1;
         if (p < 0) { Empty(tag); return; }
-        if (!structs.TryGetValue(pairName, out var pair)) throw new InvalidDataException("PSO: map pair struct " + Nm(pairName) + " missing");
+        if (!structs.TryGetValue(pairName, out var pair)) throw new InvalidDataException(
+            $"PSO: map pair struct {Nm(pairName)} missing");
         var ents = pair.Entries.Where(x => x.Name != ARRAYINFO).OrderBy(x => x.Off).ToArray();
-        if (ents.Length < 2) throw new InvalidDataException("PSO: map pair struct " + Nm(pairName) + " has " + ents.Length + " fields");
+        if (ents.Length < 2) throw new InvalidDataException(
+            $"PSO: map pair struct {Nm(pairName)} has {ents.Length} fields");
         Entry ke = ents[0], ie = ents[1];
         Pad(); sb.Append('<').Append(tag).Append(">\n");
         depth++;

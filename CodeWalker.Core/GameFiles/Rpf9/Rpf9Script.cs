@@ -58,11 +58,11 @@ public class Rpf9Script
             {156,"JMP"},{157,"JMP_S"},{158,"SWITCH"},{370,"LOAD_BUILTIN"},{377,"ZERO_FIELD"},{380,"CONST_DATA"},
             {408,"LOAD_FIELD_64_W"},{429,"GLOBAL_IMP_W?"},{451,"GLOBAL_IMP?"},{505,"RESUME"},
         };
-        for (int i = 2; i < 7; i++) n[i] = "LOAD_ARG_" + (i - 2);
-        for (int i = 13; i < 20; i++) n[i] = "LOAD_LOCAL_" + (i - 13);
-        for (int i = 24; i < 31; i++) n[i] = "STORE_LOCAL_" + (i - 24);
-        for (int i = 33; i < 43; i++) n[i] = "PUSH_" + (i - 33);
-        for (int i = 159; i < 197; i++) n[i] = "BR_" + i;     // conditional branches; conditions not mapped
+        for (int i = 2; i < 7; i++) n[i] = $"LOAD_ARG_{(i - 2)}";
+        for (int i = 13; i < 20; i++) n[i] = $"LOAD_LOCAL_{(i - 13)}";
+        for (int i = 24; i < 31; i++) n[i] = $"STORE_LOCAL_{(i - 24)}";
+        for (int i = 33; i < 43; i++) n[i] = $"PUSH_{(i - 33)}";
+        for (int i = 159; i < 197; i++) n[i] = $"BR_{i}";     // conditional branches; conditions not mapped
         return n;
     }
     static bool IsEnter(int op) => op == 131 || op == 132 || op == 398;
@@ -76,7 +76,7 @@ public class Rpf9Script
     public ushort Version;
     public long TypesOff, CodeOff, BlobOff;
     public ulong NativeBase;
-    public List<Import> Imports = new List<Import>();
+    public List<Import> Imports = new();
 
     uint U32(long o) => BitConverter.ToUInt32(d, (int)o);
     long Ptr(long o) { ulong v = BitConverter.ToUInt64(d, (int)o); return v >= 0x50000000 ? (long)(v - 0x50000000) : -1; }
@@ -151,22 +151,23 @@ public class Rpf9Script
         return s;
     }
 
-    static string Num(long x) => (ulong)x > 9 ? "0x" + ((ulong)x).ToString("x") : x.ToString();   // operands are unsigned
+    static string Num(long x) => (ulong)x > 9 ? $"0x{((ulong)x):x}" : x.ToString();   // operands are unsigned
 
     string Fmt(Ins i, Dictionary<uint, string> names, out string mn)
     {
         var v = i.V; int op = i.Op, pc = i.Pc;
-        mn = NAMES.TryGetValue(op, out var m) ? m : "op_" + op.ToString("000");
+        mn = NAMES.TryGetValue(op, out var m) ? m : $"op_{op:000}";
         if (op == 133 || op == 134)
         {
             long imp = v[0], off = v[1];
             if (imp == 0) return $"func_{off:x6}";
-            string nm = imp < Imports.Count && names.TryGetValue(Imports[(int)imp].Name, out var s) ? s : "imp" + imp;
+            string nm = imp < Imports.Count && names.TryGetValue(Imports[(int)imp].Name, out var s) ? s : $"imp{imp}";
             return $"{nm}:{off:x6}";
         }
         if (IsBranch(op)) return $"loc_{pc + 2 + v[0]:x6}";
         if (op == 158)
-            return "[" + string.Join(", ", SwitchTable(v[0], v[1]).Select(t => $"loc_{pc + 2 + t:x6}")) + $"] default loc_{pc + 2 + 8:x6}";
+            return
+                $"[{string.Join(", ", SwitchTable(v[0], v[1]).Select(t => $"loc_{pc + 2 + t:x6}"))}] default loc_{pc + 2 + 8:x6}";
         if (op == 139) return $"sub_{NativeBase + (ulong)v[0]:X} argc={v[1]} retc={v[2]}";
         if (op == 131) return $"args={v[0] >> 4} zeroed={v[0] & 15}";
         if (op == 132) return $"args={v[0] >> 4} zeroed={v[0] & 15} align={1L << (int)v[1]}";
@@ -218,18 +219,19 @@ public class Rpf9Script
                 int k = (int)(BitConverter.ToUInt64(data, (int)(s.TypesOff + 0x88 * i + 8)) & 7);
                 kinds[k] = kinds.TryGetValue(k, out var c) ? c + 1 : 1;
             }
-            sb.AppendLine($"  types: {s.TypesN} records of 0x88 (by tag kind: {string.Join(", ", kinds.Select(kv => kv.Key + ": " + kv.Value))})");
+            sb.AppendLine($"  types: {s.TypesN} records of 0x88 (by tag kind: {string.Join(", ", kinds.Select(kv => $"{kv.Key}: {kv.Value}"))})");
         }
 
         List<Ins> ins;
         try { ins = s.Decode(); }
-        catch (Exception ex) { sb.AppendLine("  disassembly failed: " + ex.Message); return sb.ToString(); }
+        catch (Exception ex) { sb.AppendLine($"  disassembly failed: {ex.Message}"); return sb.ToString(); }
         var starts = s.FunctionStarts(ins);
         var natives = new SortedSet<ulong>();
         int unnamed = 0;
         foreach (var i in ins) { if (i.Op == 139) natives.Add(s.NativeBase + (ulong)i.V[0]); if (!NAMES.ContainsKey(i.Op)) unnamed++; }
         sb.AppendLine($"  instructions {ins.Count} ({unnamed} with unnamed opcodes), functions {starts.Count}, distinct natives {natives.Count}");
-        sb.AppendLine("  native targets (exe VAs): " + string.Join(" ", natives.Take(200).Select(a => "sub_" + a.ToString("X"))) + (natives.Count > 200 ? " ..." : ""));
+        sb.AppendLine(
+            $"  native targets (exe VAs): {string.Join(" ", natives.Take(200).Select(a => $"sub_{a:X}"))}{(natives.Count > 200 ? " ..." : "")}");
         sb.AppendLine();
         sb.AppendLine("Disassembly (conditional branches print as BR_<op>; their conditions are not mapped yet)");
 
@@ -285,7 +287,8 @@ public static class Rpf9Zdatb
                 {
                     long s = o + hsz + k * slotsz;
                     if (s + 16 > d.Length) break;
-                    sb.AppendLine($"      slot {k,2} @0x{s:x5} " + BitConverter.ToString(d, (int)s, 16).Replace('-', ' ').ToLowerInvariant());
+                    sb.AppendLine(
+                        $"      slot {k,2} @0x{s:x5} {BitConverter.ToString(d, (int)s, 16).Replace('-', ' ').ToLowerInvariant()}");
                 }
             if (recsz >= 8)
                 for (int k = 0; k < nrec; k++)

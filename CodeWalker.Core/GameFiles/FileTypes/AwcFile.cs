@@ -99,7 +99,7 @@ public sealed class AwcFile : PackedFile
         return MemoryMarshal.Cast<byte, uint>(data);
     }
 
-    public static void Decrypt_RSXXTEA(Span<byte> data) => Decrypt_RSXXTEA(data, GTA5Keys.PC_AWC_KEY);
+    public static void Decrypt_RSXXTEA(Span<byte> data) => Decrypt_RSXXTEA(data, GTA5Keys.PcAwcKey);
 
     public static void Decrypt_RSXXTEA(Span<byte> data, ReadOnlySpan<uint> key)
     {
@@ -121,7 +121,7 @@ public sealed class AwcFile : PackedFile
         } while (sum != 0);
     }
 
-    public static void Encrypt_RSXXTEA(Span<byte> data) => Encrypt_RSXXTEA(data, GTA5Keys.PC_AWC_KEY);
+    public static void Encrypt_RSXXTEA(Span<byte> data) => Encrypt_RSXXTEA(data, GTA5Keys.PcAwcKey);
 
     public static void Encrypt_RSXXTEA(Span<byte> data, ReadOnlySpan<uint> key)
     {
@@ -182,7 +182,7 @@ public sealed class AwcFile : PackedFile
         switch (Magic)
         {
             default:
-                ErrorMessage = "Unexpected Magic 0x" + Magic.ToString("X");
+                ErrorMessage = $"Unexpected Magic 0x{Magic:X}";
                 return;
             case 0x54414441:
                 endianess = Endianess.LittleEndian;
@@ -1045,7 +1045,7 @@ public sealed class AwcStream
             var str = JenkIndex.TryGetString(ha);
             if (!string.IsNullOrEmpty(str)) CachedName = str;
             else if (MetaNames.TryGetString(ha, out str)) CachedName = str;
-            else CachedName = "0x" + Hash.Hex;
+            else CachedName = $"0x{Hash.Hex}";
             return CachedName;
         }
     }
@@ -1082,7 +1082,7 @@ public sealed class AwcStream
                     break;
             }
 
-            return codec + (hz > 0 ? ", " + hz + " Hz" : "");
+            return codec + (hz > 0 ? $", {hz} Hz" : "");
         }
     }
 
@@ -1572,20 +1572,20 @@ public sealed class AwcStream
 
     public override string ToString()
     {
-        var hash = "0x" + (StreamInfo?.Id.ToString("X") ?? "0").PadLeft(8, '0') + ": ";
+        var hash = $"0x{(StreamInfo?.Id.ToString("X") ?? "0").PadLeft(8, '0')}: ";
         if (FormatChunk != null)
         {
-            return hash + FormatChunk?.ToString() ?? "AwcAudio";
+            return hash + FormatChunk ?? "AwcAudio";
         }
         if (StreamFormat != null)
         {
-            return hash + StreamFormat?.ToString() ?? "AwcAudio";
+            return hash + StreamFormat ?? "AwcAudio";
         }
         if (MidiChunk != null)
         {
-            return hash + MidiChunk.ToString(); 
+            return hash + MidiChunk; 
         }
-        return hash + "Unknown";
+        return $"{hash}Unknown";
     }
 
 
@@ -1864,7 +1864,7 @@ public enum AwcChunkType : byte
 
     public override string ToString()
     {
-        return "data: " + (Data?.Length ?? 0).ToString() + " bytes";
+        return $"data: {(Data?.Length ?? 0)} bytes";
     }
 }
 
@@ -2170,7 +2170,7 @@ public sealed class AwcStreamFormat
 
     public override string ToString()
     {
-        return "animation: " + (ClipDict?.ClipsMapEntries ?? 0).ToString() + " entries";
+        return $"animation: {(ClipDict?.ClipsMapEntries ?? 0)} entries";
     }
 }
 
@@ -2226,7 +2226,7 @@ public sealed class AwcStreamFormat
             if (sb.Length > 0) sb.Append(' ');
             sb.Append(Data[i].ToString());
         }
-        return "peak: " + sb.ToString();
+        return $"peak: {sb}";
     }
 }
 
@@ -2501,7 +2501,7 @@ public sealed class AwcStreamFormat
 
     public override string ToString()
     {
-        return "granulargrains: " + (GranularGrains?.Length ?? 0).ToString() + " items";
+        return $"granulargrains: {(GranularGrains?.Length ?? 0)} items";
     }
 }
 
@@ -2585,7 +2585,7 @@ public sealed class AwcStreamFormat
 
         public override string ToString()
         {
-            return Identifier.ToString() + ": " + UnkUint1.ToString() + ": " + GrainCount.ToString() + " items";
+            return $"{Identifier}: {UnkUint1}: {GrainCount} items";
         }
 
     }
@@ -2631,7 +2631,7 @@ public sealed class AwcStreamFormat
 
     public override string ToString()
     {
-        return "granularloops: " + (GranularLoops?.Length ?? 0).ToString() + " items";
+        return $"granularloops: {(GranularLoops?.Length ?? 0)} items";
     }
 }
 
@@ -2794,7 +2794,7 @@ public sealed class AwcStreamFormat
 
     public override string ToString()
     {
-        return "markers: " + (Markers?.Length ?? 0).ToString() + " markers";
+        return $"markers: {(Markers?.Length ?? 0)} markers";
     }
 }
    
@@ -2827,7 +2827,7 @@ public sealed class AwcStreamFormat
 
     public override string ToString()
     {
-        return "mid: " + (Data?.Length??0).ToString() + " bytes";
+        return $"mid: {(Data?.Length ?? 0)} bytes";
     }
 }
 

@@ -86,7 +86,7 @@ namespace CodeWalker.Project.Panels
                 ScenarioYmtGridMinTextBox.Text = FloatUtil.GetVector2String(accg.Min);
                 ScenarioYmtGridMaxTextBox.Text = FloatUtil.GetVector2String(accg.Max);
                 ScenarioYmtGridScaleTextBox.Text = FloatUtil.GetVector2String(accg.Scale);
-                ScenarioYmtGridInfoLabel.Text = "Total grid points: " + (rgn?.Unk_3844724227?.Length ?? 0).ToString();
+                ScenarioYmtGridInfoLabel.Text = $"Total grid points: {(rgn?.Unk_3844724227?.Length ?? 0)}";
                 ScenarioYmtExtentsMinTextBox.Text = FloatUtil.GetVector3String(emin);
                 ScenarioYmtExtentsMaxTextBox.Text = FloatUtil.GetVector3String(emax);
                 ScenarioYmtFileLocationTextBox.Text = CurrentScenario.RpfFileEntry?.Path ?? "";

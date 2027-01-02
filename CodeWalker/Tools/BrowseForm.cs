@@ -23,10 +23,10 @@ namespace CodeWalker.Tools
         private volatile bool AbortOperation = false;
 
         private int TotalFileCount = 0;
-        private List<RpfFile> ScannedFiles = new List<RpfFile>();
-        private List<RpfFile> RootFiles = new List<RpfFile>();
+        private List<RpfFile> ScannedFiles = new();
+        private List<RpfFile> RootFiles = new();
 
-        private List<SearchResult> SearchResults = new List<SearchResult>();
+        private List<SearchResult> SearchResults = new();
         private RpfEntry SelectedEntry = null;
         private int SelectedOffset = -1;
         private int SelectedLength = 0;
@@ -99,7 +99,7 @@ namespace CodeWalker.Tools
             }
             if (!Directory.Exists(FolderTextBox.Text))
             {
-                MessageBox.Show("Folder doesn't exist: " + FolderTextBox.Text);
+                MessageBox.Show($"Folder doesn't exist: {FolderTextBox.Text}");
                 return;
             }
 
@@ -111,7 +111,7 @@ namespace CodeWalker.Tools
             MainTreeView.Nodes.Clear();
 
             string searchpath = FolderTextBox.Text;
-            string replpath = searchpath + "\\";
+            string replpath = $"{searchpath}\\";
 
             Task.Run(() =>
             {
@@ -137,7 +137,7 @@ namespace CodeWalker.Tools
 
                     RpfFile rf = new RpfFile(rpfpath, rpfpath.Replace(replpath, ""));
 
-                    UpdateStatus("Scanning " + rf.Name + "...");
+                    UpdateStatus($"Scanning {rf.Name}...");
 
                     rf.ScanStructure();
 
@@ -165,7 +165,7 @@ namespace CodeWalker.Tools
             {
                 if (InvokeRequired)
                 {
-                    Invoke(new Action(() => { UpdateStatus(text); }));
+                    Invoke(() => { UpdateStatus(text); });
                 }
                 else
                 {
@@ -185,7 +185,7 @@ namespace CodeWalker.Tools
             {
                 if (InvokeRequired)
                 {
-                    Invoke(new Action(() => { AddScannedFile(file, node, addToList); }));
+                    Invoke(() => { AddScannedFile(file, node, addToList); });
                 }
                 else
                 {
@@ -325,7 +325,7 @@ namespace CodeWalker.Tools
                 RpfDirectoryEntry rde = entry as RpfDirectoryEntry;
                 if (rde != null)
                 {
-                    FileInfoLabel.Text = rde.Path + " (Directory)";
+                    FileInfoLabel.Text = $"{rde.Path} (Directory)";
                     DataTextBox.Text = "[Please select a data file]";
                 }
                 else
@@ -349,7 +349,7 @@ namespace CodeWalker.Tools
             byte[] data = rfe.File.ExtractFile(rfe);
 
             int datalen = (data != null) ? data.Length : 0;
-            FileInfoLabel.Text = rfe.Path + " (" + typestr + " file)  -  " + TextUtil.GetBytesReadable(datalen);
+            FileInfoLabel.Text = $"{rfe.Path} ({typestr} file)  -  {TextUtil.GetBytesReadable(datalen)}";
 
 
             if (ShowLargeFileContentsCheckBox.Checked || (datalen < 524287)) //512K
@@ -506,7 +506,7 @@ namespace CodeWalker.Tools
             if (data == null)
             {
                 Cursor = Cursors.Default;
-                DataTextBox.Text = "[Error extracting file! " + rfe.File.LastError + "]";
+                DataTextBox.Text = $"[Error extracting file! {rfe.File.LastError}]";
                 return;
             }
 
@@ -557,7 +557,7 @@ namespace CodeWalker.Tools
 
                     if (i == selline) selstartc = finb.Length;
 
-                    finb.AppendLine(hexb.ToString() + "| " + texb.ToString());
+                    finb.AppendLine($"{hexb}| {texb}");
 
                     if (i == selline) selendc = finb.Length - 1;
                 }
@@ -673,11 +673,11 @@ namespace CodeWalker.Tools
                 }
 
                 SelTexturePictureBox.Image = bmp;
-                SelTextureDimensionsLabel.Text = w.ToString() + " x " + h.ToString();
+                SelTextureDimensionsLabel.Text = $"{w} x {h}";
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Error reading texture mip:\n" + ex.ToString());
+                MessageBox.Show($"Error reading texture mip:\n{ex}");
                 SelTexturePictureBox.Image = null;
             }
 
@@ -726,7 +726,7 @@ namespace CodeWalker.Tools
                         return;
                     }
 
-                    UpdateStatus(curfile.ToString() + "/" + totrpfs.ToString() + ": Testing " + file.FilePath + "...");
+                    UpdateStatus($"{curfile}/{totrpfs}: Testing {file.FilePath}...");
 
                     string errorstr = file.TestExtractAllFiles();
 
@@ -742,7 +742,7 @@ namespace CodeWalker.Tools
                 }
 
 
-                UpdateStatus("Test complete. " + errcount.ToString() + " problems encountered, " + totbytes.ToString() + " total bytes extracted.");
+                UpdateStatus($"Test complete. {errcount} problems encountered, {totbytes} total bytes extracted.");
                 InProgress = false;
             });
         }
@@ -752,7 +752,7 @@ namespace CodeWalker.Tools
             {
                 if (InvokeRequired)
                 {
-                    Invoke(new Action(() => { AddTestError(error); }));
+                    Invoke(() => { AddTestError(error); });
                 }
                 else
                 {
@@ -831,7 +831,7 @@ namespace CodeWalker.Tools
                         }
                         if (count >= max)
                         {
-                            MessageBox.Show("Search results limited to " + max.ToString() + " entries.");
+                            MessageBox.Show($"Search results limited to {max} entries.");
                             break;
                         }
                     }
@@ -902,7 +902,7 @@ namespace CodeWalker.Tools
 
                 if (data == null)
                 {
-                    MessageBox.Show("Error extracting file! " + rfe.File.LastError);
+                    MessageBox.Show($"Error extracting file! {rfe.File.LastError}");
                     return;
                 }
 
@@ -914,7 +914,7 @@ namespace CodeWalker.Tools
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("Error saving file! " + ex.ToString());
+                    MessageBox.Show($"Error saving file! {ex}");
                 }
 
             }
@@ -954,7 +954,7 @@ namespace CodeWalker.Tools
             {
                 if (InvokeRequired)
                 {
-                    Invoke(new Action(() => { AddSearchResult(result); }));
+                    Invoke(() => { AddSearchResult(result); });
                 }
                 else
                 {
@@ -1068,7 +1068,7 @@ namespace CodeWalker.Tools
                         var duration = DateTime.Now - starttime;
                         if (AbortOperation)
                         {
-                            UpdateStatus(duration.ToString(@"hh\:mm\:ss") + " - Search aborted.");
+                            UpdateStatus($"{duration:hh\\:mm\\:ss} - Search aborted.");
                             InProgress = false;
                             SearchComplete();
                             return;
@@ -1134,7 +1134,7 @@ namespace CodeWalker.Tools
                 }
 
                 var totdur = DateTime.Now - starttime;
-                UpdateStatus(totdur.ToString(@"hh\:mm\:ss") + " - Search complete. " + resultcount.ToString() + " results found.");
+                UpdateStatus($"{totdur:hh\\:mm\\:ss} - Search complete. {resultcount} results found.");
                 InProgress = false;
                 SearchComplete();
             });
@@ -1145,7 +1145,7 @@ namespace CodeWalker.Tools
             {
                 if (InvokeRequired)
                 {
-                    Invoke(new Action(() => { SearchComplete(); }));
+                    Invoke(() => { SearchComplete(); });
                 }
                 else
                 {
@@ -1178,13 +1178,13 @@ namespace CodeWalker.Tools
                 string fpath = SaveFileDialog.FileName;
 
                 StringBuilder sb = new StringBuilder();
-                sb.AppendLine("CodeWalker Search Results for \"" + SearchTextBox.Text + "\"");
+                sb.AppendLine($"CodeWalker Search Results for \"{SearchTextBox.Text}\"");
                 sb.AppendLine("[File path], [Byte offset]");
                 if (SearchResults != null)
                 {
                     foreach (var r in SearchResults)
                     {
-                        sb.AppendLine(r.FileEntry.Path + ", " + r.Offset.ToString());
+                        sb.AppendLine($"{r.FileEntry.Path}, {r.Offset}");
                     }
                 }
 

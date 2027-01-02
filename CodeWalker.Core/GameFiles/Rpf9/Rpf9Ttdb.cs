@@ -15,7 +15,7 @@ namespace CodeWalker.GameFiles;
 public class Rpf9Ttdb : IDisposable
 {
     // 64 KB tiles: AMD "display" micro tile (256 B) + alternating y/x bits; 4-byte found by brute force
-    public static readonly Dictionary<int, string> PAT64 = new Dictionary<int, string> { { 4, "xxyyxyyxyxyxyx" }, { 8, "xyxxyyxyxyxyx" }, { 16, "xyxyyxyxyxyx" } };
+    public static readonly Dictionary<int, string> PAT64 = new() { { 4, "xxyyxyyxyxyxyx" }, { 8, "xyxxyyxyxyxyx" }, { 16, "xyxyyxyxyxyx" } };
 
     public readonly string Path;
     FileStream fs;
@@ -24,9 +24,9 @@ public class Rpf9Ttdb : IDisposable
     readonly int[] pad;       // bytes at the chunk end that are not data
     readonly long[] page;     // first 4 KB virtual page of each chunk, + end
     readonly ulong[] q0, q1, hashes;
-    public readonly Dictionary<ulong, int> Index = new Dictionary<ulong, int>();
-    readonly Dictionary<int, byte[]> cache = new Dictionary<int, byte[]>();
-    readonly LinkedList<int> lru = new LinkedList<int>();
+    public readonly Dictionary<ulong, int> Index = new();
+    readonly Dictionary<int, byte[]> cache = new();
+    readonly LinkedList<int> lru = new();
 
     public Rpf9Ttdb(string path)
     {
@@ -136,10 +136,10 @@ public class Rpf9Ttdb : IDisposable
             int hr;
             try { hr = fn((ulong)c, hd.AddrOfPinnedObject(), (ulong)nbytes, hs.AddrOfPinnedObject()); }
             finally { hs.Free(); hd.Free(); }
-            if (hr != 0) throw new InvalidDataException("BCPack error " + hr.ToString("x8"));
+            if (hr != 0) throw new InvalidDataException($"BCPack error {hr:x8}");
         }
         else if (c == 0) d = ReadAt(off[i], csize);
-        else throw new NotSupportedException("chunk codec " + c);
+        else throw new NotSupportedException($"chunk codec {c}");
         cache[i] = d;
         lru.AddFirst(i);
         while (lru.Count > 8) { cache.Remove(lru.Last.Value); lru.RemoveLast(); }
@@ -271,10 +271,11 @@ public class Rpf9Ttdb : IDisposable
     {
         if (t.Dim == 3) throw new NotSupportedException("3D texture");
         if (slice < 0 || slice >= Math.Max(1, t.Slices)) throw new ArgumentOutOfRangeException(nameof(slice));
-        if (!Rpf9Texture.FMT.TryGetValue(t.Fmt, out var fb) || Rpf9Texture.LegacyFormat(t.Fmt) == 0) throw new NotSupportedException("DXGI format " + t.Fmt);
+        if (!Rpf9Texture.FMT.TryGetValue(t.Fmt, out var fb) || Rpf9Texture.LegacyFormat(t.Fmt) == 0) throw new NotSupportedException(
+            $"DXGI format {t.Fmt}");
         int bpe = fb[0], blk = fb[1];
         string p = t.Big ? (PAT64.TryGetValue(bpe, out var p64) ? p64 : null) : Rpf9Texture.PAT[bpe];
-        if (p == null) throw new NotSupportedException("no 64 KB pattern for " + bpe + "-byte elements");
+        if (p == null) throw new NotSupportedException($"no 64 KB pattern for {bpe}-byte elements");
         int lb = 0; for (int x = bpe; x > 1; x >>= 1) lb++;
         long tile = 1L << (p.Length + lb);
         int tw = 1 << Count(p, 'x'), th = 1 << Count(p, 'y');

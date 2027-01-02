@@ -17,7 +17,7 @@ public class Rpf9Pe
     public readonly ulong ImageBase;
     /// <summary>not a PE (the PS5 eboot.bin, a decrypted fSELF whose segment data is plain): file offsets are addresses</summary>
     public readonly bool Raw;
-    private readonly List<uint[]> Sections = new List<uint[]>(); // va, size, raw, rawsize
+    private readonly List<uint[]> Sections = new(); // va, size, raw, rawsize
 
     public Rpf9Pe(string path)
     {
@@ -56,7 +56,7 @@ public class Rpf9Pe
                 return b;
             }
         }
-        throw new Exception("address not in image: " + va.ToString("X"));
+        throw new Exception($"address not in image: {va:X}");
     }
 
     /// <summary>every 16-byte aligned occurrence of magic inside a section's raw data: va -> 4340-byte blob</summary>
@@ -343,12 +343,12 @@ public static class Rpf9Keys
     public static string NamesPath { get; private set; }
     public static byte[] FixedIV;
     public static byte[] LsnsIV;
-    public static Dictionary<uint, Rpf9Cipher> TocCiphers = new Dictionary<uint, Rpf9Cipher>(); // by key id
-    public static List<Rpf9Cipher> AllTocCiphers = new List<Rpf9Cipher>();
-    public static Dictionary<uint, Rpf9Cipher> DataCiphers = new Dictionary<uint, Rpf9Cipher>(); // type-17 key id
-    public static Dictionary<uint, Rpf9Cipher> LsnsCiphers = new Dictionary<uint, Rpf9Cipher>(); // type-19 key id (decrypt)
-    public static Dictionary<int, uint[]> RelKeys = new Dictionary<int, uint[]>(); // audio .rel type id -> XXTEA key
-    public static Dictionary<ulong, string> Names = new Dictionary<ulong, string>();
+    public static Dictionary<uint, Rpf9Cipher> TocCiphers = new(); // by key id
+    public static List<Rpf9Cipher> AllTocCiphers = new();
+    public static Dictionary<uint, Rpf9Cipher> DataCiphers = new(); // type-17 key id
+    public static Dictionary<uint, Rpf9Cipher> LsnsCiphers = new(); // type-19 key id (decrypt)
+    public static Dictionary<int, uint[]> RelKeys = new(); // audio .rel type id -> XXTEA key
+    public static Dictionary<ulong, string> Names = new();
 
     /// <summary>the key file next to the application, if there is one</summary>
     public static string DefaultKeyFile()
@@ -359,7 +359,7 @@ public static class Rpf9Keys
 
     public const string Ps5KeyFileName = "rpf9_keys_ps5.dat";
     /// <summary>header key and IV of other builds (PS5): tried when the main header key finds no key descriptor</summary>
-    public static List<KeyValuePair<Rpf9Cipher, byte[]>> AltHeaders = new List<KeyValuePair<Rpf9Cipher, byte[]>>();
+    public static List<KeyValuePair<Rpf9Cipher, byte[]>> AltHeaders = new();
 
     /// <summary>
     /// Add another build's keys (same file format) to the loaded ones: its header key (id 0x10000001 in its file)
@@ -409,9 +409,10 @@ public static class Rpf9Keys
     public static void LoadKeyFile(string keyPath, string namesPath)
     {
         var d = File.ReadAllBytes(keyPath);
-        if (d.Length < 0x2C || d[0] != 'G' || d[1] != '6' || d[2] != 'K' || d[3] != 'Y') throw new InvalidDataException("not a RPF9 key file: " + keyPath);
+        if (d.Length < 0x2C || d[0] != 'G' || d[1] != '6' || d[2] != 'K' || d[3] != 'Y') throw new InvalidDataException(
+            $"not a RPF9 key file: {keyPath}");
         int ver = BitConverter.ToInt32(d, 4);
-        if (ver != 1) throw new InvalidDataException("unsupported key file version " + ver);
+        if (ver != 1) throw new InvalidDataException($"unsupported key file version {ver}");
         int n = BitConverter.ToInt32(d, 0x28), p = 0x2C;
         var toc = new Dictionary<uint, Rpf9Cipher>();
         var data = new Dictionary<uint, Rpf9Cipher>();
@@ -521,7 +522,8 @@ public static class Rpf9Keys
         if (vaIn == 0) missing.Add("TOC cipher tables");
         if (vaCin == 0) missing.Add("file data cipher tables");
         if (pe.Raw && vaHeader == 0) missing.Add("RPF9 header key");
-        if (missing.Count > 0) throw new InvalidDataException("not a supported " + what + ", not found: " + string.Join(", ", missing));
+        if (missing.Count > 0) throw new InvalidDataException(
+            $"not a supported {what}, not found: {string.Join(", ", missing)}");
 
         var blobs = pe.Blobs(MAGIC);
         var toc = new Dictionary<uint, Rpf9Cipher>();
@@ -563,7 +565,7 @@ public static class Rpf9Keys
                 if (StartsWith(blob, CTR_MAGIC)) data[kid] = new Rpf9WhiteBox(pe, blob, vaCin, vaCin + 0x1000, true);
             }
         }
-        if (!toc.ContainsKey(0x10000001)) throw new InvalidDataException("not a supported " + what + ": no RPF9 header key");
+        if (!toc.ContainsKey(0x10000001)) throw new InvalidDataException($"not a supported {what}: no RPF9 header key");
 
         FixedIV = pe.Read(vaIv, 16);
         TocCiphers = toc; DataCiphers = data; AllTocCiphers = all; AltHeaders = new List<KeyValuePair<Rpf9Cipher, byte[]>>();
@@ -610,8 +612,8 @@ public static class Rpf9Keys
     /// <summary>the name as the game knows it: name + "." + extension for a known extension id</summary>
     public static string WithExtension(string name, int extId)
     {
-        if (Extensions.TryGetValue(extId, out var e) && !name.EndsWith("." + e, StringComparison.OrdinalIgnoreCase))
-            return name + "." + e;
+        if (Extensions.TryGetValue(extId, out var e) && !name.EndsWith($".{e}", StringComparison.OrdinalIgnoreCase))
+            return $"{name}.{e}";
         return name;
     }
 }

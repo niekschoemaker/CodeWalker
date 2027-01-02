@@ -95,7 +95,7 @@ namespace CodeWalker.Rendering
         public ShaderParamNames RenderTextureSampler = ShaderParamNames.DiffuseSampler;
         public bool Deferred = false;
 
-        private readonly Dictionary<VertexType, ID3D11InputLayout> layouts = new Dictionary<VertexType, ID3D11InputLayout>();
+        private readonly Dictionary<VertexType, ID3D11InputLayout> layouts = new();
 
 
         public TerrainShader(ID3D11Device device)

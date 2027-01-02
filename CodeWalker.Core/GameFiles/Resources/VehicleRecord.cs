@@ -247,10 +247,10 @@ public sealed class VehicleRecordEntry : ResourceSystemBlock
     public void WriteXml(StringBuilder sb, int indent)
     {
         YvrXml.ValueTag(sb, indent, "Time", Time.ToString());
-        YvrXml.SelfClosingTag(sb, indent, "Position " + FloatUtil.GetVector3XmlString(Position));
-        YvrXml.SelfClosingTag(sb, indent, "Velocity " + FloatUtil.GetVector3XmlString(Velocity));
-        YvrXml.SelfClosingTag(sb, indent, "Forward " + FloatUtil.GetVector3XmlString(Forward));
-        YvrXml.SelfClosingTag(sb, indent, "Right " + FloatUtil.GetVector3XmlString(Right));
+        YvrXml.SelfClosingTag(sb, indent, $"Position {FloatUtil.GetVector3XmlString(Position)}");
+        YvrXml.SelfClosingTag(sb, indent, $"Velocity {FloatUtil.GetVector3XmlString(Velocity)}");
+        YvrXml.SelfClosingTag(sb, indent, $"Forward {FloatUtil.GetVector3XmlString(Forward)}");
+        YvrXml.SelfClosingTag(sb, indent, $"Right {FloatUtil.GetVector3XmlString(Right)}");
         YvrXml.ValueTag(sb, indent, "Steering", FloatUtil.ToString(Steering));
         YvrXml.ValueTag(sb, indent, "GasPedal", FloatUtil.ToString(GasPedal));
         YvrXml.ValueTag(sb, indent, "BrakePedal", FloatUtil.ToString(BrakePedal));

@@ -9,6 +9,10 @@
   <Project Path="CodeWalker.Core/CodeWalker.Core.csproj" />
   <Project Path="CodeWalker.ErrorReport/CodeWalker.ErrorReport.csproj" />
   <Project Path="CodeWalker.Gen9Converter/CodeWalker.Gen9Converter.csproj" />
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Solution.targets" />
+  </Folder>
   <Project Path="CodeWalker.Cli/CodeWalker.Cli.csproj" />
   <Project Path="CodeWalker.ModManager/CodeWalker.ModManager.csproj" />
   <Project Path="CodeWalker.Peds/CodeWalker.Peds.csproj" />

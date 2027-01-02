@@ -79,7 +79,7 @@ public class FileLoadBenchmarks
 
         /// <summary>All files with the extension, smallest first.</summary>
         public static List<RpfFileEntry> All(string ext) => entries.Value
-            .Where(e => e.NameLower.EndsWith(ext.StartsWith("cache") ? ext : "." + ext))
+            .Where(e => e.NameLower.EndsWith(ext.StartsWith("cache") ? ext : $".{ext}"))
             .OrderBy(e => e.GetFileSize()).ThenBy(e => e.Path, StringComparer.OrdinalIgnoreCase)
             .ToList();
 

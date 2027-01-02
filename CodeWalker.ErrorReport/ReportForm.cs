@@ -37,13 +37,13 @@ namespace CodeWalker.ErrorReport
                         found = true;
 
                         AppendColoredText(ErrorTextBox, "Time: ", Color.DimGray);
-                        AppendColoredText(ErrorTextBox, entry.TimeGenerated.ToString() + "\r\n", Color.DimGray);
+                        AppendColoredText(ErrorTextBox, $"{entry.TimeGenerated}\r\n", Color.DimGray);
 
                         AppendColoredText(ErrorTextBox, "=====================\r\n", Color.LightGray);
 
                         foreach (var line in lines)
                         {
-                            AppendColoredText(ErrorTextBox, line.Trim() + "\r\n", Color.Black);
+                            AppendColoredText(ErrorTextBox, $"{line.Trim()}\r\n", Color.Black);
                         }
 
                         break;

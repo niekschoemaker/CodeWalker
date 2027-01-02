@@ -13,11 +13,11 @@ namespace CodeWalker.GameFiles;
 /// </summary>
 public class Rpf9TextureStore : IDisposable
 {
-    readonly List<Rpf9Ttdb> packs = new List<Rpf9Ttdb>();
-    readonly Dictionary<ulong, Rpf9Ttdb> byKey = new Dictionary<ulong, Rpf9Ttdb>();
-    readonly Dictionary<ulong, Texture> full = new Dictionary<ulong, Texture>();
-    readonly Dictionary<ulong, int> kind = new Dictionary<ulong, int>();   // see Kind
-    public readonly List<string> Errors = new List<string>();
+    readonly List<Rpf9Ttdb> packs = new();
+    readonly Dictionary<ulong, Rpf9Ttdb> byKey = new();
+    readonly Dictionary<ulong, Texture> full = new();
+    readonly Dictionary<ulong, int> kind = new();   // see Kind
+    public readonly List<string> Errors = new();
     public int KeyCount => byKey.Count;
     public int PackCount => packs.Count;
 
@@ -33,7 +33,7 @@ public class Rpf9TextureStore : IDisposable
                 packs.Add(p);
                 foreach (var k in p.Index.Keys) if (!byKey.ContainsKey(k)) byKey[k] = p;
             }
-            catch (Exception ex) { Errors.Add(Path.GetFileName(f) + ": " + ex.Message); }
+            catch (Exception ex) { Errors.Add($"{Path.GetFileName(f)}: {ex.Message}"); }
         }
     }
 
@@ -60,7 +60,7 @@ public class Rpf9TextureStore : IDisposable
                     if (Directory.Exists(t)) roots.Add(t);
                 }
             }
-            catch (Exception ex) { errors.Add(packDir + ": " + ex.Message); }
+            catch (Exception ex) { errors.Add($"{packDir}: {ex.Message}"); }
         }
         if (roots.Count == 0) roots.Add(folder);
         var stack = new Stack<string>(roots);
@@ -68,7 +68,7 @@ public class Rpf9TextureStore : IDisposable
         {
             var d = stack.Pop();
             try { res.AddRange(Directory.GetFiles(d, "*.ttpf")); }
-            catch (Exception ex) { errors.Add(d + ": " + ex.Message); continue; }
+            catch (Exception ex) { errors.Add($"{d}: {ex.Message}"); continue; }
             try
             {
                 foreach (var sub in Directory.GetDirectories(d))
@@ -77,14 +77,14 @@ public class Rpf9TextureStore : IDisposable
                     stack.Push(sub);
                 }
             }
-            catch (Exception ex) { errors.Add(d + ": " + ex.Message); }
+            catch (Exception ex) { errors.Add($"{d}: {ex.Message}"); }
         }
         return res;
     }
 
     public void Dispose() { foreach (var p in packs) p.Dispose(); packs.Clear(); byKey.Clear(); dups.Clear(); }
 
-    readonly Dictionary<ulong, ulong> dups = new Dictionary<ulong, ulong>();
+    readonly Dictionary<ulong, ulong> dups = new();
     public int DuplicateCount => dups.Count;
 
     /// <summary>
@@ -131,7 +131,7 @@ public class Rpf9TextureStore : IDisposable
             if (full.TryGetValue(key, out var t)) return t;
             if (!byKey.TryGetValue(key, out var p)) return null;
             try { t = p.GetTexture(key); }
-            catch (Exception ex) { Errors.Add(key.ToString("x16") + ": " + ex.Message); t = null; }
+            catch (Exception ex) { Errors.Add($"{key:x16}: {ex.Message}"); t = null; }
             full[key] = t;
             return t;
         }
@@ -159,8 +159,8 @@ public class Rpf9TextureStore : IDisposable
         }
     }
 
-    static readonly Dictionary<int, uint> extraNames = new Dictionary<int, uint>();
-    static readonly HashSet<uint> extraHashes = new HashSet<uint>();
+    static readonly Dictionary<int, uint> extraNames = new();
+    static readonly HashSet<uint> extraHashes = new();
 
     /// <summary>Parameter name for a texture slot with no known sampler: joaat("rpf9_tex" + slot), registered in JenkIndex.</summary>
     public static uint ExtraSlotName(int slot)
@@ -168,7 +168,7 @@ public class Rpf9TextureStore : IDisposable
         lock (extraNames)
         {
             if (extraNames.TryGetValue(slot, out var h)) return h;
-            var s = "rpf9_tex" + slot;
+            var s = $"rpf9_tex{slot}";
             h = JenkHash.GenHash(s);
             JenkIndex.Ensure(s, h);
             extraNames[slot] = h;
@@ -209,7 +209,7 @@ public class Rpf9TextureStore : IDisposable
     /// paint record at runtime; these stand-ins come from the palette's own ramps (row 96 = neutral dark grey,
     /// row 112 = neutral silver). Shaders not listed get <see cref="PaintRow"/> / <see cref="PaintX"/>.
     /// </summary>
-    public static readonly Dictionary<uint, (int Row, float X)> PaintRoles = new Dictionary<uint, (int, float)>
+    public static readonly Dictionary<uint, (int Row, float X)> PaintRoles = new()
     {
         { 0x99ad6fc9, (96, 0.04f) },   // tyres (vehicles_wheels tyre_*): dark rubber
         { 0xc5cdbdd2, (112, 0.75f) },  // rims (vehicles_wheels rim_*): silver
@@ -217,7 +217,7 @@ public class Rpf9TextureStore : IDisposable
         { 0x03b27476, (96, 0.0f) },    // vehicle glass: dark tint
     };
 
-    readonly Dictionary<(ulong, int, float), Texture> paint = new Dictionary<(ulong, int, float), Texture>();
+    readonly Dictionary<(ulong, int, float), Texture> paint = new();
 
     /// <summary>A flat 4x4 texture of palette slice 0 at (row, x) (cached).</summary>
     Texture PaintColour(ulong key, int prow, float px0)
@@ -228,7 +228,8 @@ public class Rpf9TextureStore : IDisposable
             t = null;
             var pt = Get(key);   // slice 0
             byte[] px = null;
-            try { px = pt != null ? DDSIO.GetPixels(pt, 0) : null; } catch (Exception ex) { Errors.Add(key.ToString("x16") + ": " + ex.Message); }
+            try { px = pt != null ? DDSIO.GetPixels(pt, 0) : null; } catch (Exception ex) { Errors.Add(
+                $"{key:x16}: {ex.Message}"); }
             if (px != null && px.Length >= pt.Width * pt.Height * 4)
             {
                 int row = Math.Max(0, Math.Min(pt.Height - 1, prow));
@@ -241,14 +242,14 @@ public class Rpf9TextureStore : IDisposable
                     for (int i = 0; i < s * s; i++) { m[4 * i] = px[o]; m[4 * i + 1] = px[o + 1]; m[4 * i + 2] = px[o + 2]; m[4 * i + 3] = 255; }
                     chain.Add(m);
                 }
-                t = Rpf9Texture.MakeTexture(key.ToString("x16") + "_paint" + row + "_" + x, 4, 4, 91, chain); // 91 = B8G8R8A8_UNORM_SRGB
+                t = Rpf9Texture.MakeTexture($"{key:x16}_paint{row}_{x}", 4, 4, 91, chain); // 91 = B8G8R8A8_UNORM_SRGB
             }
             paint[(key, prow, px0)] = t;
             return t;
         }
     }
 
-    readonly Dictionary<ulong, Texture> grey = new Dictionary<ulong, Texture>();
+    readonly Dictionary<ulong, Texture> grey = new();
 
     /// <summary>The green channel of a texture as an opaque grey BGRA8 texture with a box-filtered mip chain (cached).</summary>
     Texture GreyFromGreen(ulong key)
@@ -259,7 +260,8 @@ public class Rpf9TextureStore : IDisposable
             g = null;
             var t = Get(key);
             byte[] px = null;
-            try { px = t != null ? DDSIO.GetPixels(t, 0) : null; } catch (Exception ex) { Errors.Add(key.ToString("x16") + ": " + ex.Message); }
+            try { px = t != null ? DDSIO.GetPixels(t, 0) : null; } catch (Exception ex) { Errors.Add(
+                $"{key:x16}: {ex.Message}"); }
             if (px != null && px.Length >= t.Width * t.Height * 4)
             {
                 int w = t.Width, h = t.Height;
@@ -282,7 +284,7 @@ public class Rpf9TextureStore : IDisposable
                         }
                     lum = nl; w = nw; h = nh;
                 }
-                g = Rpf9Texture.MakeTexture(key.ToString("x16") + "_grey", t.Width, t.Height, 87, chain); // 87 = B8G8R8A8_UNORM
+                g = Rpf9Texture.MakeTexture($"{key:x16}_grey", t.Width, t.Height, 87, chain); // 87 = B8G8R8A8_UNORM
             }
             grey[key] = g;
             return g;
@@ -304,8 +306,8 @@ public class Rpf9TextureStore : IDisposable
     /// <summary>Shaders that got the livery in the last <see cref="Apply"/>.</summary>
     public int LiveryShaders { get; private set; }
 
-    readonly Dictionary<string, Texture> liveries = new Dictionary<string, Texture>();
-    readonly Dictionary<string, string> liveryInfos = new Dictionary<string, string>();
+    readonly Dictionary<string, Texture> liveries = new();
+    readonly Dictionary<string, string> liveryInfos = new();
 
     /// <summary>What the last <see cref="Apply"/> decoded from the livery atlas (slots used, missing paints), or "".</summary>
     public string LiveryInfo { get; private set; } = "";
@@ -322,14 +324,15 @@ public class Rpf9TextureStore : IDisposable
     Texture LiveryOverlay(ulong key, uint[][] stops)
     {
         if (stops == null || stops.Length < 3 || stops.Any(s => s == null)) return null;
-        string ck = key.ToString("x16") + ":" + string.Join("|", stops.Select(s => string.Join(",", s)));
+        string ck = $"{key:x16}:{string.Join("|", stops.Select(s => string.Join(",", s)))}";
         lock (this)
         {
             if (liveries.TryGetValue(ck, out var lt)) { LiveryInfo = liveryInfos.TryGetValue(ck, out var li0) ? li0 : ""; return lt; }
             lt = null;
             var t = Get(key);
             byte[] px = null;
-            try { px = t != null ? DDSIO.GetPixels(t, 0) : null; } catch (Exception ex) { Errors.Add(key.ToString("x16") + ": " + ex.Message); }
+            try { px = t != null ? DDSIO.GetPixels(t, 0) : null; } catch (Exception ex) { Errors.Add(
+                $"{key:x16}: {ex.Message}"); }
             string info = t == null ? "atlas texture not in the TTDB packs" : "";
             if (px != null && px.Length >= t.Width * t.Height * 4)
             {
@@ -351,7 +354,7 @@ public class Rpf9TextureStore : IDisposable
                     if (a > 0) slotTexels[slot] = slotTexels.TryGetValue(slot, out var n) ? n + 1 : 1;
                     if (ca == 0 || cb == 0)
                     {
-                        if (a > 0) missing.Add(slot + "/" + (ca == 0 ? s0 : s1));
+                        if (a > 0) missing.Add($"{slot}/{(ca == 0 ? s0 : s1)}");
                         continue;
                     }
                     float Mix(int sh) => ((ca >> sh) & 255) + (((cb >> sh) & 255) - (float)((ca >> sh) & 255)) * f;
@@ -361,8 +364,8 @@ public class Rpf9TextureStore : IDisposable
                     cur[4 * i + 3] = (byte)a;
                 }
                 // texel counts per slot: a slot with a handful of texels is block-compression bleed at shape edges, not art
-                info = "slots drawn (texels) " + (slotTexels.Count > 0 ? string.Join(", ", slotTexels.Select(kv => kv.Key + ":" + kv.Value)) : "none")
-                    + (missing.Count > 0 ? "; slot/stop with no paint colour (left transparent): " + string.Join(", ", missing) : "");
+                info =
+                    $"slots drawn (texels) {(slotTexels.Count > 0 ? string.Join(", ", slotTexels.Select(kv => $"{kv.Key}:{kv.Value}")) : "none")}{(missing.Count > 0 ? $"; slot/stop with no paint colour (left transparent): {string.Join(", ", missing)}" : "")}";
                 var chain = new List<byte[]> { cur };
                 while (w > 1 || h > 1)
                 {
@@ -379,7 +382,7 @@ public class Rpf9TextureStore : IDisposable
                     cur = m; w = nw; h = nh;
                 }
                 // paint colours are sRGB bytes, like the paint palettes (PaintColour)
-                lt = Rpf9Texture.MakeTexture(key.ToString("x16") + "_livery", t.Width, t.Height, 91, chain); // B8G8R8A8_UNORM_SRGB
+                lt = Rpf9Texture.MakeTexture($"{key:x16}_livery", t.Width, t.Height, 91, chain); // B8G8R8A8_UNORM_SRGB
             }
             liveries[ck] = lt;
             liveryInfos[ck] = info;

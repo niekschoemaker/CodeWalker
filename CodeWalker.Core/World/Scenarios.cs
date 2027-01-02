@@ -55,7 +55,7 @@ public sealed class Scenarios
 
             foreach (var region in manifestymt.CScenarioPointManifest.RegionDefs)
             {
-                string regionfilename = region.Name.ToString() + ".ymt"; //JenkIndex lookup... ymt should have already loaded path strings into it! maybe change this...
+                string regionfilename = $"{region.Name}.ymt"; //JenkIndex lookup... ymt should have already loaded path strings into it! maybe change this...
                 string basefilename = regionfilename.Replace("platform:", "x64a.rpf");
                 string updfilename = regionfilename.Replace("platform:", "update\\update.rpf\\x64");
                 string usefilename = updfilename;
@@ -1685,7 +1685,7 @@ public sealed class Scenarios
 
     public override string ToString()
     {
-        return MedTypeName + " " + StringText;
+        return $"{MedTypeName} {StringText}";
     }
 
 }
@@ -1697,7 +1697,7 @@ public sealed class Scenarios
 
 public sealed class ScenarioTypes
 {
-    private object SyncRoot = new object(); //keep this thread-safe.. technically shouldn't be necessary, but best to be safe
+    private object SyncRoot = new(); //keep this thread-safe.. technically shouldn't be necessary, but best to be safe
 
     private Dictionary<uint, ScenarioTypeRef> TypeRefs { get; set; }
     private Dictionary<uint, ScenarioType> Types { get; set; }
@@ -2226,7 +2226,7 @@ public sealed class ScenarioTypes
 
     public override string ToString()
     {
-        return Name + ", " + VariationsType;
+        return $"{Name}, {VariationsType}";
     }
 }
 [TypeConverter(typeof(ExpandableObjectConverter))] public sealed class AmbientModelVariation

@@ -249,6 +249,6 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return Name.ToString() + ": " + Value.ToString();
+        return $"{Name}: {Value}";
     }
 }

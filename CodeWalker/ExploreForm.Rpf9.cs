@@ -36,13 +36,13 @@ namespace CodeWalker
             {
                 try
                 {
-                    UpdateStatus("Loading RPF9 keys from " + src + "...");
+                    UpdateStatus($"Loading RPF9 keys from {src}...");
                     if (GTAFolder.IsRpf9KeyFile(src)) Rpf9Keys.LoadKeyFile(src, null);
                     else Rpf9Keys.Load(src, null);
                 }
                 catch (Exception ex)
                 {
-                    UpdateStatus("Unable to load RPF9 keys from " + src + ": " + ex.Message);
+                    UpdateStatus($"Unable to load RPF9 keys from {src}: {ex.Message}");
                     return;
                 }
 
@@ -52,11 +52,11 @@ namespace CodeWalker
                 }
                 catch (Exception ex)
                 {
-                    UpdateStatus("Scan failed: " + ex.Message);
+                    UpdateStatus($"Scan failed: {ex.Message}");
                     return;
                 }
 
-                UpdateStatus((Rpf9Strings.FindFile() != null) ? "Scan complete." : "Scan complete. Files are shown by their hash, because there's no " + Rpf9Strings.FileName + " next to CodeWalker or in %LocalAppData%\\CodeWalker.");
+                UpdateStatus((Rpf9Strings.FindFile() != null) ? "Scan complete." : $"Scan complete. Files are shown by their hash, because there's no {Rpf9Strings.FileName} next to CodeWalker or in %LocalAppData%\\CodeWalker.");
             });
         }
 
@@ -169,7 +169,7 @@ namespace CodeWalker
             }
             catch (Exception ex)
             {
-                UpdateStatus(name + ": metadata decode failed (" + ex.GetType().Name + ": " + ex.Message + "), showing hex");
+                UpdateStatus($"{name}: metadata decode failed ({ex.GetType().Name}: {ex.Message}), showing hex");
                 return false;
             }
             finally
@@ -179,7 +179,7 @@ namespace CodeWalker
             if (xml == null) return false;
             XmlForm f = new XmlForm(this);
             f.Show();
-            f.LoadXml(name + ".xml", path + ".xml", xml, null); //no RPF entry: saving goes to a file, never back into the archive
+            f.LoadXml($"{name}.xml", $"{path}.xml", xml, null); //no RPF entry: saving goes to a file, never back into the archive
             return true;
         }
 
@@ -188,7 +188,7 @@ namespace CodeWalker
             var name = Path.GetFileName(path);
             Rpf9Ttdb pack;
             try { pack = new Rpf9Ttdb(path); }
-            catch (Exception ex) { MessageBox.Show("Unable to open texture pack: " + ex.Message, name); return; }
+            catch (Exception ex) { MessageBox.Show($"Unable to open texture pack: {ex.Message}", name); return; }
             var list = new List<Texture>();
             foreach (var k in pack.Index.Keys) list.Add(pack.Placeholder(k));
             var td = new TextureDictionary();
@@ -198,7 +198,7 @@ namespace CodeWalker
             f.FormClosed += (s, a) => pack.Dispose();
             f.Show();
             f.LoadYtd(new YtdFile { Name = name, TextureDict = td });
-            UpdateStatus(name + ": " + list.Count + " textures (named by TTDB key; decoded when selected)");
+            UpdateStatus($"{name}: {list.Count} textures (named by TTDB key; decoded when selected)");
         }
 
         private void ViewRpf9Ytd(string name, string path, byte[] data, Rpf9FileEntry e9)
@@ -215,7 +215,8 @@ namespace CodeWalker
             if ((td.Textures?.DataItems?.Length ?? 0) == 0)
             {
                 if (notes.Count > 0)
-                    MessageBox.Show("None of this dictionary's textures can be shown yet:\n" + string.Join("\n", notes.Take(10)), name);
+                    MessageBox.Show(
+                        $"None of this dictionary's textures can be shown yet:\n{string.Join("\n", notes.Take(10))}", name);
                 else
                     MessageBox.Show("This texture dictionary is empty: the header is valid but it holds 0 textures. The game ships it this way.", name);
                 return;
@@ -224,7 +225,8 @@ namespace CodeWalker
             YtdForm f9 = new YtdForm(this);
             f9.Show();
             f9.LoadYtd(ytd9);
-            if (notes.Count > 0) UpdateStatus(name + ": " + notes.Count + " texture(s) skipped: " + string.Join("; ", notes.Take(5)));
+            if (notes.Count > 0) UpdateStatus(
+                $"{name}: {notes.Count} texture(s) skipped: {string.Join("; ", notes.Take(5))}");
             return;
         }
 
@@ -265,7 +267,7 @@ namespace CodeWalker
                     foreach (var fe in Rpf9Index.TextureDuplicates)
                     {
                         try { rpf9Textures.AddDuplicates(fe.File.ExtractFile(fe)); }
-                        catch (Exception ex) { rpf9Textures.Errors.Add(fe.Path + ": " + ex.Message); }
+                        catch (Exception ex) { rpf9Textures.Errors.Add($"{fe.Path}: {ex.Message}"); }
                     }
                 }
                 return rpf9Textures;
@@ -275,16 +277,16 @@ namespace CodeWalker
         /// <summary>RPF9 entries the viewers look up by name: clip dictionaries, secondary motion and its asset maps, drawables.</summary>
         private class Rpf9EntryIndex
         {
-            public readonly Dictionary<string, Rpf9FileEntry> ClipDicts = new Dictionary<string, Rpf9FileEntry>(); // *.zcd by lowercase name without extension
-            public readonly Dictionary<ulong, Rpf9FileEntry> ByHash = new Dictionary<ulong, Rpf9FileEntry>();      // .zsm/.zdr/.zdd/.zft by RPF9 name hash
-            public readonly List<Rpf9FileEntry> AssetMaps = new List<Rpf9FileEntry>();                              // *.zsmam
-            public readonly List<Rpf9FileEntry> TextureDuplicates = new List<Rpf9FileEntry>();                      // ttdb/globalduplicates.ztdup (textures.rpf + each pack)
-            public readonly List<Rpf9FileEntry> VehicleMetadata = new List<Rpf9FileEntry>();                        // *.zmt in vehicle_metadata.rpf (brand recipes, livery data)
-            public readonly Dictionary<string, Rpf9FileEntry> Fragments = new Dictionary<string, Rpf9FileEntry>(); // *.zft by lowercase name without extension (character rigs)
-            public readonly Dictionary<uint, Rpf9FileEntry> FragmentsByJoaat = new Dictionary<uint, Rpf9FileEntry>(); // *.zft by joaat(lowercase name without extension) (kit "fragment" tags)
+            public readonly Dictionary<string, Rpf9FileEntry> ClipDicts = new(); // *.zcd by lowercase name without extension
+            public readonly Dictionary<ulong, Rpf9FileEntry> ByHash = new();      // .zsm/.zdr/.zdd/.zft by RPF9 name hash
+            public readonly List<Rpf9FileEntry> AssetMaps = new();                              // *.zsmam
+            public readonly List<Rpf9FileEntry> TextureDuplicates = new();                      // ttdb/globalduplicates.ztdup (textures.rpf + each pack)
+            public readonly List<Rpf9FileEntry> VehicleMetadata = new();                        // *.zmt in vehicle_metadata.rpf (brand recipes, livery data)
+            public readonly Dictionary<string, Rpf9FileEntry> Fragments = new(); // *.zft by lowercase name without extension (character rigs)
+            public readonly Dictionary<uint, Rpf9FileEntry> FragmentsByJoaat = new(); // *.zft by joaat(lowercase name without extension) (kit "fragment" tags)
             public Dictionary<ulong, ulong[]> SecMotion;          // drawable name hash -> .zsm name hashes (all asset maps merged)
             public Dictionary<ulong, List<ulong>> SecMotionUsers; // .zsm name hash -> drawable name hashes
-            public List<string> SecMotionErrors = new List<string>();
+            public List<string> SecMotionErrors = new();
         }
         private Rpf9EntryIndex rpf9Index;
         private Rpf9EntryIndex Rpf9Index
@@ -381,7 +383,7 @@ namespace CodeWalker
                         }
                     }
                 }
-                catch (Exception ex) { rpf9VehicleRecipesError = src.Path + ": " + ex.Message; }
+                catch (Exception ex) { rpf9VehicleRecipesError = $"{src.Path}: {ex.Message}"; }
                 rpf9VehicleRecipes = res;
                 return res;
 
@@ -421,8 +423,8 @@ namespace CodeWalker
         private class Rpf9LiveryInfo
         {
             public string Stem;
-            public List<Rpf9VehicleLivery.Livery> Liveries = new List<Rpf9VehicleLivery.Livery>();
-            public List<string> Labels = new List<string>();   // brand name per livery (from compressedrecipetints.meta)
+            public List<Rpf9VehicleLivery.Livery> Liveries = new();
+            public List<string> Labels = new();   // brand name per livery (from compressedrecipetints.meta)
             public string Tail = "";    // sticker brands and recipe errors, appended to every note
             public string Unavailable;  // why there is no lookup (null = looked up)
             public int Recipes;
@@ -456,8 +458,9 @@ namespace CodeWalker
             li.Liveries.AddRange(r.Liveries);
             li.Labels.AddRange(r.Liveries.Select(l => Label(l.Recipe)));
             var sb = new System.Text.StringBuilder();
-            if (r.StickerRecipes.Count > 0) sb.Append("; sticker brands not drawn (sticker placement not decoded): " + string.Join(", ", r.StickerRecipes.Select(Label)));
-            if (r.Errors.Count > 0) sb.Append("; recipe errors: " + string.Join("; ", r.Errors.Take(2)));
+            if (r.StickerRecipes.Count > 0) sb.Append(
+                $"; sticker brands not drawn (sticker placement not decoded): {string.Join(", ", r.StickerRecipes.Select(Label))}");
+            if (r.Errors.Count > 0) sb.Append($"; recipe errors: {string.Join("; ", r.Errors.Take(2))}");
             li.Tail = sb.ToString();
             return li;
         }
@@ -471,13 +474,13 @@ namespace CodeWalker
             if (pick >= 0 && pick < li.Liveries.Count)
             {
                 var l = li.Liveries[pick];
-                s = "livery " + li.Labels[pick] + " (texture " + l.Texture.ToString("x16") + ", recipe " + l.RecipeFile + ", data " + Path.GetFileName(l.DataFile ?? "") + ")"
-                    + " drawn at uv2 (vertex slot 14): atlas B = slot, G = stop along the slot's 3 paints from the DATA paint lists, colours from "
-                    + (l.PaintFile ?? "common_vehicle.zmt (not loaded)");
-                if (li.Liveries.Count > 1) s += "; " + (li.Liveries.Count - 1) + " other livery(s) in the Livery box (Models tab)";
+                s =
+                    $"livery {li.Labels[pick]} (texture {l.Texture:x16}, recipe {l.RecipeFile}, data {Path.GetFileName(l.DataFile ?? "")}) drawn at uv2 (vertex slot 14): atlas B = slot, G = stop along the slot's 3 paints from the DATA paint lists, colours from {(l.PaintFile ?? "common_vehicle.zmt (not loaded)")}";
+                if (li.Liveries.Count > 1) s +=
+                    $"; {(li.Liveries.Count - 1)} other livery(s) in the Livery box (Models tab)";
             }
-            else if (li.Liveries.Count > 0) s = "livery: none (" + li.Liveries.Count + " in the Livery box, Models tab)";
-            else s = "livery: none of " + li.Recipes + " brand recipe(s) for '" + li.Stem + "' has a livery texture";
+            else if (li.Liveries.Count > 0) s = $"livery: none ({li.Liveries.Count} in the Livery box, Models tab)";
+            else s = $"livery: none of {li.Recipes} brand recipe(s) for '{li.Stem}' has a livery texture";
             return s + li.Tail;
         }
 
@@ -501,7 +504,8 @@ namespace CodeWalker
                 return Rpf9VehicleLivery.AttachWheels(w, items, asset =>
                 {
                     Rpf9FileEntry fe = null;
-                    if (Rpf9Strings.Names64.TryGetValue(asset, out var an)) ix.ByHash.TryGetValue(Rpf9Strings.NameHash(an + "_hi"), out fe);
+                    if (Rpf9Strings.Names64.TryGetValue(asset, out var an)) ix.ByHash.TryGetValue(Rpf9Strings.NameHash(
+                        $"{an}_hi"), out fe);
                     if (fe == null) ix.ByHash.TryGetValue(asset, out fe);
                     return fe;
                 }, notes);
@@ -516,12 +520,11 @@ namespace CodeWalker
             if (rec == null) return null;
             var stem = Rpf9VehicleStem(name);
             if (!rec.TryGetValue(stem, out var combos))
-                return rpf9VehicleRecipesError != null && rec.Count == 0 ? "paint recipes unavailable: " + rpf9VehicleRecipesError : null;
+                return rpf9VehicleRecipesError != null && rec.Count == 0 ? $"paint recipes unavailable: {rpf9VehicleRecipesError}"
+                    : null;
             var brands = combos.Distinct().ToList();
-            return "paint is per vehicle instance, not in this drawable: " + combos.Count + " recipe tint(s) for '" + stem + "' in " + rpf9VehicleRecipesPath
-                + " (" + string.Join(", ", brands.Take(8)) + (brands.Count > 8 ? ", ..." : "") + "); shown as white."
-                + " Brand art: recipes in packs.rpf\\...\\vehicle_metadata.rpf (unnamed .zmt) -> Livery mod -> livery data / stickers"
-                + " (data.rpf 4709429e5ea758d5.zmt, sticker_layout_presets.zmt) -> TTDB textures; liveries map at uv2, sticker placement not decoded";
+            return
+                $"paint is per vehicle instance, not in this drawable: {combos.Count} recipe tint(s) for '{stem}' in {rpf9VehicleRecipesPath} ({string.Join(", ", brands.Take(8))}{(brands.Count > 8 ? ", ..." : "")}); shown as white. Brand art: recipes in packs.rpf\\...\\vehicle_metadata.rpf (unnamed .zmt) -> Livery mod -> livery data / stickers (data.rpf 4709429e5ea758d5.zmt, sticker_layout_presets.zmt) -> TTDB textures; liveries map at uv2, sticker placement not decoded";
         }
 
         /// <summary>RPF9 secondary motion asset maps (*.zsmam), merged and decoded on first use.</summary>
@@ -538,7 +541,7 @@ namespace CodeWalker
                     try
                     {
                         var data = fe.File.ExtractFile(fe);
-                        if (data == null) { ix.SecMotionErrors.Add("unable to extract " + fe.Path); continue; }
+                        if (data == null) { ix.SecMotionErrors.Add($"unable to extract {fe.Path}"); continue; }
                         foreach (var kv in Rpf9SecMotion.ReadAssetMap(data))
                         {
                             map[kv.Key] = map.TryGetValue(kv.Key, out var old) ? old.Concat(kv.Value).Distinct().ToArray() : kv.Value;
@@ -549,14 +552,14 @@ namespace CodeWalker
                             }
                         }
                     }
-                    catch (Exception ex) { ix.SecMotionErrors.Add(fe.Path + ": " + ex.Message); }
+                    catch (Exception ex) { ix.SecMotionErrors.Add($"{fe.Path}: {ex.Message}"); }
                 }
                 ix.SecMotion = map;
                 ix.SecMotionUsers = users;
                 return ix;
             }
         }
-        private readonly List<KeyValuePair<string, Rpf9Anim.Dict>> rpf9ClipCache = new List<KeyValuePair<string, Rpf9Anim.Dict>>();
+        private readonly List<KeyValuePair<string, Rpf9Anim.Dict>> rpf9ClipCache = new();
         /// <summary>RPF9 clip dictionaries (*.zcd) in the loaded archives, by lowercase name without extension.</summary>
         private Dictionary<string, Rpf9FileEntry> Rpf9ClipDicts => Rpf9Index.ClipDicts;
 
@@ -569,14 +572,14 @@ namespace CodeWalker
             if (!ix.SecMotion.TryGetValue(drawable.NameHash64, out var list)) return res;
             foreach (var h in list)
             {
-                if (!ix.ByHash.TryGetValue(h, out var fe)) { notes.Add(h.ToString("x16") + ".zsm not in the loaded archives"); continue; }
+                if (!ix.ByHash.TryGetValue(h, out var fe)) { notes.Add($"{h:x16}.zsm not in the loaded archives"); continue; }
                 try
                 {
                     var data = fe.File.ExtractFile(fe);
-                    if (data == null) { notes.Add("unable to extract " + fe.Name); continue; }
+                    if (data == null) { notes.Add($"unable to extract {fe.Name}"); continue; }
                     res.Add(new KeyValuePair<string, Rpf9SecMotion.Zsm>(fe.Name, Rpf9SecMotion.Read(data)));
                 }
-                catch (Exception ex) { notes.Add(fe.Name + ": " + ex.Message); }
+                catch (Exception ex) { notes.Add($"{fe.Name}: {ex.Message}"); }
             }
             return res;
         }
@@ -595,16 +598,16 @@ namespace CodeWalker
             }
             catch (Exception ex)
             {
-                UpdateStatus(name + ": can't list the sounds (" + ex.Message + "), showing the stream table");
+                UpdateStatus($"{name}: can't list the sounds ({ex.Message}), showing the stream table");
             }
             string txt;
             Cursor = Cursors.WaitCursor;
             try { txt = Rpf9Awc.Summary(data, name); }
-            catch (Exception ex) { txt = name + ": ADAT container not read: " + ex.Message; }
+            catch (Exception ex) { txt = $"{name}: ADAT container not read: {ex.Message}"; }
             finally { Cursor = Cursors.Default; }
             TextForm tf = new TextForm(this);
             tf.Show();
-            tf.LoadReadOnlyText(name + ".txt", path, txt.Replace("\r\n", "\n").Replace("\n", "\r\n"));
+            tf.LoadReadOnlyText($"{name}.txt", path, txt.Replace("\r\n", "\n").Replace("\n", "\r\n"));
         }
 
         /// <summary>RPF9 external animation dictionary (.zad): text view. False when it doesn't read (falls back).</summary>
@@ -617,7 +620,7 @@ namespace CodeWalker
             finally { Cursor = Cursors.Default; }
             TextForm tf = new TextForm(this);
             tf.Show();
-            tf.LoadReadOnlyText(name + ".txt", path, txt.Replace("\r\n", "\n").Replace("\n", "\r\n"));
+            tf.LoadReadOnlyText($"{name}.txt", path, txt.Replace("\r\n", "\n").Replace("\n", "\r\n"));
             return true;
         }
 
@@ -641,7 +644,7 @@ namespace CodeWalker
             finally { Cursor = Cursors.Default; }
             TextForm tf = new TextForm(this);
             tf.Show();
-            tf.LoadReadOnlyText(name + ".txt", path, txt.Replace("\r\n", "\n").Replace("\n", "\r\n"));
+            tf.LoadReadOnlyText($"{name}.txt", path, txt.Replace("\r\n", "\n").Replace("\n", "\r\n"));
             return true;
         }
 
@@ -655,7 +658,7 @@ namespace CodeWalker
             finally { Cursor = Cursors.Default; }
             TextForm tf = new TextForm(this);
             tf.Show();
-            tf.LoadReadOnlyText(name + ".txt", path, txt.Replace("\r\n", "\n").Replace("\n", "\r\n"));
+            tf.LoadReadOnlyText($"{name}.txt", path, txt.Replace("\r\n", "\n").Replace("\n", "\r\n"));
             return true;
         }
 
@@ -665,11 +668,12 @@ namespace CodeWalker
             string txt;
             Cursor = Cursors.WaitCursor;
             try { txt = Rpf9Rel.Summary(data, string.IsNullOrEmpty(e.NameLower) ? name : e.NameLower); }
-            catch (Exception ex) { txt = name + ": audio .rel not read: " + ex.Message + "\r\n\r\n" + Rpf9Info.Summary(e, data); }
+            catch (Exception ex) { txt =
+                $"{name}: audio .rel not read: {ex.Message}\r\n\r\n{Rpf9Info.Summary(e, data)}"; }
             finally { Cursor = Cursors.Default; }
             TextForm tf = new TextForm(this);
             tf.Show();
-            tf.LoadReadOnlyText(name + ".txt", path, txt.Replace("\r\n", "\n").Replace("\n", "\r\n"));
+            tf.LoadReadOnlyText($"{name}.txt", path, txt.Replace("\r\n", "\n").Replace("\n", "\r\n"));
         }
 
         /// <summary>RPF9 file without a viewer: a text summary (TOC facts, decoded headers, pointer/array/string census).</summary>
@@ -677,12 +681,12 @@ namespace CodeWalker
         {
             string txt;
             Cursor = Cursors.WaitCursor;
-            try { txt = Rpf9Info.Summary(e, data) + "\r\n(Right-click > View Hex shows every byte.)"; }
-            catch (Exception ex) { txt = "No summary: " + ex.Message; }
+            try { txt = $"{Rpf9Info.Summary(e, data)}\r\n(Right-click > View Hex shows every byte.)"; }
+            catch (Exception ex) { txt = $"No summary: {ex.Message}"; }
             finally { Cursor = Cursors.Default; }
             TextForm tf = new TextForm(this);
             tf.Show();
-            tf.LoadReadOnlyText(name + ".txt", path, txt.Replace("\r\n", "\n").Replace("\n", "\r\n"));
+            tf.LoadReadOnlyText($"{name}.txt", path, txt.Replace("\r\n", "\n").Replace("\n", "\r\n"));
         }
 
         /// <summary>RPF9 .zsm / .zsmam: text view. Returns false for other files.</summary>
@@ -703,7 +707,8 @@ namespace CodeWalker
                     if (ix.SecMotionUsers != null && ix.SecMotionUsers.TryGetValue(e.NameHash64, out var users))
                         foreach (var u in users) usedBy.Add(ix.ByHash.TryGetValue(u, out var de) ? de.Path : u.ToString("x16"));
                     txt = Rpf9SecMotion.Summary(z, null, usedBy);
-                    if (z.Type == 2 || z.Type == 1) txt = "Bone tags show as hashes here. Open one of the drawables under \"used by\" to see bone names and this motion on its skeleton.\r\n\r\n" + txt;
+                    if (z.Type == 2 || z.Type == 1) txt =
+                        $"Bone tags show as hashes here. Open one of the drawables under \"used by\" to see bone names and this motion on its skeleton.\r\n\r\n{txt}";
                 }
                 else
                 {
@@ -711,21 +716,21 @@ namespace CodeWalker
                     var ix = Rpf9Index;
                     string N(ulong h) => ix.ByHash.TryGetValue(h, out var fe) ? fe.Path : h.ToString("x16");
                     var sb = new StringBuilder();
-                    sb.AppendLine("Secondary motion asset map: " + map.Count + " drawables");
+                    sb.AppendLine($"Secondary motion asset map: {map.Count} drawables");
                     sb.AppendLine();
                     foreach (var kv in map.OrderBy(kv => N(kv.Key), StringComparer.OrdinalIgnoreCase))
                     {
                         sb.AppendLine(N(kv.Key));
-                        foreach (var z in kv.Value) sb.AppendLine("    " + N(z));
+                        foreach (var z in kv.Value) sb.AppendLine($"    {N(z)}");
                     }
                     txt = sb.ToString();
                 }
             }
-            catch (Exception ex) { txt = "Not a file this version understands: " + ex.Message; }
+            catch (Exception ex) { txt = $"Not a file this version understands: {ex.Message}"; }
             finally { Cursor = Cursors.Default; }
             TextForm tf = new TextForm(this);
             tf.Show();
-            tf.LoadReadOnlyText(name + ".txt", path, txt.Replace("\r\n", "\n").Replace("\n", "\r\n"));
+            tf.LoadReadOnlyText($"{name}.txt", path, txt.Replace("\r\n", "\n").Replace("\n", "\r\n"));
             return true;
         }
         /// <summary>ModelForm callback: RPF9 clip dictionary bound to the viewed skeleton (decoded dictionaries are cached).</summary>
@@ -743,14 +748,14 @@ namespace CodeWalker
             else
             {
                 var data = fe.File.ExtractFile(fe);
-                if (data == null) { note = "unable to extract " + fe.Path; return null; }
+                if (data == null) { note = $"unable to extract {fe.Path}"; return null; }
                 dict = Rpf9Anim.Read(data, fe.VirtualSize);
             }
             rpf9ClipCache.Add(new KeyValuePair<string, Rpf9Anim.Dict>(name, dict));
             if (rpf9ClipCache.Count > 16) rpf9ClipCache.RemoveAt(0);
             var ycd = Rpf9Anim.ToYcd(dict, name, Rpf9Drawable.BoneHashMap(skel), out int matched, out int total);
-            note = name + ": " + ycd.ClipMapEntries.Length + " clips, " + matched + "/" + total + " bone tracks match this skeleton"
-                + (dict.Failed > 0 ? ", " + dict.Failed + " animations failed to decode" : "");
+            note =
+                $"{name}: {ycd.ClipMapEntries.Length} clips, {matched}/{total} bone tracks match this skeleton{(dict.Failed > 0 ? $", {dict.Failed} animations failed to decode" : "")}";
             return ycd;
         }
 
@@ -786,7 +791,7 @@ namespace CodeWalker
         }
 
         private class Rpf9RigInfo { public Rpf9FileEntry Entry; public HashSet<uint> Bones; public int Count; }
-        private readonly Dictionary<RpfFile, List<Rpf9RigInfo>> rpf9Rigs = new Dictionary<RpfFile, List<Rpf9RigInfo>>();
+        private readonly Dictionary<RpfFile, List<Rpf9RigInfo>> rpf9Rigs = new();
         private static RpfFile Rpf9Root(RpfFileEntry fe)
         {
             var r = fe?.File;
@@ -837,13 +842,13 @@ namespace CodeWalker
             }
             if (best == null || bestHits * 2 < used.Count) return null;
             var sk = ReadRpf9Rig(best.Entry);
-            if (sk != null) rigName = best.Entry.Name + " (best bone match, " + bestHits + "/" + used.Count + ")";
+            if (sk != null) rigName = $"{best.Entry.Name} (best bone match, {bestHits}/{used.Count})";
             return sk;
         }
 
-        private readonly Dictionary<uint, Rpf9FileEntry> rpf9BoneDonor = new Dictionary<uint, Rpf9FileEntry>(); // bone name hash -> a .zdd/.zft whose skeleton has it
-        private readonly HashSet<uint> rpf9BoneNoDonor = new HashSet<uint>();                                    // searched everywhere, not found
-        private readonly HashSet<Rpf9FileEntry> rpf9BoneScanned = new HashSet<Rpf9FileEntry>();
+        private readonly Dictionary<uint, Rpf9FileEntry> rpf9BoneDonor = new(); // bone name hash -> a .zdd/.zft whose skeleton has it
+        private readonly HashSet<uint> rpf9BoneNoDonor = new();                                    // searched everywhere, not found
+        private readonly HashSet<Rpf9FileEntry> rpf9BoneScanned = new();
 
         /// <summary>
         /// RPF9: skeletons that have these bones (garment layer bones a part uses but another part carries, GM_L01_*).
@@ -923,7 +928,7 @@ namespace CodeWalker
             }
             catch (Exception ex)
             {
-                UpdateStatus(name + ": kit decode failed (" + ex.Message + "), showing it as metadata");
+                UpdateStatus($"{name}: kit decode failed ({ex.Message}), showing it as metadata");
                 return false;
             }
             finally { Cursor = Cursors.Default; }
@@ -938,9 +943,11 @@ namespace CodeWalker
                 int found = ps.Count(p => ix.ByHash.ContainsKey(p.Drawable));
                 if (found == 0) continue;
                 outfits.Add(o);
-                labels.Add(o.NameText + "  (" + found + " parts: " + string.Join(", ", ps.Where(p => ix.ByHash.ContainsKey(p.Drawable)).Select(PartName)) + ")");
+                labels.Add(
+                    $"{o.NameText}  ({found} parts: {string.Join(", ", ps.Where(p => ix.ByHash.ContainsKey(p.Drawable)).Select(PartName))})");
             }
-            if (outfits.Count == 0) { UpdateStatus(name + ": no outfit with parts in the loaded archives, showing the kit as metadata"); return false; }
+            if (outfits.Count == 0) { UpdateStatus(
+                $"{name}: no outfit with parts in the loaded archives, showing the kit as metadata"); return false; }
 
             int pick = PickRpf9Outfit(name, labels);
             if (pick == -1) return false;   // XML
@@ -957,9 +964,10 @@ namespace CodeWalker
                 var kps = new List<Rpf9Drawable.KitPart>();
                 foreach (var p in parts)
                 {
-                    if (!ix.ByHash.TryGetValue(p.Drawable, out var pe)) { notes.Add(p.NameText + " not in the loaded archives"); continue; }
+                    if (!ix.ByHash.TryGetValue(p.Drawable, out var pe)) { notes.Add(
+                        $"{p.NameText} not in the loaded archives"); continue; }
                     var pd = pe.File.ExtractFile(pe);
-                    if (pd == null) { notes.Add("unable to extract " + pe.Name); continue; }
+                    if (pd == null) { notes.Add($"unable to extract {pe.Name}"); continue; }
                     kps.Add(new Rpf9Drawable.KitPart { Name = pe.Name, Data = pd, VirtualSize = pe.VirtualSize, TextureSwaps = kit.TextureSwaps(p) });
                     partEntries.Add(pe);
                 }
@@ -975,18 +983,21 @@ namespace CodeWalker
                     foreach (var kp in kps) { try { used.UnionWith(Rpf9Drawable.UsedBoneHashes(kp.Data, kp.VirtualSize)); } catch (Exception) { } }
                     rig = FindRpf9RigByBones(used, null, e9, out rigName);
                 }
-                item = Rpf9Drawable.ReadKit(Path.GetFileNameWithoutExtension(name) + " " + outfit.NameText, kps, rig, notes,
+                item = Rpf9Drawable.ReadKit($"{Path.GetFileNameWithoutExtension(name)} {outfit.NameText}", kps, rig, notes,
                     miss => FindRpf9BoneDonors(miss, partEntries));
-                rigNote = rig != null ? ", on rig " + rigName : ", no rig found";
-                if (item != null && item.MissingBones > 0) rigNote += " (" + item.MissingBones + " bones the meshes name aren't in the skeleton)";
+                rigNote = rig != null ? $", on rig {rigName}" : ", no rig found";
+                if (item != null && item.MissingBones > 0) rigNote +=
+                    $" ({item.MissingBones} bones the meshes name aren't in the skeleton)";
             }
             finally { Cursor = Cursors.Default; }
             if (item == null)
             {
-                MessageBox.Show("None of the outfit's parts decoded." + (notes.Count > 0 ? "\n" + string.Join("\n", notes.Take(5)) : ""), name);
+                MessageBox.Show(
+                    $"None of the outfit's parts decoded.{(notes.Count > 0 ? $"\n{string.Join("\n", notes.Take(5))}" : "")}", name);
                 return true;
             }
-            ShowRpf9Model(name, e9, new List<Rpf9Drawable.Item> { item }, notes, ", outfit " + outfit.NameText + " (" + partEntries.Count + " parts)" + rigNote, partEntries);
+            ShowRpf9Model(name, e9, new List<Rpf9Drawable.Item> { item }, notes,
+                $", outfit {outfit.NameText} ({partEntries.Count} parts){rigNote}", partEntries);
             return true;
         }
 
@@ -995,7 +1006,7 @@ namespace CodeWalker
         {
             using (var f = new Form())
             {
-                f.Text = title + ": pick an outfit";
+                f.Text = $"{title}: pick an outfit";
                 f.StartPosition = FormStartPosition.CenterParent;
                 f.Size = new System.Drawing.Size(900, 420);
                 f.MinimizeBox = false; f.MaximizeBox = false; f.ShowIcon = false; f.ShowInTaskbar = false;
@@ -1026,14 +1037,14 @@ namespace CodeWalker
             Rpf9LiveryInfo livInfo = null;
             int livPick = -1;
             try { livInfo = Rpf9LiveryInfoFor(name); if (livInfo != null && livInfo.Liveries.Count > 0) livPick = 0; liveryNote = Rpf9LiveryNote(livInfo, livPick); }
-            catch (Exception ex) { liveryNote = "livery lookup failed: " + ex.Message; livInfo = null; livPick = -1; Cursor = Cursors.Default; }
+            catch (Exception ex) { liveryNote = $"livery lookup failed: {ex.Message}"; livInfo = null; livPick = -1; Cursor = Cursors.Default; }
             string wheelNote = null;
             try { wheelNote = AttachRpf9Wheels(name, items, notes); }
-            catch (Exception ex) { wheelNote = "wheels failed: " + ex.Message; Cursor = Cursors.Default; }
+            catch (Exception ex) { wheelNote = $"wheels failed: {ex.Message}"; Cursor = Cursors.Default; }
             Rpf9TextureStore store = null;
             // livery texture pick -> (shaders textured, note suffix)
-            string LiveryShaderNote(ulong key) => key == 0 ? "" : (store.LiveryShaders == 0 ? " (texture missing, or no vehicle paint shader with a uv2 mesh to put it on)" : " (on " + store.LiveryShaders + " paint shader(s))")
-                + (store.LiveryInfo.Length > 0 ? "; " + store.LiveryInfo : "");
+            string LiveryShaderNote(ulong key) => key == 0 ? "" : (store.LiveryShaders == 0 ? " (texture missing, or no vehicle paint shader with a uv2 mesh to put it on)" : $" (on {store.LiveryShaders} paint shader(s))")
+                + (store.LiveryInfo.Length > 0 ? $"; {store.LiveryInfo}" : "");
             Cursor = Cursors.WaitCursor;
             try
             {
@@ -1044,17 +1055,19 @@ namespace CodeWalker
                     ulong liveryKey = livPick >= 0 ? livInfo.Liveries[livPick].Texture : 0;
                     textured = store.Apply(items, liveryKey, livPick >= 0 ? livInfo.Liveries[livPick].Stops : null);
                     liveryNote += LiveryShaderNote(liveryKey);
-                    if (store.Errors.Count > errs) texNote = "; texture errors: " + string.Join("; ", store.Errors.Skip(errs).Take(2));
+                    if (store.Errors.Count > errs) texNote =
+                        $"; texture errors: {string.Join("; ", store.Errors.Skip(errs).Take(2))}";
                 }
                 else { texNote = "; no TTDB texture packs (*.ttpf) found"; store = null; }
             }
-            catch (Exception ex) { texNote = "; textures failed: " + ex.Message; }
+            catch (Exception ex) { texNote = $"; textures failed: {ex.Message}"; }
             finally { Cursor = Cursors.Default; }
             texShaders = items.Sum(i => i.TexRefs.Select(t => t.Shader).Distinct().Count());
             var gf = Rpf9Drawable.ToGameFile(name, e, items);
             if (gf == null)
             {
-                MessageBox.Show("No drawable this version understands." + (notes.Count > 0 ? "\n" + string.Join("\n", notes.Take(5)) : ""), name);
+                MessageBox.Show(
+                    $"No drawable this version understands.{(notes.Count > 0 ? $"\n{string.Join("\n", notes.Take(5))}" : "")}", name);
                 return;
             }
             if (bounds != null && gf is YdrFile ydrb && ydrb.Drawable != null) ydrb.Drawable.Bound = bounds;
@@ -1064,13 +1077,13 @@ namespace CodeWalker
             else if (gf is YddFile ydd9) f9.LoadModels(ydd9);
             if (livInfo != null && livInfo.Liveries.Count > 0 && store != null)
             {
-                var labels = livInfo.Liveries.Select((l, i) => livInfo.Labels[i] + " (" + l.Texture.ToString("x16") + ")").ToList();
+                var labels = livInfo.Liveries.Select((l, i) => $"{livInfo.Labels[i]} ({l.Texture:x16})").ToList();
                 f9.SetRpf9Liveries(labels, livPick, idx =>
                 {
                     bool ok = idx >= 0 && idx < livInfo.Liveries.Count;
                     ulong key = ok ? livInfo.Liveries[idx].Texture : 0;
                     store.Apply(items, key, ok ? livInfo.Liveries[idx].Stops : null);
-                    return name + ": " + Rpf9LiveryNote(livInfo, idx) + LiveryShaderNote(key);
+                    return $"{name}: {Rpf9LiveryNote(livInfo, idx)}{LiveryShaderNote(key)}";
                 });
             }
             int nbones = items.Max(i => i.Bones);
@@ -1079,7 +1092,8 @@ namespace CodeWalker
             {
                 var clipDicts = Rpf9ClipDicts;
                 if (clipDicts.Count > 0) f9.SetRpf9Clips(clipDicts.Keys, LoadRpf9ClipDict);
-                animNote = ", " + nbones + " bones" + rigNote + (clipDicts.Count > 0 ? " (type a clip dictionary name to play clips)" : " (no .zcd clip dictionaries loaded)");
+                animNote =
+                    $", {nbones} bones{rigNote}{(clipDicts.Count > 0 ? " (type a clip dictionary name to play clips)" : " (no .zcd clip dictionaries loaded)")}";
             }
             else animNote = rigNote;
             var smNotes = new List<string>();
@@ -1088,16 +1102,17 @@ namespace CodeWalker
             if (secMotion.Count > 0)
             {
                 int bound = f9.SetRpf9SecMotion(secMotion);
-                animNote += ", " + secMotion.Count + " secondary motion (" + string.Join(", ", secMotion.GroupBy(z => z.Value.Type).OrderBy(g => g.Key).Select(g => g.Count() + " " + Rpf9SecMotion.Zsm.TypeName(g.Key)))
-                    + (bound < secMotion.Count ? "; " + (secMotion.Count - bound) + " with no matching bones" : "") + ")";
+                animNote +=
+                    $", {secMotion.Count} secondary motion ({string.Join(", ", secMotion.GroupBy(z => z.Value.Type).OrderBy(g => g.Key).Select(g => $"{g.Count()} {Rpf9SecMotion.Zsm.TypeName(g.Key)}"))}{(bound < secMotion.Count ? $"; {(secMotion.Count - bound)} with no matching bones" : "")})";
             }
             if (smNotes.Count > 0) notes.AddRange(smNotes);
             try { var vn = Rpf9VehicleRecipeNote(name); if (vn != null) notes.Insert(0, vn); }
-            catch (Exception ex) { notes.Add("paint recipes failed: " + ex.Message); }
+            catch (Exception ex) { notes.Add($"paint recipes failed: {ex.Message}"); }
             if (wheelNote != null) notes.Insert(0, wheelNote);
             if (liveryNote != null) notes.Insert(0, liveryNote);
             int ntri = items.Sum(i => i.Triangles);
-            UpdateStatus(name + ": " + items.Count + " drawable(s), " + ntri.ToString("N0") + " triangles" + animNote + boundsNote + ", " + textured + "/" + texShaders + " shaders textured" + texNote + (notes.Count > 0 ? "; " + notes.Count + " notes: " + string.Join("; ", notes.Take(3)) : ""));
+            UpdateStatus(
+                $"{name}: {items.Count} drawable(s), {ntri:N0} triangles{animNote}{boundsNote}, {textured}/{texShaders} shaders textured{texNote}{(notes.Count > 0 ? $"; {notes.Count} notes: {string.Join("; ", notes.Take(3))}" : "")}");
         }
 
         private void ViewRpf9Model(string name, string path, byte[] data, Rpf9FileEntry e)
@@ -1108,13 +1123,13 @@ namespace CodeWalker
                 Bounds bnd;
                 string bsum;
                 try { bnd = Rpf9Bounds.Read(data, (int)e.VirtualSize, ".zbn", out bsum); }
-                catch (Exception ex) { MessageBox.Show("Couldn't read the bounds: " + ex.Message, name); ViewHex(name, path, data); return; }
+                catch (Exception ex) { MessageBox.Show($"Couldn't read the bounds: {ex.Message}", name); ViewHex(name, path, data); return; }
                 if (bnd == null) { MessageBox.Show("No bound in this file.", name); ViewHex(name, path, data); return; }
                 var ybn9 = new YbnFile { Name = name, RpfFileEntry = e, Bounds = bnd, Loaded = true };
                 ModelForm fb = new ModelForm(this);
                 fb.Show();
                 fb.LoadModel(ybn9);
-                UpdateStatus(name + ": " + bsum + " (RPF9 material ids aren't mapped, so everything is grey)");
+                UpdateStatus($"{name}: {bsum} (RPF9 material ids aren't mapped, so everything is grey)");
                 return;
             }
             if (e.NameLower.EndsWith(".znv"))
@@ -1123,11 +1138,11 @@ namespace CodeWalker
                 YnvFile ynv9;
                 Rpf9Navmesh.Info ninfo;
                 try { ynv9 = Rpf9Navmesh.Read(data, name, e, out ninfo); }
-                catch (Exception ex) { MessageBox.Show("Couldn't read the navmesh: " + ex.Message, name); ViewHex(name, path, data); return; }
+                catch (Exception ex) { MessageBox.Show($"Couldn't read the navmesh: {ex.Message}", name); ViewHex(name, path, data); return; }
                 ModelForm fn = new ModelForm(this);
                 fn.Show();
                 fn.LoadNavmesh(ynv9);
-                UpdateStatus(name + ": " + ninfo.Summary);
+                UpdateStatus($"{name}: {ninfo.Summary}");
                 return;
             }
             //RPF9 drawable / drawable dictionary / fragment
@@ -1139,15 +1154,17 @@ namespace CodeWalker
             {
                 var rig = LoadRpf9Rig(e, out string rigName) ?? FindRpf9RigForPart(data, e, out rigName);
                 items = Rpf9Drawable.Read(data, e.VirtualSize, notes, rig);
-                if (items.Any(i => i.RigUse == 2)) rigNote = ", own skeleton attached to rig " + rigName;
-                else if (items.Any(i => i.RigUse == 1)) rigNote = ", skinned to rig " + rigName;
+                if (items.Any(i => i.RigUse == 2)) rigNote = $", own skeleton attached to rig {rigName}";
+                else if (items.Any(i => i.RigUse == 1)) rigNote = $", skinned to rig {rigName}";
                 int miss = items.Sum(i => i.MissingBones);
-                if (miss > 0) rigNote += " (" + miss + " bones the mesh names aren't in the skeleton; open the character's .zkit for the whole outfit)";
+                if (miss > 0) rigNote +=
+                    $" ({miss} bones the mesh names aren't in the skeleton; open the character's .zkit for the whole outfit)";
             }
             finally { Cursor = Cursors.Default; }
             if (items.Count == 0)
             {
-                MessageBox.Show("No drawable this version understands." + (notes.Count > 0 ? "\n" + string.Join("\n", notes.Take(5)) : ""), name);
+                MessageBox.Show(
+                    $"No drawable this version understands.{(notes.Count > 0 ? $"\n{string.Join("\n", notes.Take(5))}" : "")}", name);
                 ViewHex(name, path, data);
                 return;
             }
@@ -1158,9 +1175,9 @@ namespace CodeWalker
                 try
                 {
                     fragBound = Rpf9Bounds.Read(data, (int)e.VirtualSize, ".zft", out string bs);
-                    if (fragBound != null) fragBoundNote = ", collision: " + bs + " (tick Show collision meshes)";
+                    if (fragBound != null) fragBoundNote = $", collision: {bs} (tick Show collision meshes)";
                 }
-                catch (Exception ex) { notes.Add("bounds: " + ex.Message); }
+                catch (Exception ex) { notes.Add($"bounds: {ex.Message}"); }
             }
             ShowRpf9Model(name, e, items, notes, rigNote, new List<Rpf9FileEntry> { e }, fragBound, fragBoundNote);
         }

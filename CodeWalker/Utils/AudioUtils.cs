@@ -37,7 +37,7 @@ namespace CodeWalker.Utils
         {
             public object Key;
             public int Rate, Channels;
-            public readonly List<byte[]> Pieces = new List<byte[]>();
+            public readonly List<byte[]> Pieces = new();
             public long Bytes;
             public volatile bool Done, Cancel;
             public volatile string Error;
@@ -45,7 +45,7 @@ namespace CodeWalker.Utils
         }
         private PcmFeed feed;
         private int feedGen;
-        private readonly object feedLock = new object();
+        private readonly object feedLock = new();
 
         /// <summary>Error from the background decoder of the loaded streamed sound, if any.</summary>
         public string FeedError => feed?.Error;
@@ -57,7 +57,7 @@ namespace CodeWalker.Utils
         public enum PlayerState { Stopped, Playing, Paused };
         public PlayerState State { get; private set; } = PlayerState.Stopped;
 
-        private Stopwatch playtimer = new Stopwatch();
+        private Stopwatch playtimer = new();
         private int playBeginMs;
         private float trackLength;
         public bool trackFinished;
@@ -497,7 +497,7 @@ namespace CodeWalker.Utils
                                     parentname = parentname.Substring(0, ind);
                                 }
                             }
-                            var contname = parentname + "/" + shortname;
+                            var contname = $"{parentname}/{shortname}";
                             var hash = JenkHash.GenHash(contname);
                             awcentries[hash] = fentry;
                         }

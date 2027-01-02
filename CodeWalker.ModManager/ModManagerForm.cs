@@ -16,7 +16,7 @@ namespace CodeWalker.ModManager
     public partial class ModManagerForm : Form
     {
         public SettingsFile Settings;
-        public List<Mod> Mods = new List<Mod>();
+        public List<Mod> Mods = new();
         public Mod SelectedMod = null;
 
         public ModManagerForm()
@@ -37,28 +37,28 @@ namespace CodeWalker.ModManager
         {
             void initFail(string msg, string title)
             {
-                Invoke(new Action(() =>
+                Invoke(() =>
                 {
                     var msgex = "CodeWalker Mod Manager will now exit.";
                     MessageBoxEx.Show(this, $"{msg}\n\n{msgex}", title);
                     Close();
-                }));
+                });
             }
             void initSuccess()
             {
-                Invoke(new Action(() =>
+                Invoke(() =>
                 {
                     RefreshInstalledMods();//this doesn't really need to be invoked
-                }));
+                });
             }
 
             void showSelectFolderForm()
             {
-                Invoke(new Action(() =>
+                Invoke(() =>
                 {
                     var sff = new SelectFolderForm(Settings);
                     sff.ShowDialog(this);
-                }));
+                });
             }
 
 
@@ -87,7 +87,7 @@ namespace CodeWalker.ModManager
                     return;
                 }
 
-                Invoke(new Action(UpdateGameButtonText));
+                Invoke(UpdateGameButtonText);
 
                 var scankey = string.IsNullOrEmpty(Settings.AESKey);
                 if (scankey)
@@ -105,7 +105,7 @@ namespace CodeWalker.ModManager
                 {
                     HideWaitForm();
                 }
-                if (GTA5Keys.PC_AES_KEY == null)
+                if (GTA5Keys.PcAesKey == null)
                 {
                     var msg1 = $"Game exe not valid:\n{Settings.GameExePath}";
                     var msg2 = $"For game: {Settings.GameTitle}";
@@ -115,7 +115,7 @@ namespace CodeWalker.ModManager
                 }
                 if (scankey)
                 {
-                    Settings.AESKey = Convert.ToBase64String(GTA5Keys.PC_AES_KEY);
+                    Settings.AESKey = Convert.ToBase64String(GTA5Keys.PcAesKey);
                     Settings.Save();
                 }
 
@@ -127,7 +127,7 @@ namespace CodeWalker.ModManager
 
         private void UpdateGameButtonText()
         {
-            GameButton.Text = "Game: " + Settings.GameName;
+            GameButton.Text = $"Game: {Settings.GameName}";
         }
 
         private void RefreshInstalledMods()
@@ -144,11 +144,11 @@ namespace CodeWalker.ModManager
                 }
                 catch (Exception ex)
                 {
-                    UpdateStatus("Error loading mods: " + ex.ToString());
+                    UpdateStatus($"Error loading mods: {ex}");
                 }
                 HideWaitForm();
 
-                Invoke(new Action(() => RefreshInstalledModsUI()));
+                Invoke(() => RefreshInstalledModsUI());
             });
 
 
@@ -290,7 +290,7 @@ namespace CodeWalker.ModManager
             var errors = new List<string>();
             void installComplete()
             {
-                Invoke(new Action(() =>
+                Invoke(() =>
                 {
                     if (errors.Count > 0)
                     {
@@ -299,7 +299,7 @@ namespace CodeWalker.ModManager
                         MessageBoxEx.Show(this, $"{msg}\n\n{msgex}", "Error installing");
                     }
                     RefreshInstalledModsUI();
-                }));
+                });
             }
 
             Task.Run(() =>
@@ -363,7 +363,7 @@ namespace CodeWalker.ModManager
             }
             catch (Exception ex)
             {
-                MessageBoxEx.Show(this, "Unable to delete:\n" + ex.ToString());
+                MessageBoxEx.Show(this, $"Unable to delete:\n{ex}");
                 return;
             }
 
@@ -446,30 +446,30 @@ namespace CodeWalker.ModManager
         private WaitForm _WaitForm;
         private void ShowWaitForm(string msg)
         {
-            BeginInvoke(new Action(() =>
+            BeginInvoke(() =>
             {
                 if (_WaitForm != null) return;
                 _WaitForm = new WaitForm("Please wait...", msg);
                 _WaitForm.ShowDialog(this);
-            }));
+            });
         }
         private void HideWaitForm()
         {
-            Invoke(new Action(() =>
+            Invoke(() =>
             {
                 if (_WaitForm == null) return;
                 _WaitForm.Close();
                 _WaitForm = null;
-            }));
+            });
         }
 
 
         private void UpdateStatus(string msg)
         {
-            Invoke(new Action(() =>
+            Invoke(() =>
             {
                 StatusLabel.Text = msg;
-            }));
+            });
         }
 
 

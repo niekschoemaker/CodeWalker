@@ -39,7 +39,7 @@ namespace CodeWalker.GameFiles
             }
             catch (Exception ex)
             {
-                shader.LastError += ex.ToString() + "\r\n";
+                shader.LastError += $"{ex}\r\n";
                 return false;
             }
 

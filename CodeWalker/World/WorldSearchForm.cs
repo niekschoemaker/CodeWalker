@@ -18,8 +18,8 @@ namespace CodeWalker.World
 
         private volatile bool AbortOperation = false;
 
-        private List<BaseArchetype> ArchetypeResults = new List<BaseArchetype>();
-        private List<YmapEntityDef> EntityResults = new List<YmapEntityDef>();
+        private List<BaseArchetype> ArchetypeResults = new();
+        private List<YmapEntityDef> EntityResults = new();
 
         public WorldSearchForm(WorldForm worldForm)
         {
@@ -118,7 +118,7 @@ namespace CodeWalker.World
                     }
                 }
 
-                ArchetypeSearchUpdateStatus("Search complete. " + results.Count.ToString() + " archetypes found.");
+                ArchetypeSearchUpdateStatus($"Search complete. {results.Count} archetypes found.");
                 ArchetypeSearchComplete();
             });
 
@@ -130,7 +130,7 @@ namespace CodeWalker.World
             {
                 if (InvokeRequired)
                 {
-                    Invoke(new Action(() => { ArchetypeSearchUpdateStatus(text); }));
+                    Invoke(() => { ArchetypeSearchUpdateStatus(text); });
                 }
                 else
                 {
@@ -146,7 +146,7 @@ namespace CodeWalker.World
             {
                 if (InvokeRequired)
                 {
-                    BeginInvoke(new Action(() => { ArchetypeSearchAddResult(arch); }));
+                    BeginInvoke(() => { ArchetypeSearchAddResult(arch); });
                 }
                 else
                 {
@@ -163,7 +163,7 @@ namespace CodeWalker.World
             {
                 if (InvokeRequired)
                 {
-                    Invoke(new Action(() => { ArchetypeSearchComplete(); }));
+                    Invoke(() => { ArchetypeSearchComplete(); });
                 }
                 else
                 {
@@ -189,7 +189,7 @@ namespace CodeWalker.World
                 return;
             }
 
-            SaveFileDialog.FileName = "Archetypes_" + ArchetypeSearchTextBox.Text;
+            SaveFileDialog.FileName = $"Archetypes_{ArchetypeSearchTextBox.Text}";
             if (SaveFileDialog.ShowDialog() != DialogResult.OK)
             {
                 return;
@@ -360,7 +360,7 @@ namespace CodeWalker.World
                     }
                 }
 
-                EntitySearchUpdateStatus("Search complete. " + results.Count.ToString() + " entities found.");
+                EntitySearchUpdateStatus($"Search complete. {results.Count} entities found.");
                 EntitySearchComplete();
             });
         }
@@ -371,7 +371,7 @@ namespace CodeWalker.World
             {
                 if (InvokeRequired)
                 {
-                    Invoke(new Action(() => { EntitySearchUpdateStatus(text); }));
+                    Invoke(() => { EntitySearchUpdateStatus(text); });
                 }
                 else
                 {
@@ -387,7 +387,7 @@ namespace CodeWalker.World
             {
                 if (InvokeRequired)
                 {
-                    BeginInvoke(new Action(() => { EntitySearchAddResult(ent); }));
+                    BeginInvoke(() => { EntitySearchAddResult(ent); });
                 }
                 else
                 {
@@ -404,7 +404,7 @@ namespace CodeWalker.World
             {
                 if (InvokeRequired)
                 {
-                    Invoke(new Action(() => { EntitySearchComplete(); }));
+                    Invoke(() => { EntitySearchComplete(); });
                 }
                 else
                 {
@@ -432,7 +432,7 @@ namespace CodeWalker.World
                 return;
             }
 
-            SaveFileDialog.FileName = "Entities_" + EntitySearchTextBox.Text;
+            SaveFileDialog.FileName = $"Entities_{EntitySearchTextBox.Text}";
             if (SaveFileDialog.ShowDialog() != DialogResult.OK)
             {
                 return;

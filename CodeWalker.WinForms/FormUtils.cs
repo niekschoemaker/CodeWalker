@@ -269,7 +269,7 @@ namespace CodeWalker
             string[] names = name.Split('.');
             if (names.Length > 0)
             {
-                type = asmb.GetType(ns + "." + names[0]);
+                type = asmb.GetType($"{ns}.{names[0]}");
             }
             for (int i = 1; i < names.Length; i++)
             {

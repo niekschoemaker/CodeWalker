@@ -154,7 +154,7 @@ public sealed class FbxConverter
 
 
         var d = new Drawable();
-        d.Name = name + ".#dr";
+        d.Name = $"{name}.#dr";
         d.ShaderGroup = sgrp;
         d.BoundingCenter = bsCen;
         d.BoundingSphereRadius = bsRad;
@@ -684,7 +684,7 @@ public sealed class FbxConverter
             spsName = "normal";
         }
 
-        var spsFileName = spsName + ".sps";
+        var spsFileName = $"{spsName}.sps";
 
         shader.Name = JenkHash.GenHash(spsName);
         shader.FileName = JenkHash.GenHash(spsFileName);

@@ -22,7 +22,7 @@ public static class PathUtil
     public static string AppPath = AppContext.BaseDirectory;
     public static string WorkPath = Directory.GetCurrentDirectory();
 
-    public static Dictionary<string, string> pathCache = new Dictionary<string, string>();
+    public static Dictionary<string, string> pathCache = new();
 
     public static string GetFilePath(string appRelativePath)
     {

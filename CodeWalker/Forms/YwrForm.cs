@@ -44,7 +44,7 @@ namespace CodeWalker.Forms
 
         private void UpdateFormTitle()
         {
-            Text = fileName + " - Waypoint Records Viewer - CodeWalker by dexyfex";
+            Text = $"{fileName} - Waypoint Records Viewer - CodeWalker by dexyfex";
         }
 
 
@@ -126,7 +126,7 @@ namespace CodeWalker.Forms
 
         private void ExportButton_Click(object sender, EventArgs e)
         {
-            saveFileDialog.FileName = Path.GetFileNameWithoutExtension(fileName) + ".csv";
+            saveFileDialog.FileName = $"{Path.GetFileNameWithoutExtension(fileName)}.csv";
             if (saveFileDialog.ShowDialog() == DialogResult.OK)
             {
                 File.WriteAllText(saveFileDialog.FileName, GenerateText());

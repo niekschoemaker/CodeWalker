@@ -251,7 +251,7 @@ internal static class ReferenceConversions
                 return ConvertData<T>(block.Data);
             }
         }
-        throw new Exception("Couldn't find " + name.ToString() + " block.");
+        throw new Exception($"Couldn't find {name} block.");
     }
     public static string[] GetStrings(Meta meta)
     {

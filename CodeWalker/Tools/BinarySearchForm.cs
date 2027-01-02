@@ -63,7 +63,7 @@ namespace CodeWalker.Tools
             {
                 if (InvokeRequired)
                 {
-                    Invoke(new Action(() => { UpdateStatus(text); }));
+                    Invoke(() => { UpdateStatus(text); });
                 }
                 else
                 {
@@ -78,7 +78,7 @@ namespace CodeWalker.Tools
             {
                 if (InvokeRequired)
                 {
-                    Invoke(new Action(() => { RPFScanComplete(); }));
+                    Invoke(() => { RPFScanComplete(); });
                 }
                 else
                 {
@@ -167,7 +167,7 @@ namespace CodeWalker.Tools
             Task.Run(() =>
             {
 
-                FileSearchAddResult("Searching " + searchfolder + "...");
+                FileSearchAddResult($"Searching {searchfolder}...");
 
                 string[] filenames = Directory.GetFiles(searchfolder);
 
@@ -194,13 +194,13 @@ namespace CodeWalker.Tools
 
                         if (hitlen1 == bytelen)
                         {
-                            FileSearchAddResult(finf.Name + ":" + (i - bytelen));
+                            FileSearchAddResult($"{finf.Name}:{(i - bytelen)}");
                             matchcount++;
                             hitlen1 = 0;
                         }
                         if (hitlen2 == bytelen)
                         {
-                            FileSearchAddResult(finf.Name + ":" + (i - bytelen));
+                            FileSearchAddResult($"{finf.Name}:{(i - bytelen)}");
                             matchcount++;
                             hitlen2 = 0;
                         }
@@ -229,11 +229,11 @@ namespace CodeWalker.Tools
             {
                 if (InvokeRequired)
                 {
-                    Invoke(new Action(() => { FileSearchAddResult(result); }));
+                    Invoke(() => { FileSearchAddResult(result); });
                 }
                 else
                 {
-                    FileSearchResultsTextBox.AppendText(result + "\r\n");
+                    FileSearchResultsTextBox.AppendText($"{result}\r\n");
                 }
             }
             catch { }
@@ -245,7 +245,7 @@ namespace CodeWalker.Tools
             {
                 if (InvokeRequired)
                 {
-                    Invoke(new Action(() => { FileSearchComplete(); }));
+                    Invoke(() => { FileSearchComplete(); });
                 }
                 else
                 {
@@ -271,7 +271,7 @@ namespace CodeWalker.Tools
 
 
 
-        private List<RpfSearchResult> RpfSearchResults = new List<RpfSearchResult>();
+        private List<RpfSearchResult> RpfSearchResults = new();
         private RpfEntry RpfSelectedEntry = null;
         private int RpfSelectedOffset = -1;
         private int RpfSelectedLength = 0;
@@ -304,7 +304,7 @@ namespace CodeWalker.Tools
             {
                 if (InvokeRequired)
                 {
-                    Invoke(new Action(() => { RpfSearchAddResult(result); }));
+                    Invoke(() => { RpfSearchAddResult(result); });
                 }
                 else
                 {
@@ -433,7 +433,7 @@ namespace CodeWalker.Tools
                         var duration = DateTime.Now - starttime;
                         if (AbortOperation)
                         {
-                            UpdateStatus(duration.ToString(@"hh\:mm\:ss") + " - Search aborted.");
+                            UpdateStatus($"{duration:hh\\:mm\\:ss} - Search aborted.");
                             InProgress = false;
                             RpfSearchComplete();
                             return;
@@ -514,7 +514,7 @@ namespace CodeWalker.Tools
                 }
 
                 var totdur = DateTime.Now - starttime;
-                UpdateStatus(totdur.ToString(@"hh\:mm\:ss") + " - Search complete. " + resultcount.ToString() + " results found.");
+                UpdateStatus($"{totdur:hh\\:mm\\:ss} - Search complete. {resultcount} results found.");
                 InProgress = false;
                 RpfSearchComplete();
             });
@@ -525,7 +525,7 @@ namespace CodeWalker.Tools
             {
                 if (InvokeRequired)
                 {
-                    Invoke(new Action(() => { RpfSearchComplete(); }));
+                    Invoke(() => { RpfSearchComplete(); });
                 }
                 else
                 {
@@ -561,13 +561,13 @@ namespace CodeWalker.Tools
                 string fpath = SaveFileDialog.FileName;
 
                 StringBuilder sb = new StringBuilder();
-                sb.AppendLine("CodeWalker Search Results for \"" + RpfSearchTextBox.Text + "\"");
+                sb.AppendLine($"CodeWalker Search Results for \"{RpfSearchTextBox.Text}\"");
                 sb.AppendLine("[File path], [Byte offset]");
                 if (RpfSearchResults != null)
                 {
                     foreach (var r in RpfSearchResults)
                     {
-                        sb.AppendLine(r.FileEntry.Path + ", " + r.Offset.ToString());
+                        sb.AppendLine($"{r.FileEntry.Path}, {r.Offset}");
                     }
                 }
 
@@ -653,7 +653,7 @@ namespace CodeWalker.Tools
                 RpfDirectoryEntry rde = entry as RpfDirectoryEntry;
                 if (rde != null)
                 {
-                    FileInfoLabel.Text = rde.Path + " (Directory)";
+                    FileInfoLabel.Text = $"{rde.Path} (Directory)";
                     DataTextBox.Text = "[Please select a data file]";
                 }
                 else
@@ -676,7 +676,7 @@ namespace CodeWalker.Tools
             byte[] data = rfe.File.ExtractFile(rfe);
 
             int datalen = (data != null) ? data.Length : 0;
-            FileInfoLabel.Text = rfe.Path + " (" + typestr + " file)  -  " + TextUtil.GetBytesReadable(datalen);
+            FileInfoLabel.Text = $"{rfe.Path} ({typestr} file)  -  {TextUtil.GetBytesReadable(datalen)}";
 
 
             if (ShowLargeFileContentsCheckBox.Checked || (datalen < 524287)) //512K
@@ -828,7 +828,7 @@ namespace CodeWalker.Tools
             if (data == null)
             {
                 Cursor = Cursors.Default;
-                DataTextBox.Text = "[Error extracting file! " + rfe.File.LastError + "]";
+                DataTextBox.Text = $"[Error extracting file! {rfe.File.LastError}]";
                 return;
             }
 
@@ -879,7 +879,7 @@ namespace CodeWalker.Tools
 
                     if (i == selline) selstartc = finb.Length;
 
-                    finb.AppendLine(hexb.ToString() + "| " + texb.ToString());
+                    finb.AppendLine($"{hexb}| {texb}");
 
                     if (i == selline) selendc = finb.Length - 1;
                 }
@@ -948,7 +948,7 @@ namespace CodeWalker.Tools
 
                 if (data == null)
                 {
-                    MessageBox.Show("Error extracting file! " + rfe.File.LastError);
+                    MessageBox.Show($"Error extracting file! {rfe.File.LastError}");
                     return;
                 }
 
@@ -960,7 +960,7 @@ namespace CodeWalker.Tools
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("Error saving file! " + ex.ToString());
+                    MessageBox.Show($"Error saving file! {ex}");
                 }
 
             }

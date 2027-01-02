@@ -25,7 +25,7 @@ public sealed class CliTests : IDisposable
         File.WriteAllBytes(ybn, content);
 
         var stdin = Console.In;
-        Console.SetIn(new StringReader(answer is null ? "" : answer + "\n"));
+        Console.SetIn(new StringReader(answer is null ? "" : $"{answer}\n"));
         try
         {
             await FixInvalid.FixInvalidAssets(folder, ybnOnly: true);

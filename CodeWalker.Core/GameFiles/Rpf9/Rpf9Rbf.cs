@@ -25,10 +25,10 @@ public class Rpf9Rbf
 {
     readonly byte[] d;
     int p, version;
-    readonly List<string> names = new List<string>();
+    readonly List<string> names = new();
 
     // content= (sub_1411CC510) -> (value code, values per line); 'x' = hex bytes, 'u' = UTF-16 text
-    static readonly Dictionary<string, (char Code, int Per)> CONTENT = new Dictionary<string, (char, int)>
+    static readonly Dictionary<string, (char Code, int Per)> CONTENT = new()
     {
         { "int_array", ('i', 1) }, { "char_array", ('x', 0) }, { "short_array", ('h', 1) }, { "float_array", ('f', 1) },
         { "vector2_array", ('f', 2) }, { "vec2v_array", ('f', 4) }, { "vector3_array", ('f', 3) }, { "vec3v_array", ('f', 4) },
@@ -218,7 +218,7 @@ public class Rpf9Rbf
                 {
                     float x = BitConverter.ToSingle(d, p), y = BitConverter.ToSingle(d, p + 4), z = BitConverter.ToSingle(d, p + 8);
                     p += 12;
-                    return F(x) + ", " + F(y) + ", " + F(z);
+                    return $"{F(x)}, {F(y)}, {F(z)}";
                 }
             case 6: return Str(U16());
         }

@@ -18,7 +18,7 @@ public sealed record GameFormat(string Name, Type FileType, Func<string, bool> M
 public static partial class GameFormats
 {
     private static GameFormat Ext<T>(string ext, Func<string, string>? maskSaveStamps = null, Func<RpfFileEntry, byte[], RpfFileEntry, byte[], string?>? equivalent = null)
-        => new(ext, typeof(T), n => n.EndsWith("." + ext), maskSaveStamps, equivalent);
+        => new(ext, typeof(T), n => n.EndsWith($".{ext}"), maskSaveStamps, equivalent);
 
     // Writing bounds rebuilds the BVH, materials and quantization, see BoundsEquivalence.
     private static string? YbnEquivalent(RpfFileEntry entry, byte[] data, RpfFileEntry rebuiltEntry, byte[] rebuilt)

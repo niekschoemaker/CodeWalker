@@ -109,7 +109,7 @@ namespace CodeWalker.Utils
                 LogConsole.ReadSince(0, lines);
                 output.Clear();
             }
-            output.AppendText(string.Join("\r\n", lines) + "\r\n");
+            output.AppendText($"{string.Join("\r\n", lines)}\r\n");
         }
 
         private void CopyText()

@@ -152,7 +152,7 @@ public sealed class WaypointRecordEntry : ResourceSystemBlock
     }
     public void WriteXml(StringBuilder sb, int indent)
     {
-        YwrXml.SelfClosingTag(sb, indent, "Position " + FloatUtil.GetVector3XmlString(Position));
+        YwrXml.SelfClosingTag(sb, indent, $"Position {FloatUtil.GetVector3XmlString(Position)}");
         YwrXml.ValueTag(sb, indent, "Unk0", Unk0.ToString());
         YwrXml.ValueTag(sb, indent, "Unk1", Unk1.ToString());
         YwrXml.ValueTag(sb, indent, "Unk2", Unk2.ToString());

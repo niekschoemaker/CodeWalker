@@ -162,7 +162,7 @@ public sealed partial class GameFileCache
             }
             else
             {
-                itemtype = kvp.Key.FileType.ToString() + ".Unk" + kvp.Key.ItemType.ToString();
+                itemtype = $"{kvp.Key.FileType}.Unk{kvp.Key.ItemType}";
             }
             if (kvp.Key.IsContainer)
             {
@@ -175,7 +175,7 @@ public sealed partial class GameFileCache
                 sb2.Append("     ");
                 foreach (var val in kvp.Value)
                 {
-                    sb2.Append(val.ToString());
+                    sb2.Append(val);
                     sb2.Append("   ");
                 }
 
@@ -237,7 +237,7 @@ public sealed partial class GameFileCache
                 }
                 catch (Exception ex)
                 {
-                    UpdateStatus("Error! " + ex.ToString());
+                    UpdateStatus($"Error! {ex}");
                 }
             }
         }
@@ -915,7 +915,7 @@ public sealed partial class GameFileCache
                         }
                         catch (Exception ex)
                         {
-                            UpdateStatus("Error! " + ex.ToString());
+                            UpdateStatus($"Error! {ex}");
                             errorfiles.Add(entry);
                         }
                         if (ddstest && (ytdfile != null) && (ytdfile.TextureDict != null))
@@ -1010,7 +1010,7 @@ public sealed partial class GameFileCache
                         }
                         catch (Exception ex)
                         {
-                            UpdateStatus("Error! " + ex.ToString());
+                            UpdateStatus($"Error! {ex}");
                             errorfiles.Add(entry);
                         }
                         if (xmltest && (ybn != null) && (ybn.Bounds != null))
@@ -1180,7 +1180,7 @@ public sealed partial class GameFileCache
                         }
                         catch (Exception ex)
                         {
-                            UpdateStatus("Error! " + ex.ToString());
+                            UpdateStatus($"Error! {ex}");
                             errorfiles.Add(entry);
                         }
                         if (savetest && (ydr != null) && (ydr.Drawable != null))
@@ -1237,7 +1237,7 @@ public sealed partial class GameFileCache
                         }
                         catch (Exception ex)
                         {
-                            UpdateStatus("Error! " + ex.ToString());
+                            UpdateStatus($"Error! {ex}");
                             errorfiles.Add(entry);
                         }
                         if (savetest && (ydd != null) && (ydd.DrawableDict != null))
@@ -1306,7 +1306,7 @@ public sealed partial class GameFileCache
                         }
                         catch (Exception ex)
                         {
-                            UpdateStatus("Error! " + ex.ToString());
+                            UpdateStatus($"Error! {ex}");
                             errorfiles.Add(entry);
                         }
                         if (xmltest && (yft != null) && (yft.Fragment != null))
@@ -1351,7 +1351,8 @@ public sealed partial class GameFileCache
                                 if (n < 10)
                                 {
                                     flagdict[w.Flags] = n + 1;
-                                    sb.AppendLine(entry.Path + " Window " + i.ToString() + ": Flags " + w.Flags.ToString() + ", Low:" + w.FlagsLo.ToString() + ", High:" + w.FlagsHi.ToString());
+                                    sb.AppendLine(
+                                        $"{entry.Path} Window {i}: Flags {w.Flags}, Low:{w.FlagsLo}, High:{w.FlagsHi}");
                                 }
                             }
                         }
@@ -1389,7 +1390,7 @@ public sealed partial class GameFileCache
                         }
                         catch (Exception ex)
                         {
-                            UpdateStatus("Error! " + ex.ToString());
+                            UpdateStatus($"Error! {ex}");
                             errorfiles.Add(entry);
                         }
                         if (savetest && (ypt != null) && (ypt.PtfxList != null))
@@ -1445,7 +1446,7 @@ public sealed partial class GameFileCache
                         }
                         catch (Exception ex)
                         {
-                            UpdateStatus("Error! " + ex.ToString());
+                            UpdateStatus($"Error! {ex}");
                             errorfiles.Add(entry);
                         }
                         if (xmltest && (ynv != null) && (ynv.Nav != null))
@@ -1604,7 +1605,7 @@ public sealed partial class GameFileCache
                 }
                 catch (Exception ex)
                 {
-                    UpdateStatus("Error! " + ex.ToString());
+                    UpdateStatus($"Error! {ex}");
                 }
             }
         }
@@ -1650,7 +1651,7 @@ public sealed partial class GameFileCache
                 }
                 catch (Exception ex)
                 {
-                    UpdateStatus("Error! " + ex.ToString());
+                    UpdateStatus($"Error! {ex}");
                 }
 
             }
@@ -1698,7 +1699,7 @@ public sealed partial class GameFileCache
                 }
                 catch (Exception ex)
                 {
-                    UpdateStatus("Error! " + ex.ToString());
+                    UpdateStatus($"Error! {ex}");
                 }
 
             }
@@ -1770,7 +1771,7 @@ public sealed partial class GameFileCache
                 }
                 catch (Exception ex)
                 {
-                    UpdateStatus("Error! " + ex.ToString());
+                    UpdateStatus($"Error! {ex}");
                 }
             }
         }
@@ -1933,7 +1934,7 @@ public sealed partial class GameFileCache
                 }
                 catch (Exception ex)
                 {
-                    UpdateStatus("Error! " + ex.ToString());
+                    UpdateStatus($"Error! {ex}");
                 }
             }
         }
@@ -2098,12 +2099,12 @@ public sealed partial class GameFileCache
 
                         if (ydr == null)
                         {
-                            errs.Add(entry.Path + ": Couldn't read file");
+                            errs.Add($"{entry.Path}: Couldn't read file");
                             continue;
                         }
                         if (ydr.Drawable == null)
                         {
-                            errs.Add(entry.Path + ": Couldn't read drawable data");
+                            errs.Add($"{entry.Path}: Couldn't read drawable data");
                             continue;
                         }
                         drawablecount++;
@@ -2127,12 +2128,12 @@ public sealed partial class GameFileCache
 
                         if (ydd == null)
                         {
-                            errs.Add(entry.Path + ": Couldn't read file");
+                            errs.Add($"{entry.Path}: Couldn't read file");
                             continue;
                         }
                         if (ydd.Dict == null)
                         {
-                            errs.Add(entry.Path + ": Couldn't read drawable dictionary data");
+                            errs.Add($"{entry.Path}: Couldn't read drawable dictionary data");
                             continue;
                         }
                         foreach (var drawable in ydd.Dict.Values)
@@ -2159,12 +2160,12 @@ public sealed partial class GameFileCache
 
                         if (yft == null)
                         {
-                            errs.Add(entry.Path + ": Couldn't read file");
+                            errs.Add($"{entry.Path}: Couldn't read file");
                             continue;
                         }
                         if (yft.Fragment == null)
                         {
-                            errs.Add(entry.Path + ": Couldn't read fragment data");
+                            errs.Add($"{entry.Path}: Couldn't read fragment data");
                             continue;
                         }
                         if (yft.Fragment.Drawable != null)
@@ -2227,7 +2228,7 @@ public sealed partial class GameFileCache
                 }
                 catch (Exception ex)
                 {
-                    errs.Add(entry.Path + ": " + ex.ToString());
+                    errs.Add($"{entry.Path}: {ex}");
                 }
             }
         }
@@ -2270,7 +2271,7 @@ public sealed partial class GameFileCache
                         default:
                             break;
                     }
-                    sbverts.AppendLine("   public " + typestr + " Component" + compid.ToString() + ";");
+                    sbverts.AppendLine($"   public {typestr} Component{compid};");
                     compid++;
                 }
 
@@ -2282,7 +2283,7 @@ public sealed partial class GameFileCache
         string vertstr = sbverts.ToString();
         string verrstr = string.Join("\r\n", errs);
 
-        UpdateStatus((DateTime.Now - starttime).ToString() + " elapsed, " + drawablecount.ToString() + " drawables, " + errs.Count.ToString() + " errors.");
+        UpdateStatus($"{(DateTime.Now - starttime)} elapsed, {drawablecount} drawables, {errs.Count} errors.");
 
     }
     public void TestCacheFiles()
@@ -2323,7 +2324,7 @@ public sealed partial class GameFileCache
                 }
                 catch (Exception ex)
                 {
-                    UpdateStatus("Error! " + ex.ToString());
+                    UpdateStatus($"Error! {ex}");
                 }
             }
         }
@@ -2542,7 +2543,8 @@ public sealed partial class GameFileCache
             {
                 var svp = s.GetSortedList(vp.Value);
                 var defval = svp.FirstOrDefault();
-                MetaXml.SelfClosingTag(sb, 3, string.Format(otstr, ((ShaderParamNames)vp.Key).ToString(), "Vector") + " " + FloatUtil.GetVector4XmlString(defval));
+                MetaXml.SelfClosingTag(sb, 3,
+                    $"{string.Format(otstr, ((ShaderParamNames)vp.Key).ToString(), "Vector")} {FloatUtil.GetVector4XmlString(defval)}");
             }
             foreach (var ap in arrparams)
             {
@@ -2550,7 +2552,7 @@ public sealed partial class GameFileCache
                 MetaXml.OpenTag(sb, 3, string.Format(otstr, ((ShaderParamNames)ap.Key).ToString(), "Array"));
                 foreach (var vec in defval)
                 {
-                    MetaXml.SelfClosingTag(sb, 4, "Value " + FloatUtil.GetVector4XmlString(vec));
+                    MetaXml.SelfClosingTag(sb, 4, $"Value {FloatUtil.GetVector4XmlString(vec)}");
                 }
                 MetaXml.CloseTag(sb, 3, "Item");
             }
@@ -2617,7 +2619,7 @@ public sealed partial class GameFileCache
         {
             MetaXml.OpenTag(sb, 1, "Item");
             MetaXml.StringTag(sb, 2, "Name", shadername);
-            MetaXml.StringTag(sb, 2, "FileName", shadername.ToLowerInvariant() + ".sps");
+            MetaXml.StringTag(sb, 2, "FileName", $"{shadername.ToLowerInvariant()}.sps");
             MetaXml.OpenTag(sb, 2, "Parameters");
             dict.TryGetValue(shadername, out var pdict);
             if (pdict != null)
@@ -3017,7 +3019,7 @@ public sealed partial class GameFileCache
         public VertexType VertexType { get { return (VertexType)Flags; } }
         public override string ToString()
         {
-            return Types.ToString() + ", " + VertexType.ToString();
+            return $"{Types}, {VertexType}";
         }
     }
 }

@@ -11,7 +11,7 @@ public sealed class NavMeshRoads
     private const float BinSize = 32.0f;
     private const float MaxHeight = 2.0f;
 
-    private readonly Dictionary<(int, int), List<Lanes>> bins = new Dictionary<(int, int), List<Lanes>>();
+    private readonly Dictionary<(int, int), List<Lanes>> bins = new();
 
     /// <param name="Left">Distance of the left side to the line between the nodes. Negative when it's on the left.</param>
     private readonly record struct Lanes(Vector3 Start, Vector3 End, float Left, float Right);

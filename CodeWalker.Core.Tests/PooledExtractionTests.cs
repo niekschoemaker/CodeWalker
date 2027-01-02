@@ -16,7 +16,7 @@ public class PooledExtractionTests
     {
         var data = GameData.Require();
         var settings = TestSettings.Current;
-        var format = new GameFormat(ext, typeof(object), n => n.EndsWith("." + ext));
+        var format = new GameFormat(ext, typeof(object), n => n.EndsWith($".{ext}"));
         int compared = 0, encrypted = 0;
         foreach (var entry in data.Sample(format, settings.SampleSize, settings.MaxFileMB).OfType<RpfResourceFileEntry>())
         {

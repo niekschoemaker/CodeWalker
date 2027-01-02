@@ -89,12 +89,12 @@ namespace CodeWalker.Tools
             }
             if (!Directory.Exists(FolderTextBox.Text))
             {
-                MessageBox.Show("Folder doesn't exist: " + FolderTextBox.Text);
+                MessageBox.Show($"Folder doesn't exist: {FolderTextBox.Text}");
                 return;
             }
             if (!Directory.Exists(OutputFolderTextBox.Text))
             {
-                MessageBox.Show("Folder doesn't exist: " + OutputFolderTextBox.Text);
+                MessageBox.Show($"Folder doesn't exist: {OutputFolderTextBox.Text}");
                 return;
             }
             if(string.IsNullOrEmpty(FileMatchTextBox.Text) || (FileMatchTextBox.Text.Length < 3))
@@ -108,7 +108,7 @@ namespace CodeWalker.Tools
 
             string searchpath = FolderTextBox.Text;
             string outputpath = OutputFolderTextBox.Text;
-            string replpath = searchpath + "\\";
+            string replpath = $"{searchpath}\\";
             string matchstr = FileMatchTextBox.Text;
             bool endswith = MatchEndsWithRadio.Checked;
             bool compress = CompressCheckBox.Checked;
@@ -204,7 +204,7 @@ namespace CodeWalker.Tools
                     }
                 }
 
-                File.WriteAllText(outputpath + "\\_errors.txt", errsb.ToString());
+                File.WriteAllText($"{outputpath}\\_errors.txt", errsb.ToString());
 
                 UpdateExtractStatus("Complete.");
                 InProgress = false;

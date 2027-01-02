@@ -253,11 +253,11 @@ namespace CodeWalker.Project.Panels
                 ScenarioPointTypeComboBox.SelectedItem = ((object)p.Type) ?? "";
                 ScenarioPointModelSetComboBox.SelectedItem = ((object)p.ModelSet) ?? "";
                 ScenarioPointInteriorTextBox.Text = p.InteriorName.ToString();
-                ScenarioPointInteriorHashLabel.Text = "Hash: " + p.InteriorName.Hash.ToString();
+                ScenarioPointInteriorHashLabel.Text = $"Hash: {p.InteriorName.Hash}";
                 ScenarioPointGroupTextBox.Text = p.GroupName.ToString();
-                ScenarioPointGroupHashLabel.Text = "Hash: " + p.GroupName.Hash.ToString();
+                ScenarioPointGroupHashLabel.Text = $"Hash: {p.GroupName.Hash}";
                 ScenarioPointImapTextBox.Text = p.IMapName.ToString();
-                ScenarioPointImapHashLabel.Text = "Hash: " + p.IMapName.Hash.ToString();
+                ScenarioPointImapHashLabel.Text = $"Hash: {p.IMapName.Hash}";
                 ScenarioPointTimeStartUpDown.Value = p.TimeStart;
                 ScenarioPointTimeEndUpDown.Value = p.TimeEnd;
                 ScenarioPointProbabilityUpDown.Value = p.Probability;
@@ -300,11 +300,11 @@ namespace CodeWalker.Project.Panels
                 ScenarioEntityAddToProjectButton.Enabled = !ScenarioEntityDeleteButton.Enabled;
                 ScenarioEntityPositionTextBox.Text = FloatUtil.GetVector3String(e.Position);
                 ScenarioEntityTypeTextBox.Text = e.TypeName.ToString();
-                ScenarioEntityTypeHashLabel.Text = "Hash: " + e.TypeName.Hash.ToString();
+                ScenarioEntityTypeHashLabel.Text = $"Hash: {e.TypeName.Hash}";
                 ScenarioEntityMayNotAlwaysExistCheckBox.Checked = e.EntityMayNotAlwaysExist;
                 ScenarioEntitySpecificallyPreventArtPointsCheckBox.Checked = e.SpecificallyPreventArtPoints;
                 var pc = e.ScenarioPoints?.Length ?? 0;
-                ScenarioEntityInfoLabel.Text = pc.ToString() + " override point" + ((pc != 1) ? "s" : "");
+                ScenarioEntityInfoLabel.Text = $"{pc} override point{((pc != 1) ? "s" : "")}";
                 ScenarioEntityPointsListBox.Items.Clear();
                 ScenarioEntityAddPointButton.Enabled = true;
 
@@ -367,19 +367,19 @@ namespace CodeWalker.Project.Panels
                 ScenarioEntityPointDeleteButton.Enabled = ProjectForm.ScenarioExistsInProject(CurrentScenario);
                 ScenarioEntityPointAddToProjectButton.Enabled = !ScenarioEntityPointDeleteButton.Enabled;
                 ScenarioEntityPointNameTextBox.Text = p.NameHash.ToString();
-                ScenarioEntityPointNameHashLabel.Text = "Hash: " + p.NameHash.Hash.ToString();
+                ScenarioEntityPointNameHashLabel.Text = $"Hash: {p.NameHash.Hash}";
                 ScenarioEntityPointPositionTextBox.Text = FloatUtil.GetVector3String(p.OffsetPosition);
                 ScenarioEntityPointRotationQuatBox.Value = p.OffsetRotation.ToQuaternion();
                 ScenarioEntityPointSpawnTypeTextBox.Text = p.SpawnType.ToString();
-                ScenarioEntityPointSpawnTypeHashLabel.Text = "Hash: " + p.SpawnType.Hash.ToString();
+                ScenarioEntityPointSpawnTypeHashLabel.Text = $"Hash: {p.SpawnType.Hash}";
                 ScenarioEntityPointPedTypeTextBox.Text = p.PedType.ToString();
-                ScenarioEntityPointPedTypeHashLabel.Text = "Hash: " + p.PedType.Hash.ToString();
+                ScenarioEntityPointPedTypeHashLabel.Text = $"Hash: {p.PedType.Hash}";
                 ScenarioEntityPointGroupTextBox.Text = p.Group.ToString();
-                ScenarioEntityPointGroupHashLabel.Text = "Hash: " + p.Group.Hash.ToString();
+                ScenarioEntityPointGroupHashLabel.Text = $"Hash: {p.Group.Hash}";
                 ScenarioEntityPointInteriorTextBox.Text = p.Interior.ToString();
-                ScenarioEntityPointInteriorHashLabel.Text = "Hash: " + p.Interior.Hash.ToString();
+                ScenarioEntityPointInteriorHashLabel.Text = $"Hash: {p.Interior.Hash}";
                 ScenarioEntityPointRequiredImapTextBox.Text = p.RequiredImap.ToString();
-                ScenarioEntityPointRequiredImapHashLabel.Text = "Hash: " + p.RequiredImap.Hash.ToString();
+                ScenarioEntityPointRequiredImapHashLabel.Text = $"Hash: {p.RequiredImap.Hash}";
                 ScenarioEntityPointAvailableInMpSpComboBox.SelectedItem = p.AvailableInMpSp;
                 ScenarioEntityPointProbabilityTextBox.Text = FloatUtil.ToString(p.Probability);
                 ScenarioEntityPointTimeTillPedLeavesTextBox.Text = FloatUtil.ToString(p.TimeTillPedLeaves);
@@ -419,7 +419,7 @@ namespace CodeWalker.Project.Panels
                 ScenarioChainDeleteButton.Enabled = ScenarioChainNodeDeleteButton.Enabled;// ScenarioExistsInProject(CurrentScenario);
                 ScenarioChainAddToProjectButton.Enabled = !ScenarioChainDeleteButton.Enabled;
                 ScenarioChainEdgesListBox.Items.Clear();
-                ScenarioChainEdgeCountLabel.Text = "Edge Count: " + (n.Chain?.EdgeIds?.Length ?? 0).ToString();
+                ScenarioChainEdgeCountLabel.Text = $"Edge Count: {(n.Chain?.EdgeIds?.Length ?? 0)}";
                 ScenarioChainUnk1UpDown.Value = n.Chain?.Unk1 ?? 0;
 
                 if ((n.Chain != null) && (n.Chain.Edges != null))
@@ -491,7 +491,7 @@ namespace CodeWalker.Project.Panels
                 ScenarioChainNodeAddToProjectButton.Enabled = !ScenarioChainNodeDeleteButton.Enabled;
                 ScenarioChainNodePositionTextBox.Text = FloatUtil.GetVector3String(n.Position);
                 ScenarioChainNodePropTextBox.Text = n.PropHash.ToString();
-                ScenarioChainNodePropHashLabel.Text = "Hash: " + n.PropHash.Hash.ToString();
+                ScenarioChainNodePropHashLabel.Text = $"Hash: {n.PropHash.Hash}";
                 ScenarioChainNodeTypeComboBox.SelectedItem = ((object)n.Type) ?? "";
                 ScenarioChainNodeHasIncomingCheckBox.Checked = n.HasIncomingEdges;
                 ScenarioChainNodeHasOutgoingCheckBox.Checked = n.HasOutgoingEdges;
@@ -599,11 +599,11 @@ namespace CodeWalker.Project.Panels
                 ScenarioClusterPointTypeComboBox.SelectedItem = ((object)p.Type) ?? "";
                 ScenarioClusterPointModelSetComboBox.SelectedItem = ((object)p.ModelSet) ?? "";
                 ScenarioClusterPointInteriorTextBox.Text = p.InteriorName.ToString();
-                ScenarioClusterPointInteriorHashLabel.Text = "Hash: " + p.InteriorName.Hash.ToString();
+                ScenarioClusterPointInteriorHashLabel.Text = $"Hash: {p.InteriorName.Hash}";
                 ScenarioClusterPointGroupTextBox.Text = p.GroupName.ToString();
-                ScenarioClusterPointGroupHashLabel.Text = "Hash: " + p.GroupName.Hash.ToString();
+                ScenarioClusterPointGroupHashLabel.Text = $"Hash: {p.GroupName.Hash}";
                 ScenarioClusterPointImapTextBox.Text = p.IMapName.ToString();
-                ScenarioClusterPointImapHashLabel.Text = "Hash: " + p.IMapName.Hash.ToString();
+                ScenarioClusterPointImapHashLabel.Text = $"Hash: {p.IMapName.Hash}";
                 ScenarioClusterPointTimeStartUpDown.Value = p.TimeStart;
                 ScenarioClusterPointTimeEndUpDown.Value = p.TimeEnd;
                 ScenarioClusterPointProbabilityUpDown.Value = p.Probability;
@@ -664,7 +664,8 @@ namespace CodeWalker.Project.Panels
             var paths = CurrentScenario?.CScenarioPointRegion?.Paths;
             if (paths == null) return;
 
-            if (MessageBox.Show("Are you sure you want to delete this scenario chain edge?\n" + CurrentScenarioChainEdge.ToString() + "\n\nThis operation cannot be undone. Continue?", "Confirm delete", MessageBoxButtons.YesNo) != DialogResult.Yes)
+            if (MessageBox.Show(
+                    $"Are you sure you want to delete this scenario chain edge?\n{CurrentScenarioChainEdge}\n\nThis operation cannot be undone. Continue?", "Confirm delete", MessageBoxButtons.YesNo) != DialogResult.Yes)
             {
                 return;
             }
@@ -879,7 +880,7 @@ namespace CodeWalker.Project.Panels
                 hash = JenkHash.GenHash(name);
                 JenkIndex.Ensure(name);
             }
-            ScenarioPointInteriorHashLabel.Text = "Hash: " + hash.ToString();
+            ScenarioPointInteriorHashLabel.Text = $"Hash: {hash}";
             lock (ProjectForm.ProjectSyncRoot)
             {
                 if (CurrentScenarioNode.MyPoint.InteriorName != hash)
@@ -902,7 +903,7 @@ namespace CodeWalker.Project.Panels
                 hash = JenkHash.GenHash(name);
                 JenkIndex.Ensure(name);
             }
-            ScenarioPointGroupHashLabel.Text = "Hash: " + hash.ToString();
+            ScenarioPointGroupHashLabel.Text = $"Hash: {hash}";
             lock (ProjectForm.ProjectSyncRoot)
             {
                 if (CurrentScenarioNode.MyPoint.GroupName != hash)
@@ -925,7 +926,7 @@ namespace CodeWalker.Project.Panels
                 hash = JenkHash.GenHash(name);
                 JenkIndex.Ensure(name);
             }
-            ScenarioPointImapHashLabel.Text = "Hash: " + hash.ToString();
+            ScenarioPointImapHashLabel.Text = $"Hash: {hash}";
             lock (ProjectForm.ProjectSyncRoot)
             {
                 if (CurrentScenarioNode.MyPoint.IMapName != hash)
@@ -1152,7 +1153,7 @@ namespace CodeWalker.Project.Panels
                 hash = JenkHash.GenHash(name);
                 JenkIndex.Ensure(name);
             }
-            ScenarioEntityTypeHashLabel.Text = "Hash: " + hash.ToString();
+            ScenarioEntityTypeHashLabel.Text = $"Hash: {hash}";
             lock (ProjectForm.ProjectSyncRoot)
             {
                 if (CurrentScenarioNode.Entity.TypeName != hash)
@@ -1311,7 +1312,7 @@ namespace CodeWalker.Project.Panels
                 hash = JenkHash.GenHash(name);
                 JenkIndex.Ensure(name);
             }
-            ScenarioEntityPointNameHashLabel.Text = "Hash: " + hash.ToString();
+            ScenarioEntityPointNameHashLabel.Text = $"Hash: {hash}";
             lock (ProjectForm.ProjectSyncRoot)
             {
                 if (CurrentScenarioNode.EntityPoint.NameHash != hash)
@@ -1335,7 +1336,7 @@ namespace CodeWalker.Project.Panels
                 hash = JenkHash.GenHash(name);
                 JenkIndex.Ensure(name);
             }
-            ScenarioEntityPointSpawnTypeHashLabel.Text = "Hash: " + hash.ToString();
+            ScenarioEntityPointSpawnTypeHashLabel.Text = $"Hash: {hash}";
             lock (ProjectForm.ProjectSyncRoot)
             {
                 if (CurrentScenarioNode.EntityPoint.SpawnType != hash)
@@ -1359,7 +1360,7 @@ namespace CodeWalker.Project.Panels
                 hash = JenkHash.GenHash(name);
                 JenkIndex.Ensure(name);
             }
-            ScenarioEntityPointPedTypeHashLabel.Text = "Hash: " + hash.ToString();
+            ScenarioEntityPointPedTypeHashLabel.Text = $"Hash: {hash}";
             lock (ProjectForm.ProjectSyncRoot)
             {
                 if (CurrentScenarioNode.EntityPoint.PedType != hash)
@@ -1383,7 +1384,7 @@ namespace CodeWalker.Project.Panels
                 hash = JenkHash.GenHash(name);
                 JenkIndex.Ensure(name);
             }
-            ScenarioEntityPointGroupHashLabel.Text = "Hash: " + hash.ToString();
+            ScenarioEntityPointGroupHashLabel.Text = $"Hash: {hash}";
             lock (ProjectForm.ProjectSyncRoot)
             {
                 if (CurrentScenarioNode.EntityPoint.Group != hash)
@@ -1406,7 +1407,7 @@ namespace CodeWalker.Project.Panels
                 hash = JenkHash.GenHash(name);
                 JenkIndex.Ensure(name);
             }
-            ScenarioEntityPointInteriorHashLabel.Text = "Hash: " + hash.ToString();
+            ScenarioEntityPointInteriorHashLabel.Text = $"Hash: {hash}";
             lock (ProjectForm.ProjectSyncRoot)
             {
                 if (CurrentScenarioNode.EntityPoint.Interior != hash)
@@ -1429,7 +1430,7 @@ namespace CodeWalker.Project.Panels
                 hash = JenkHash.GenHash(name);
                 JenkIndex.Ensure(name);
             }
-            ScenarioEntityPointRequiredImapHashLabel.Text = "Hash: " + hash.ToString();
+            ScenarioEntityPointRequiredImapHashLabel.Text = $"Hash: {hash}";
             lock (ProjectForm.ProjectSyncRoot)
             {
                 if (CurrentScenarioNode.EntityPoint.RequiredImap != hash)
@@ -1702,7 +1703,7 @@ namespace CodeWalker.Project.Panels
                 hash = JenkHash.GenHash(name);
                 JenkIndex.Ensure(name);
             }
-            ScenarioChainNodePropHashLabel.Text = "Hash: " + hash.ToString();
+            ScenarioChainNodePropHashLabel.Text = $"Hash: {hash}";
             lock (ProjectForm.ProjectSyncRoot)
             {
                 if (CurrentScenarioNode.ChainingNode.PropHash != hash)
@@ -2186,7 +2187,7 @@ namespace CodeWalker.Project.Panels
                 hash = JenkHash.GenHash(name);
                 JenkIndex.Ensure(name);
             }
-            ScenarioClusterPointInteriorHashLabel.Text = "Hash: " + hash.ToString();
+            ScenarioClusterPointInteriorHashLabel.Text = $"Hash: {hash}";
             lock (ProjectForm.ProjectSyncRoot)
             {
                 if (CurrentScenarioNode.ClusterMyPoint.InteriorName != hash)
@@ -2209,7 +2210,7 @@ namespace CodeWalker.Project.Panels
                 hash = JenkHash.GenHash(name);
                 JenkIndex.Ensure(name);
             }
-            ScenarioClusterPointGroupHashLabel.Text = "Hash: " + hash.ToString();
+            ScenarioClusterPointGroupHashLabel.Text = $"Hash: {hash}";
             lock (ProjectForm.ProjectSyncRoot)
             {
                 if (CurrentScenarioNode.ClusterMyPoint.GroupName != hash)
@@ -2232,7 +2233,7 @@ namespace CodeWalker.Project.Panels
                 hash = JenkHash.GenHash(name);
                 JenkIndex.Ensure(name);
             }
-            ScenarioClusterPointImapHashLabel.Text = "Hash: " + hash.ToString();
+            ScenarioClusterPointImapHashLabel.Text = $"Hash: {hash}";
             lock (ProjectForm.ProjectSyncRoot)
             {
                 if (CurrentScenarioNode.ClusterMyPoint.IMapName != hash)

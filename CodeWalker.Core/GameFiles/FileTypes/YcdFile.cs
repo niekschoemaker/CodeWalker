@@ -73,7 +73,7 @@ public sealed class YcdFile : GameFile, PackedFile
     {
         CutsceneMap = new Dictionary<MetaHash, ClipMapEntry>();
 
-        var replstr = "-" + cutIndex.ToString();
+        var replstr = $"-{cutIndex}";
 
         foreach (var cme in ClipMapEntries)
         {

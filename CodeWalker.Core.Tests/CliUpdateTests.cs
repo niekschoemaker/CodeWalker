@@ -35,7 +35,7 @@ public sealed class CliUpdateTests : IDisposable
     {
         var content = "new version"u8.ToArray();
         gitHub.Download = content;
-        var good = new ReleaseAsset("x", "sha256:" + Convert.ToHexString(SHA256.HashData(content)).ToLowerInvariant(), "https://example.com/x");
+        var good = new ReleaseAsset("x", $"sha256:{Convert.ToHexString(SHA256.HashData(content)).ToLowerInvariant()}", "https://example.com/x");
         var token = TestContext.Current.CancellationToken;
 
         await gitHub.Client.DownloadAsync(good, Path.Combine(folder, "good"), null, token);
@@ -51,10 +51,10 @@ public sealed class CliUpdateTests : IDisposable
     {
         var program = Path.Combine(folder, "cwparser");
         File.WriteAllText(program, "old");
-        File.WriteAllText(program + ".new", "new");
+        File.WriteAllText($"{program}.new", "new");
         if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(program, UnixFileMode.UserRead | UnixFileMode.UserExecute);
 
-        Standalone.Replace(program, program + ".new");
+        Standalone.Replace(program, $"{program}.new");
         Standalone.DeleteOldFile(program);
 
         Assert.Equal("new", File.ReadAllText(program));

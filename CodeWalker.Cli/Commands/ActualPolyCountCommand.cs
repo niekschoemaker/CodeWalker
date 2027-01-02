@@ -18,7 +18,7 @@ internal class ActualPolyCountCommand : AsyncCommand<ActualPolyCountCommand.Sett
 
     }
 
-    private ConcurrentDictionary<string, string> hashLookup = new ConcurrentDictionary<string, string>();
+    private ConcurrentDictionary<string, string> hashLookup = new();
 
     private void populateHashLookup(string path)
     {

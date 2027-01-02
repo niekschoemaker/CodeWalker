@@ -32,7 +32,7 @@ public sealed class Vehicle
     {
         Name = name;
         MetaHash modelhash = JenkHash.GenHashLower(name);
-        MetaHash modelhashhi = JenkHash.GenHashLower(name + "_hi");
+        MetaHash modelhashhi = JenkHash.GenHashLower($"{name}_hi");
         var yfthash = hidef ? modelhashhi : modelhash;
 
         if (gfc.VehiclesInitDict.TryGetValue(modelhash, out var vid))

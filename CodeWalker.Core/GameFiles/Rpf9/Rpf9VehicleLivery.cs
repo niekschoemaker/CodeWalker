@@ -37,9 +37,9 @@ public class Rpf9VehicleLivery
     }
     public class Result
     {
-        public readonly List<Livery> Liveries = new List<Livery>();
-        public readonly List<string> StickerRecipes = new List<string>();   // brands made of stickers (placement not decoded)
-        public readonly List<string> Errors = new List<string>();
+        public readonly List<Livery> Liveries = new();
+        public readonly List<string> StickerRecipes = new();   // brands made of stickers (placement not decoded)
+        public readonly List<string> Errors = new();
         public int Recipes;
     }
 
@@ -54,14 +54,14 @@ public class Rpf9VehicleLivery
     /// <summary>Slots of the wheel mods: rims, rims_rear, tyres, tyres_rear, spare_wheels (joaat of each name matches).</summary>
     public static readonly string[] WheelSlots = { "rims", "rims_rear", "tyres", "tyres_rear", "spare_wheels" };
 
-    readonly List<Rpf9FileEntry> recipeFiles = new List<Rpf9FileEntry>(), dataFiles = new List<Rpf9FileEntry>();
-    readonly Dictionary<ulong, Result> cache = new Dictionary<ulong, Result>();
-    readonly Dictionary<ulong, List<KeyValuePair<Rpf9FileEntry, XmlElement>>> docCache = new Dictionary<ulong, List<KeyValuePair<Rpf9FileEntry, XmlElement>>>();
+    readonly List<Rpf9FileEntry> recipeFiles = new(), dataFiles = new();
+    readonly Dictionary<ulong, Result> cache = new();
+    readonly Dictionary<ulong, List<KeyValuePair<Rpf9FileEntry, XmlElement>>> docCache = new();
     Rpf9FileEntry catalogue;   // common_vehicle.zmt: the shared wheel mods
     Dictionary<uint, XmlElement> catMods, catElements, catAttach;
     Dictionary<uint, uint> catPaints;   // paint name hash -> Colour (0xAABBGGRR)
-    readonly List<string> catErrors = new List<string>();
-    public readonly List<string> Errors = new List<string>();
+    readonly List<string> catErrors = new();
+    public readonly List<string> Errors = new();
     public int FileCount { get; private set; }
 
     /// <summary>Sorts the vehicle_metadata .zmt files into recipe files and livery data files (one pass over their bytes).</summary>
@@ -75,8 +75,8 @@ public class Rpf9VehicleLivery
             if (string.Equals(fe.Name, "common_vehicle.zmt", StringComparison.OrdinalIgnoreCase)) catalogue = fe;
             byte[] d;
             try { d = fe.File.ExtractFile(fe); }
-            catch (Exception ex) { Errors.Add(fe.Path + ": " + ex.Message); continue; }
-            if (d == null) { Errors.Add("unable to extract " + fe.Path); continue; }
+            catch (Exception ex) { Errors.Add($"{fe.Path}: {ex.Message}"); continue; }
+            if (d == null) { Errors.Add($"unable to extract {fe.Path}"); continue; }
             if (IndexOf(d, tr) >= 0) recipeFiles.Add(fe);
             if (IndexOf(d, td) >= 0) dataFiles.Add(fe);
         }
@@ -208,22 +208,22 @@ public class Rpf9VehicleLivery
         public string Name;          // the mod name (hash_XXXXXXXX)
         public string Slot;          // one of WheelSlots
         public string Label;         // hash_73B59518 (VEHICLEMOD_RIM_...), may be empty
-        public readonly List<ulong> Assets = new List<ulong>();   // element Asset: RPF9 name hash of the wheel model
-        public readonly List<WheelAttach> Attach = new List<WheelAttach>();
+        public readonly List<ulong> Assets = new();   // element Asset: RPF9 name hash of the wheel model
+        public readonly List<WheelAttach> Attach = new();
         public string File;
     }
     public class Wheels
     {
         public string Preset;        // the base spec preset used (hash_51019114 Name)
-        public readonly List<string> Presets = new List<string>();   // all presets of the vehicle's specs
+        public readonly List<string> Presets = new();   // all presets of the vehicle's specs
         public string Spec;
         public float WheelScale, WheelScaleRear;   // base spec record hash_E59AA857 (0 = not found)
-        public readonly List<WheelMod> Mods = new List<WheelMod>();
-        public readonly List<string> Errors = new List<string>();
+        public readonly List<WheelMod> Mods = new();
+        public readonly List<string> Errors = new();
         public string RecipeFile, CatalogueFile;
     }
 
-    readonly Dictionary<ulong, Wheels> wheelCache = new Dictionary<ulong, Wheels>();
+    readonly Dictionary<ulong, Wheels> wheelCache = new();
 
     /// <summary>
     /// The wheels of a vehicle model: the mods of the first base spec preset (hash_51019114, the one named
@@ -269,8 +269,8 @@ public class Rpf9VehicleLivery
                 if (res.Presets.Contains(name)) continue;
                 res.Presets.Add(name);
                 // prefer <spec>_preset0 (by hash: the strings are encrypted in the files)
-                bool zero = ValueHash(name) == Rpf9Psin.Joaat(spec + "_preset0");
-                if (preset == null || (zero && ValueHash(res.Preset) != Rpf9Psin.Joaat(res.Spec + "_preset0")))
+                bool zero = ValueHash(name) == Rpf9Psin.Joaat($"{spec}_preset0");
+                if (preset == null || (zero && ValueHash(res.Preset) != Rpf9Psin.Joaat($"{res.Spec}_preset0")))
                 { preset = it; presetFile = kv.Key.Path; res.Preset = name; res.Spec = spec; }
             }
         if (preset == null) { lock (wheelCache) wheelCache[vh] = res; return res; }
@@ -336,9 +336,9 @@ public class Rpf9VehicleLivery
     /// </summary>
     public static string AttachWheels(Wheels w, List<Rpf9Drawable.Item> items, Func<ulong, Rpf9FileEntry> findModel, List<string> notes)
     {
-        foreach (var er in w.Errors.Take(2)) notes?.Add("wheels: " + er);
+        foreach (var er in w.Errors.Take(2)) notes?.Add($"wheels: {er}");
         if (w.Preset == null) return "wheels: no base spec preset (hash_51019114) for this vehicle in vehicle_metadata.rpf";
-        if (w.Mods.Count == 0) return "wheels: preset " + w.Preset + " (" + w.RecipeFile + ") lists no rim/tyre mods";
+        if (w.Mods.Count == 0) return $"wheels: preset {w.Preset} ({w.RecipeFile}) lists no rim/tyre mods";
         var host = items.FirstOrDefault(i => Rpf9Drawable.BoneHashMap(i.Drawable?.Skeleton) != null);
         if (host == null) return "wheels: the drawable has no RPF9 skeleton to put them on";
         var skel = host.Drawable.Skeleton;
@@ -350,15 +350,16 @@ public class Rpf9VehicleLivery
             m = null;
             Rpf9Strings.Names64.TryGetValue(asset, out var an);
             var fe = findModel(asset);
-            if (fe == null) { notes?.Add("wheels: model " + (an ?? asset.ToString("x16")) + " (_hi.zdr) not found in the loaded archives (levels.rpf\\levels\\americas\\vehicles\\vehicles_wheels.rpf)"); models[asset] = null; return null; }
+            if (fe == null) { notes?.Add(
+                $"wheels: model {(an ?? asset.ToString("x16"))} (_hi.zdr) not found in the loaded archives (levels.rpf\\levels\\americas\\vehicles\\vehicles_wheels.rpf)"); models[asset] = null; return null; }
             try
             {
                 var data = fe.File.ExtractFile(fe);
                 if (data != null && Rpf9Drawable.ReadBounds(data, fe.VirtualSize, out var mn, out var mx))
                     m = Tuple.Create(an ?? fe.Name, data, (long)fe.VirtualSize, Math.Max(mx.Y - mn.Y, mx.Z - mn.Z) * 0.5f);
-                else notes?.Add("wheels: " + fe.Path + ": no drawable");
+                else notes?.Add($"wheels: {fe.Path}: no drawable");
             }
-            catch (Exception ex) { notes?.Add("wheels: " + fe.Path + ": " + ex.Message); }
+            catch (Exception ex) { notes?.Add($"wheels: {fe.Path}: {ex.Message}"); }
             models[asset] = m;
             return m;
         }
@@ -401,17 +402,19 @@ public class Rpf9VehicleLivery
                     });
                     n++;
                 }
-                if (n > 0) drawn.Add(m.Item1 + " x" + n);
+                if (n > 0) drawn.Add($"{m.Item1} x{n}");
             }
         int merged = Rpf9Drawable.Attach(host, parts, notes);
         var inv = CultureInfo.InvariantCulture;
         var sb = new System.Text.StringBuilder();
-        sb.Append("wheels: " + merged + " part(s) from preset " + w.Preset + " of " + w.Spec + " (" + w.RecipeFile + (w.Presets.Count > 1 ? ", " + (w.Presets.Count - 1) + " other preset(s) not shown" : "") + ")");
-        if (drawn.Count > 0) sb.Append(": " + string.Join(", ", drawn));
-        sb.Append("; size = wheelScale " + w.WheelScale.ToString("0.######", inv) + " / rear " + w.WheelScaleRear.ToString("0.######", inv) + " as rim radius (inferred)");
-        if (noScale > 0) sb.Append(", " + noScale + " drawn unscaled (no wheelScale or rim radius)");
+        sb.Append(
+            $"wheels: {merged} part(s) from preset {w.Preset} of {w.Spec} ({w.RecipeFile}{(w.Presets.Count > 1 ? $", {(w.Presets.Count - 1)} other preset(s) not shown" : "")})");
+        if (drawn.Count > 0) sb.Append($": {string.Join(", ", drawn)}");
+        sb.Append(
+            $"; size = wheelScale {w.WheelScale.ToString("0.######", inv)} / rear {w.WheelScaleRear.ToString("0.######", inv)} as rim radius (inferred)");
+        if (noScale > 0) sb.Append($", {noScale} drawn unscaled (no wheelScale or rim radius)");
         sb.Append("; rotations and Mirror drawn as stored (whether the game also flips right-side wheels is not decoded)");
-        if (noBone > 0) sb.Append("; " + noBone + " attach point(s) on bones this model lacks");
+        if (noBone > 0) sb.Append($"; {noBone} attach point(s) on bones this model lacks");
         return sb.ToString();
     }
 
@@ -433,7 +436,7 @@ public class Rpf9VehicleLivery
             {
                 var d = Extract(catalogue, catErrors);
                 var xml = d != null ? Rpf9Psin.ToXml(d, catalogue) : null;
-                if (string.IsNullOrEmpty(xml)) { catErrors.Add(catalogue.Path + ": no XML"); catPaints = paints; catMods = mods; return; }
+                if (string.IsNullOrEmpty(xml)) { catErrors.Add($"{catalogue.Path}: no XML"); catPaints = paints; catMods = mods; return; }
                 var doc = new XmlDocument();
                 var set = new XmlReaderSettings { IgnoreWhitespace = true, DtdProcessing = DtdProcessing.Ignore };
                 using (var xr = XmlReader.Create(new System.IO.StringReader(xml), set))
@@ -469,7 +472,7 @@ public class Rpf9VehicleLivery
                     }
                 }
             }
-            catch (Exception ex) { catErrors.Add(catalogue.Path + ": " + ex.Message); }
+            catch (Exception ex) { catErrors.Add($"{catalogue.Path}: {ex.Message}"); }
             catElements = elements; catAttach = att; catPaints = paints; catMods = mods;
         }
     }
@@ -492,8 +495,8 @@ public class Rpf9VehicleLivery
 
     static byte[] Extract(Rpf9FileEntry fe, List<string> errors)
     {
-        try { var d = fe.File.ExtractFile(fe); if (d == null) errors.Add("unable to extract " + fe.Path); return d; }
-        catch (Exception ex) { errors.Add(fe.Path + ": " + ex.Message); return null; }
+        try { var d = fe.File.ExtractFile(fe); if (d == null) errors.Add($"unable to extract {fe.Path}"); return d; }
+        catch (Exception ex) { errors.Add($"{fe.Path}: {ex.Message}"); return null; }
     }
 
     static XmlElement Parse(byte[] d, Rpf9FileEntry fe, List<string> errors)
@@ -506,7 +509,7 @@ public class Rpf9VehicleLivery
             doc.LoadXml(xml);
             return doc.DocumentElement;
         }
-        catch (Exception ex) { errors.Add(fe.Path + ": " + ex.Message); return null; }
+        catch (Exception ex) { errors.Add($"{fe.Path}: {ex.Message}"); return null; }
     }
 
     /// <summary>The records: the Items of the root's Data list (all Items one level under any root child).</summary>

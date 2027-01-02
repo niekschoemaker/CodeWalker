@@ -69,7 +69,7 @@ namespace CodeWalker.Rendering
         GpuVarsBuffer<TreesLodShaderPSEntityVars> PSEntityVars;
         ID3D11SamplerState texsampler;
 
-        private Dictionary<VertexType, ID3D11InputLayout> layouts = new Dictionary<VertexType, ID3D11InputLayout>();
+        private Dictionary<VertexType, ID3D11InputLayout> layouts = new();
 
         public bool Deferred = false;
 

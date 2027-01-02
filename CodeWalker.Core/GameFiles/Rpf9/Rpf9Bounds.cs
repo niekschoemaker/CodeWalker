@@ -31,7 +31,7 @@ public static class Rpf9Bounds
             case 9: return "cylinder";
             case 13: return "box (8 corners)";
             case 14: return "cylinder (type 14)";
-            default: return "type " + t;
+            default: return $"type {t}";
         }
     }
 
@@ -39,17 +39,18 @@ public static class Rpf9Bounds
     {
         public byte[] B;
         public int Cpu;
-        public Dictionary<int, int> Counts = new Dictionary<int, int>();
+        public Dictionary<int, int> Counts = new();
         public int Polygons;
 
         public int Ptr(int o)
         {
             ulong v = BitConverter.ToUInt64(B, o);
             if (v == 0) return -1;
-            if (v < CpuBase || v >= CpuBase + (ulong)Cpu) throw new Exception("pointer 0x" + v.ToString("x") + " at 0x" + o.ToString("x") + " is outside the CPU half");
+            if (v < CpuBase || v >= CpuBase + (ulong)Cpu) throw new Exception(
+                $"pointer 0x{v:x} at 0x{o:x} is outside the CPU half");
             return (int)(v - CpuBase);
         }
-        public Vector3 V3(int o) => new Vector3(BitConverter.ToSingle(B, o), BitConverter.ToSingle(B, o + 4), BitConverter.ToSingle(B, o + 8));
+        public Vector3 V3(int o) => new(BitConverter.ToSingle(B, o), BitConverter.ToSingle(B, o + 4), BitConverter.ToSingle(B, o + 8));
         public float F(int o) => BitConverter.ToSingle(B, o);
     }
 
@@ -69,8 +70,8 @@ public static class Rpf9Bounds
         }
         var b = ReadBound(r, at, 0);
         var parts = new List<string>();
-        foreach (var kv in r.Counts) parts.Add(kv.Value + " " + TypeName(kv.Key));
-        summary = string.Join(", ", parts) + (r.Polygons > 0 ? ", " + r.Polygons.ToString("N0") + " polygons" : "");
+        foreach (var kv in r.Counts) parts.Add($"{kv.Value} {TypeName(kv.Key)}");
+        summary = string.Join(", ", parts) + (r.Polygons > 0 ? $", {r.Polygons:N0} polygons" : "");
         return b;
     }
 

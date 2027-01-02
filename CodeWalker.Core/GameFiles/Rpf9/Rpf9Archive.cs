@@ -45,7 +45,7 @@ internal class Rpf9Toc
     public readonly uint None;
     private readonly ulong[] ColHash;
     private readonly int[] ColOff, ColEs;
-    private readonly Dictionary<ulong, int> ByHash = new Dictionary<ulong, int>();
+    private readonly Dictionary<ulong, int> ByHash = new();
 
     public Rpf9Toc(byte[] t)
     {
@@ -143,7 +143,8 @@ internal class Rpf9Toc
         if (raw.Length < 0x40 || BitConverter.ToUInt32(raw, 0) != 0x52504639) throw new InvalidDataException("not RPF9");
         int end = BitConverter.ToInt32(raw, 4), lk = BitConverter.ToInt32(raw, 8);
         if (raw[0x2E] == 0) return (byte[])raw.Clone();      // no header descriptor: the TOC is not encrypted (sub_140A349A0)
-        if ((raw[0x2E] & 1) == 0) throw new InvalidDataException("RPF9 header +0x2E = " + raw[0x2E] + ": single-region layout (exe only, no archive uses it) not handled");
+        if ((raw[0x2E] & 1) == 0) throw new InvalidDataException(
+            $"RPF9 header +0x2E = {raw[0x2E]}: single-region layout (exe only, no archive uses it) not handled");
         int na = BitConverter.ToUInt16(raw, 0x1A);
         int bsz = BitConverter.ToInt32(raw, 0x1C), tail = BitConverter.ToInt32(raw, 0x30);
         int arr = (8 * na + 15) & ~15;
@@ -234,7 +235,7 @@ internal class Rpf9View
     public readonly long Cs;
     private readonly Rpf9Cipher Ctr;
     private readonly byte[] Iv;
-    private readonly List<long[]> Segs = new List<long[]>();
+    private readonly List<long[]> Segs = new();
 
     public Rpf9View(Stream s, long off, long cs, Rpf9Cipher ctr = null, byte[] iv = null, long[] p = null, long bas = 0)
     {
@@ -454,12 +455,13 @@ public static class Rpf9Archive
             var pe = (Rpf9FileEntry)f.ParentFileEntry;
             var top = f.GetTopParent();
             var fi = new FileInfo(top.FilePath);
-            string dir = System.IO.Path.Combine(CacheFolder, Sanitize(top.Name) + "_" + fi.Length.ToString("x") + "_" + fi.LastWriteTimeUtc.Ticks.ToString("x"));
-            string fn = System.IO.Path.Combine(dir, Sanitize(f.Name) + "_" + Fnv64(f.Path).ToString("x16") + ".rpf");
+            string dir = System.IO.Path.Combine(CacheFolder,
+                $"{Sanitize(top.Name)}_{fi.Length:x}_{fi.LastWriteTimeUtc.Ticks:x}");
+            string fn = System.IO.Path.Combine(dir, $"{Sanitize(f.Name)}_{Fnv64(f.Path):x16}.rpf");
             if (!File.Exists(fn) || new FileInfo(fn).Length != pe.UncompressedSize)
             {
                 Directory.CreateDirectory(dir);
-                string part = fn + ".part";
+                string part = $"{fn}.part";
                 using (var src = OpenData(f.Parent))
                 using (var dst = new FileStream(part, FileMode.Create, FileAccess.ReadWrite))
                 {
@@ -543,7 +545,7 @@ public static class Rpf9Archive
         return Rpf9Toc.Decrypt(raw);
     }
 
-    static readonly Regex BadChars = new Regex("[<>:\"|?*\\x00-\\x1f]");
+    static readonly Regex BadChars = new("[<>:\"|?*\\x00-\\x1f]");
 
     /// <summary>path from the names list -> safe path components (port of rpf9x.safe_parts)</summary>
     public static List<string> SafeParts(string p)
@@ -609,11 +611,11 @@ public static class Rpf9Archive
             var cur = root;
             for (int i = 0; i < count; i++)
             {
-                key = key.Length == 0 ? parts[i] : key + "/" + parts[i];
+                key = key.Length == 0 ? parts[i] : $"{key}/{parts[i]}";
                 if (!dirs.TryGetValue(key, out var d))
                 {
                     d = new RpfDirectoryEntry { File = rpf, Parent = cur, Name = parts[i] };
-                    d.Path = cur.Path + "\\" + d.NameLower;
+                    d.Path = $"{cur.Path}\\{d.NameLower}";
                     d.NameHash = JenkHash.GenHash(d.NameLower);
                     cur.Directories.Add(d);
                     rpf.AllEntries.Add(d);
@@ -680,21 +682,21 @@ public static class Rpf9Archive
             }
             else
             {
-                string stem = nh != null ? e.NameHash64.ToString("x16") : "row" + r.ToString("d5");
-                parts = new List<string> { "_unnamed", stem + "." + (ext.Length > 0 ? ext : "bin") };
+                string stem = nh != null ? e.NameHash64.ToString("x16") : $"row{r:d5}";
+                parts = new List<string> { "_unnamed", $"{stem}.{(ext.Length > 0 ? ext : "bin")}" };
             }
             string rel = string.Join("/", parts);
             if (!used.Add(rel))
             {
                 string last = parts[parts.Count - 1];
                 int dot = last.LastIndexOf('.');
-                parts[parts.Count - 1] = dot > 0 ? last.Substring(0, dot) + "~" + r + last.Substring(dot) : last + "~" + r;
+                parts[parts.Count - 1] = dot > 0 ? $"{last.Substring(0, dot)}~{r}{last.Substring(dot)}" : $"{last}~{r}";
                 used.Add(string.Join("/", parts));
             }
             var dir = Dir(parts, parts.Count - 1);
             e.Parent = dir;
             e.Name = parts[parts.Count - 1];
-            e.Path = dir.Path + "\\" + e.NameLower;
+            e.Path = $"{dir.Path}\\{e.NameLower}";
             e.NameHash = JenkHash.GenHash(e.NameLower);
             dir.Files.Add(e);
             rpf.AllEntries.Add(e);
@@ -734,7 +736,7 @@ public static class Rpf9Archive
                 }
                 catch (Exception ex)
                 {
-                    Trace.TraceError(e.Path + ": " + ex.Message);
+                    Trace.TraceError($"{e.Path}: {ex.Message}");
                 }
             }
         }

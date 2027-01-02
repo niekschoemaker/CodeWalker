@@ -50,7 +50,7 @@ namespace CodeWalker
             }
             catch (Exception ex)
             {
-                errorAction("Could not load map icon " + Filepath + " for " + Name + "!\n\n" + ex.ToString());
+                errorAction($"Could not load map icon {Filepath} for {Name}!\n\n{ex}");
             }
         }
 
@@ -119,12 +119,12 @@ namespace CodeWalker
             string cstr = Get3DWorldPosString();
             if (!string.IsNullOrEmpty(Name))
             {
-                cstr += ", " + Name;
+                cstr += $", {Name}";
                 if (Properties != null)
                 {
                     foreach (string prop in Properties)
                     {
-                        cstr += ", " + prop;
+                        cstr += $", {prop}";
                     }
                 }
             }

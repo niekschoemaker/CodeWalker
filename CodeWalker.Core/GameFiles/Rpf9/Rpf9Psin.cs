@@ -40,7 +40,7 @@ public class Rpf9Psin
     struct Prim { public string Name; public int Size, Align, N; public char T; }
     class RangeError : Exception { public RangeError() : base("out of range") { } }
 
-    static readonly Dictionary<int, Prim> PRIM = new Dictionary<int, Prim>
+    static readonly Dictionary<int, Prim> PRIM = new()
     {
         { 0x01, P("bool", 1, 1, '?') }, { 0x10, P("s8", 1, 1, 'b') }, { 0x11, P("u8", 1, 1, 'B') },
         { 0x12, P("s16", 2, 2, 'h') }, { 0x13, P("u16", 2, 2, 'H') }, { 0x14, P("s32", 4, 4, 'i') },
@@ -53,7 +53,7 @@ public class Rpf9Psin
         { 0x16, P("hash64", 8, 8, 'Q') }, { 0x32, P("vec3p", 12, 4, 'f', 3) },
         { 0x17, P("u64", 8, 8, 'Q') }, { 0x67, P("enum64", 8, 8, 'q') },
     };
-    static Prim P(string n, int s, int a, char t, int c = 1) => new Prim { Name = n, Size = s, Align = a, T = t, N = c };
+    static Prim P(string n, int s, int a, char t, int c = 1) => new() { Name = n, Size = s, Align = a, T = t, N = c };
     static bool IsRaw(int k) => k == 0x44 || k == 0x42;                 // 16-byte string / object pointer
     static int RawSize(int k) => k == 0x44 ? 16 : 8;
     static bool IsContainer(int k) => k == 0x53 || k == 0x05 || k == 0x50 || k == 0x52 || k == 0x5c || k == 0x75 || k == 0x71
@@ -62,15 +62,15 @@ public class Rpf9Psin
     static bool IsEnum(int k) => k == 0x60 || k == 0x62 || k == 0x63 || k == 0x67;
 
     readonly byte[] b;
-    readonly Dictionary<uint, StructDef> structs = new Dictionary<uint, StructDef>();
-    readonly List<uint> order = new List<uint>();
-    readonly Dictionary<uint, Dictionary<long, uint>> enums = new Dictionary<uint, Dictionary<long, uint>>();
-    readonly List<Block> blocks = new List<Block>();
+    readonly Dictionary<uint, StructDef> structs = new();
+    readonly List<uint> order = new();
+    readonly Dictionary<uint, Dictionary<long, uint>> enums = new();
+    readonly List<Block> blocks = new();
     bool layoutExact = true;
     int rootBlock;          // from LRSC (1-based), 0 = unknown (heuristic)
     uint block1Type;        // block 1's real type; the decoder treats block 1 as untyped storage
-    HashSet<long> seen = new HashSet<long>();
-    public List<string> Warnings { get; } = new List<string>();
+    HashSet<long> seen = new();
+    public List<string> Warnings { get; } = new();
 
     Rpf9Psin(byte[] data)
     {
@@ -137,9 +137,9 @@ public class Rpf9Psin
         return h + (h << 15);
     }
 
-    static string Name(uint h) => Rpf9Strings.Get(h) ?? "hash_" + h.ToString("X8");
-    static readonly Regex TagRx = new Regex(@"^[A-Za-z_][\w.-]*$", RegexOptions.Compiled);
-    static string Tag(uint h) { var n = Rpf9Strings.Get(h); return n != null && TagRx.IsMatch(n) ? n : "hash_" + h.ToString("X8"); }
+    static string Name(uint h) => Rpf9Strings.Get(h) ?? $"hash_{h:X8}";
+    static readonly Regex TagRx = new(@"^[A-Za-z_][\w.-]*$", RegexOptions.Compiled);
+    static string Tag(uint h) { var n = Rpf9Strings.Get(h); return n != null && TagRx.IsMatch(n) ? n : $"hash_{h:X8}"; }
 
     // ---------------------------------------------------------------- byte access
 
@@ -175,7 +175,7 @@ public class Rpf9Psin
         return sb.ToString();
     }
     static string Esc(string s) => (s ?? "").Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;").Replace("\"", "&quot;");
-    static string Pad(int ind) => new string(' ', ind * 2);
+    static string Pad(int ind) => new(' ', ind * 2);
     static string Inv(long v) => v.ToString(CultureInfo.InvariantCulture);
     static string Inv(ulong v) => v.ToString(CultureInfo.InvariantCulture);
 
@@ -224,15 +224,15 @@ public class Rpf9Psin
         if (d < -4 || d >= 6)
         {
             string m = dg.Substring(1).TrimEnd('0');
-            s = dg.Substring(0, 1) + (m.Length > 0 ? "." + m : "") + "e" + (d < 0 ? "-" : "+") + Math.Abs(d).ToString("00");
+            s = $"{dg.Substring(0, 1)}{(m.Length > 0 ? $".{m}" : "")}e{(d < 0 ? "-" : "+")}{Math.Abs(d):00}";
         }
         else if (d >= 0)
         {
             string f = dg.Substring(d + 1).TrimEnd('0');
-            s = dg.Substring(0, d + 1) + (f.Length > 0 ? "." + f : "");
+            s = dg.Substring(0, d + 1) + (f.Length > 0 ? $".{f}" : "");
         }
-        else s = "0." + new string('0', -d - 1) + dg.TrimEnd('0');
-        return neg ? "-" + s : s;
+        else s = $"0.{new string('0', -d - 1)}{dg.TrimEnd('0')}";
+        return neg ? $"-{s}" : s;
     }
     static double Half(ushort h)
     {
@@ -308,7 +308,7 @@ public class Rpf9Psin
     {
         var s = Sections(b);
         if (!s.ContainsKey("PSIN") || !s.ContainsKey("LSCH"))
-            throw new InvalidDataException("not an LSCH-format PSIN (sections: " + string.Join(" ", s.Keys) + ")");
+            throw new InvalidDataException($"not an LSCH-format PSIN (sections: {string.Join(" ", s.Keys)})");
         ParseLsch(s["LSCH"].Key, s["LSCH"].Value);
         if (s.ContainsKey("LENM")) ParseLenm(s["LENM"].Key, s["LENM"].Value);
         long p = s["PSIN"].Key, ln = s["PSIN"].Value;
@@ -452,9 +452,10 @@ public class Rpf9Psin
             blocks.Add(new Block { Hash = U32(q), Off = o >= 0 ? o : 0, Size = U32(q + 4) });
         }
         ulong rb = U64(0x20);
-        if (rb < 1 || rb > (ulong)nblk) throw new InvalidDataException("root block " + rb + " of " + nblk);
+        if (rb < 1 || rb > (ulong)nblk) throw new InvalidDataException($"root block {rb} of {nblk}");
         var bl = blocks[(int)rb - 1];
-        if (!structs.TryGetValue((uint)bl.Hash, out var st)) throw new InvalidDataException("root block type " + ((uint)bl.Hash).ToString("x8") + " has no struct");
+        if (!structs.TryGetValue((uint)bl.Hash, out var st)) throw new InvalidDataException(
+            $"root block type {((uint)bl.Hash):x8} has no struct");
         rootAt = bl.Off;
         return st;
     }
@@ -530,10 +531,10 @@ public class Rpf9Psin
         long off = (long)(pv >> 20);
         long bh = blocks[blk - 1].Hash;
         if (bh == 0x10 || bh == 0x11)                       // char block: C string
-            return pad + "<" + tag + ">" + Esc(CStr(lo, hi)) + "</" + tag + ">\n";
+            return $"{pad}<{tag}>{Esc(CStr(lo, hi))}</{tag}>\n";
         if (bh < 0 || !structs.TryGetValue((uint)bh, out var st) || st.Size == 0 || off % st.Size != 0 || lo + st.Size > hi) return null;
         if (seen.Contains(lo))                              // shared or back pointer: refer, don't repeat
-            return pad + "<" + tag + " ptr=\"block" + blk + "+0x" + off.ToString("x") + "\" type=\"" + Esc(Name(st.Hash)) + "\"/>\n";
+            return $"{pad}<{tag} ptr=\"block{blk}+0x{off:x}\" type=\"{Esc(Name(st.Hash))}\"/>\n";
         seen.Add(lo);
         try
         {
@@ -541,7 +542,7 @@ public class Rpf9Psin
         }
         catch (Exception e) when (e is RangeError || e is IndexOutOfRangeException || e is KeyNotFoundException || e is ArgumentException)
         {
-            Warnings.Add("pointer 0x" + pv.ToString("x") + " -> " + Name(st.Hash) + ": " + e.GetType().Name + ": " + e.Message);
+            Warnings.Add($"pointer 0x{pv:x} -> {Name(st.Hash)}: {e.GetType().Name}: {e.Message}");
             return null;
         }
     }
@@ -567,7 +568,7 @@ public class Rpf9Psin
     string Value(Field[] fields, int kind, uint tword, uint rf, long at, string tag, int ind, int depth)
     {
         string pad = Pad(ind);
-        if (depth > 64) return pad + "<" + tag + " error=\"recursion\"/>\n";
+        if (depth > 64) return $"{pad}<{tag} error=\"recursion\"/>\n";
         if (kind == 0x07)                                   // struct pointer; a plain u64 if it doesn't resolve
         {
             ulong pv = U64(at);
@@ -582,10 +583,10 @@ public class Rpf9Psin
             if (kind == 0x4a || kind == 0x4d)
             {
                 uint v = U32(at);
-                return pad + "<" + tag + ">" + (v != 0 ? Esc(Name(v)) : "") + "</" + tag + ">\n";
+                return $"{pad}<{tag}>{(v != 0 ? Esc(Name(v)) : "")}</{tag}>\n";
             }
             if (kind == 0x08 || kind == 0x4f || kind == 0x16 || kind == 0x17)
-                return pad + "<" + tag + ">0x" + U64(at).ToString("X16") + "</" + tag + ">\n";
+                return $"{pad}<{tag}>0x{U64(at):X16}</{tag}>\n";
             if (IsEnum(kind))
             {
                 long x = IntVal(p, at);
@@ -593,29 +594,30 @@ public class Rpf9Psin
                 if (enums.TryGetValue(rf, out var vals))
                 {
                     if (vals.TryGetValue(x, out uint nh) || (bits < 64 && vals.TryGetValue(x - (1L << bits), out nh)))
-                        return pad + "<" + tag + ">" + Esc(Name(nh)) + "</" + tag + ">\n";
+                        return $"{pad}<{tag}>{Esc(Name(nh))}</{tag}>\n";
                 }
-                return pad + "<" + tag + " value=\"" + Inv(x) + "\"/>\n";
+                return $"{pad}<{tag} value=\"{Inv(x)}\"/>\n";
             }
-            if (kind == 0x01) return pad + "<" + tag + " value=\"" + (U8(at) != 0 ? "true" : "false") + "\"/>\n";
+            if (kind == 0x01) return $"{pad}<{tag} value=\"{(U8(at) != 0 ? "true" : "false")}\"/>\n";
             if (p.T == 'f' || p.T == 'e')
             {
                 var fs = new string[p.N];
                 for (int i = 0; i < p.N; i++) fs[i] = Fmtf(p.T == 'f' ? F32(at + 4 * i) : Half(U16(at)));
-                if (fs.Length == 1) return pad + "<" + tag + " value=\"" + fs[0] + "\"/>\n";
+                if (fs.Length == 1) return $"{pad}<{tag} value=\"{fs[0]}\"/>\n";
                 if (fs.Length <= 4)
                 {
-                    var sb = new StringBuilder(pad + "<" + tag);
+                    var sb = new StringBuilder($"{pad}<{tag}");
                     for (int i = 0; i < fs.Length; i++) sb.Append(' ').Append("xyzw"[i]).Append("=\"").Append(fs[i]).Append('"');
                     return sb.Append("/>\n").ToString();
                 }
-                return pad + "<" + tag + " content=\"float_array\">" + string.Join(" ", fs) + "</" + tag + ">\n";
+                return $"{pad}<{tag} content=\"float_array\">{string.Join(" ", fs)}</{tag}>\n";
             }
-            return pad + "<" + tag + " value=\"" + IntStr(p, at) + "\"/>\n";
+            return $"{pad}<{tag} value=\"{IntStr(p, at)}\"/>\n";
         }
         if (kind == 0x05)
         {
-            if (!structs.TryGetValue(rf, out var st)) return pad + "<" + tag + " type=\"" + Esc(Name(rf)) + "\" error=\"unknown struct\"/>\n";
+            if (!structs.TryGetValue(rf, out var st)) return
+                $"{pad}<{tag} type=\"{Esc(Name(rf))}\" error=\"unknown struct\"/>\n";
             return StructXml(st, at, tag, ind, depth + 1, false);
         }
         if (kind == 0x53)
@@ -625,14 +627,14 @@ public class Rpf9Psin
             int ek; uint et, er;
             if (fields == null || idx >= fields.Length || fields[idx].Kind == 0x53) { ek = 0x15; et = 0x15; er = 0; }
             else { ek = fields[idx].Kind; et = fields[idx].Type; er = fields[idx].Ref; }
-            if (es < 0) return pad + "<" + tag + " capacity=\"" + rf + "\" error=\"unknown element size\"/>\n";
+            if (es < 0) return $"{pad}<{tag} capacity=\"{rf}\" error=\"unknown element size\"/>\n";
             long cnt = U32(at + ((rf * es + 3) & ~3L));
             if (cnt > rf)
             {
-                Warnings.Add("counted array at 0x" + at.ToString("x") + ": count " + cnt + " > capacity " + rf);
+                Warnings.Add($"counted array at 0x{at:x}: count {cnt} > capacity {rf}");
                 cnt = rf;
             }
-            if (cnt == 0) return pad + "<" + tag + "/>\n";
+            if (cnt == 0) return $"{pad}<{tag}/>\n";
             return Items(fields, ek, et, er, at, cnt, es, tag, ind, depth);
         }
         if (kind == 0x50)
@@ -640,8 +642,8 @@ public class Rpf9Psin
             var f = fields[tword >> 16];
             long es = SizeAlign(f.Kind, f.Ref, fields, f.Type, out _);
             if (f.Kind == 0x11 || f.Kind == 0x10)
-                return pad + "<" + tag + " content=\"char_array\">" + Hex(Slice(at, at + rf)) + "</" + tag + ">\n";
-            if (es < 0) return pad + "<" + tag + " count=\"" + rf + "\" error=\"unknown element size\"/>\n";
+                return $"{pad}<{tag} content=\"char_array\">{Hex(Slice(at, at + rf))}</{tag}>\n";
+            if (es < 0) return $"{pad}<{tag} count=\"{rf}\" error=\"unknown element size\"/>\n";
             return Items(fields, f.Kind, f.Type, f.Ref, at, rf, es, tag, ind, depth);
         }
         if (kind == 0x52 || kind == 0x5c)
@@ -649,13 +651,13 @@ public class Rpf9Psin
             ulong pv; long cnt;
             if (kind == 0x5c) { cnt = U32(at); pv = U64(at + 8); }
             else { pv = U64(at); cnt = U16(at + 8); }
-            if (cnt == 0) return pad + "<" + tag + "/>\n";
+            if (cnt == 0) return $"{pad}<{tag}/>\n";
             var f = fields[tword >> 16];
             long es = SizeAlign(f.Kind, f.Ref, fields, f.Type, out _);
             if (!Ptr(pv, out long lo, out long hi) || es < 0 || lo + cnt * es > hi)
             {
-                Warnings.Add("bad array ptr 0x" + pv.ToString("x") + " count " + cnt + " at 0x" + at.ToString("x"));
-                return pad + "<" + tag + " count=\"" + cnt + "\" ptr=\"0x" + pv.ToString("X") + "\" error=\"unresolved\"/>\n";
+                Warnings.Add($"bad array ptr 0x{pv:x} count {cnt} at 0x{at:x}");
+                return $"{pad}<{tag} count=\"{cnt}\" ptr=\"0x{pv:X}\" error=\"unresolved\"/>\n";
             }
             return Items(fields, f.Kind, f.Type, f.Ref, lo, cnt, es, tag, ind, depth);
         }
@@ -663,13 +665,13 @@ public class Rpf9Psin
         {
             ulong pv = U64(at + 8);
             long cnt = U16(at + 16);
-            if (cnt == 0) return pad + "<" + tag + "/>\n";
+            if (cnt == 0) return $"{pad}<{tag}/>\n";
             bool okp = Ptr(pv, out long lo, out long hi);
             bool okl = PairLayout(fields, (int)(rf & 0xffff), (int)(rf >> 16), out long voff, out long psz, out _);
             if (!okp || !okl || lo + cnt * psz > hi)
             {
-                Warnings.Add("bad sortedmap ptr 0x" + pv.ToString("x") + " count " + cnt + " at 0x" + at.ToString("x"));
-                return pad + "<" + tag + " count=\"" + cnt + "\" error=\"unresolved\"/>\n";
+                Warnings.Add($"bad sortedmap ptr 0x{pv:x} count {cnt} at 0x{at:x}");
+                return $"{pad}<{tag} count=\"{cnt}\" error=\"unresolved\"/>\n";
             }
             var slots = new List<long>();
             for (long i = 0; i < cnt; i++) slots.Add(lo + i * psz);
@@ -679,13 +681,13 @@ public class Rpf9Psin
         {
             long groups = U32(at), cnt = U32(at + 4);
             ulong pv = U64(at + 8);
-            if (cnt == 0 || groups == 0) return pad + "<" + tag + "/>\n";
+            if (cnt == 0 || groups == 0) return $"{pad}<{tag}/>\n";
             bool okp = Ptr(pv, out long lo, out long hi);
             bool okl = PairLayout(fields, (int)(rf & 0xffff), (int)(rf >> 16), out long voff, out long psz, out int al);
             if (!okp || !okl)
             {
-                Warnings.Add("bad hashmap ptr 0x" + pv.ToString("x") + " at 0x" + at.ToString("x"));
-                return pad + "<" + tag + " count=\"" + cnt + "\" error=\"unresolved\"/>\n";
+                Warnings.Add($"bad hashmap ptr 0x{pv:x} at 0x{at:x}");
+                return $"{pad}<{tag} count=\"{cnt}\" error=\"unresolved\"/>\n";
             }
             long first = (16 + al - 1) & ~(long)(al - 1);
             long gsize = (first + 16 * psz + al - 1) & ~(long)(al - 1);
@@ -697,20 +699,21 @@ public class Rpf9Psin
                 var ctrl = Slice(go, go + 16);
                 for (int i = 0; i < ctrl.Length; i++) if (ctrl[i] < 0x80) slots.Add(go + first + i * psz);
             }
-            if (slots.Count != cnt) Warnings.Add("hashmap at 0x" + at.ToString("x") + ": " + slots.Count + " occupied slots, header says " + cnt);
+            if (slots.Count != cnt) Warnings.Add(
+                $"hashmap at 0x{at:x}: {slots.Count} occupied slots, header says {cnt}");
             return MapItems(fields, rf, slots, voff, tag, ind, depth);
         }
         if (kind == 0x5e)                                   // owned array: {u32 count, u32 capacity, ptr | 1 << 63, u64 0}
         {
             long cnt = U32(at);
             ulong pv = U64(at + 8) & ~Owned;
-            if (cnt == 0) return pad + "<" + tag + "/>\n";
+            if (cnt == 0) return $"{pad}<{tag}/>\n";
             var f = fields[tword >> 16];
             long es = SizeAlign(f.Kind, f.Ref, fields, f.Type, out _);
             if (!Ptr(pv, out long lo, out long hi) || es < 0 || lo + cnt * es > hi)
             {
-                Warnings.Add("bad owned array ptr 0x" + pv.ToString("x") + " count " + cnt + " at 0x" + at.ToString("x"));
-                return pad + "<" + tag + " count=\"" + cnt + "\" ptr=\"0x" + pv.ToString("X") + "\" error=\"unresolved\"/>\n";
+                Warnings.Add($"bad owned array ptr 0x{pv:x} count {cnt} at 0x{at:x}");
+                return $"{pad}<{tag} count=\"{cnt}\" ptr=\"0x{pv:X}\" error=\"unresolved\"/>\n";
             }
             return Items(fields, f.Kind, f.Type, f.Ref, lo, cnt, es, tag, ind, depth);
         }
@@ -718,13 +721,13 @@ public class Rpf9Psin
         {
             long cap = U32(at), cnt = U32(at + 4);
             ulong pv = U64(at + 8);
-            if (cnt == 0) return pad + "<" + tag + "/>\n";
+            if (cnt == 0) return $"{pad}<{tag}/>\n";
             bool okp = Ptr(pv, out long lo, out long hi);
             bool okl = PairLayout(fields, (int)(rf & 0xffff), (int)(rf >> 16), out long voff, out long psz, out _);
             if (!okp || !okl || lo + cap * psz > hi)
             {
-                Warnings.Add("bad openmap ptr 0x" + pv.ToString("x") + " capacity " + cap + " at 0x" + at.ToString("x"));
-                return pad + "<" + tag + " count=\"" + cnt + "\" error=\"unresolved\"/>\n";
+                Warnings.Add($"bad openmap ptr 0x{pv:x} capacity {cap} at 0x{at:x}");
+                return $"{pad}<{tag} count=\"{cnt}\" error=\"unresolved\"/>\n";
             }
             var slots = new List<long>();
             for (long i = 0; i < cap; i++)
@@ -733,25 +736,26 @@ public class Rpf9Psin
                 var key = Slice(so, so + voff);
                 foreach (var kb in key) if (kb != 0) { slots.Add(so); break; }
             }
-            if (slots.Count != cnt) Warnings.Add("openmap at 0x" + at.ToString("x") + ": " + slots.Count + " occupied slots, header says " + cnt);
+            if (slots.Count != cnt) Warnings.Add(
+                $"openmap at 0x{at:x}: {slots.Count} occupied slots, header says {cnt}");
             return MapItems(fields, rf, slots, voff, tag, ind, depth);
         }
         if (kind == 0x42 || kind == 0x0a)                   // pointer to one object; type = the target block's type (0x0a: bit 63 = owned)
         {
             ulong pv = U64(at);
             if (kind == 0x0a) pv &= ~Owned;
-            if (pv == 0) return pad + "<" + tag + " ptr=\"null\"/>\n";
+            if (pv == 0) return $"{pad}<{tag} ptr=\"null\"/>\n";
             var d = Deref(pv, tag, ind, depth);
             if (d != null) return d;
-            return pad + "<" + tag + " ptr=\"block" + (pv & 0xfffff) + "+0x" + (pv >> 20).ToString("x") + "\"/>\n";
+            return $"{pad}<{tag} ptr=\"block{(pv & 0xfffff)}+0x{(pv >> 20):x}\"/>\n";
         }
         if (kind == 0x44)                                   // 16-byte string, small-string optimised
         {
             var s = Sso(at);
-            if (s != null) return pad + "<" + tag + ">" + Esc(s) + "</" + tag + ">\n";
+            if (s != null) return $"{pad}<{tag}>{Esc(s)}</{tag}>\n";
         }
         int rawn = IsRaw(kind) ? RawSize(kind) : 8;
-        return pad + "<" + tag + " kind=\"0x" + kind.ToString("x2") + "\" raw=\"" + Hex(Slice(at, at + rawn)) + "\"/>\n";
+        return $"{pad}<{tag} kind=\"0x{kind:x2}\" raw=\"{Hex(Slice(at, at + rawn))}\"/>\n";
     }
 
     string Items(Field[] fields, int ek, uint et, uint er, long at, long cnt, long es, string tag, int ind, int depth)
@@ -772,7 +776,7 @@ public class Rpf9Psin
         {
             var vs = new string[cnt];
             for (long i = 0; i < cnt; i++) vs[i] = p.T == 'f' ? Fmtf(F32(at + i * es)) : IntStr(p, at + i * es);
-            return pad + "<" + tag + " content=\"" + p.Name + "_array\">" + string.Join(" ", vs) + "</" + tag + ">\n";
+            return $"{pad}<{tag} content=\"{p.Name}_array\">{string.Join(" ", vs)}</{tag}>\n";
         }
         sb.Append(pad).Append('<').Append(tag).Append(">\n");
         for (long i = 0; i < cnt; i++) sb.Append(Value(fields, ek, et, er, at + i * es, "Item", ind + 1, depth + 1));
@@ -795,7 +799,7 @@ public class Rpf9Psin
                 string key = (kk == 0x4a || kk == 0x4d) ? Name(U32(so)) : IntStr(PRIM[kk], so);
                 var vx = Value(fields, v.Kind, v.Type, v.Ref, so + voff, "Item", ind + 1, depth + 1);
                 int i = vx.IndexOf("<Item", StringComparison.Ordinal);
-                if (i >= 0) vx = vx.Substring(0, i + 5) + " key=\"" + Esc(key) + "\"" + vx.Substring(i + 5);
+                if (i >= 0) vx = $"{vx.Substring(0, i + 5)} key=\"{Esc(key)}\"{vx.Substring(i + 5)}";
                 sb.Append(vx);
             }
             else
@@ -812,9 +816,9 @@ public class Rpf9Psin
     string StructXml(StructDef st, long at, string tag, int ind, int depth, bool root)
     {
         string pad = Pad(ind);
-        string attrs = root ? "" : " type=\"" + Esc(Name(st.Hash)) + "\"";
+        string attrs = root ? "" : $" type=\"{Esc(Name(st.Hash))}\"";
         var named = st.Fields.Where(f => f.Name != ANON).OrderBy(f => f.Off).ToArray();
-        if (named.Length == 0) return pad + "<" + tag + attrs + "/>\n";
+        if (named.Length == 0) return $"{pad}<{tag}{attrs}/>\n";
         var sb = new StringBuilder();
         sb.Append(pad).Append('<').Append(tag).Append(attrs).Append(">\n");
         for (int i = 0; i < named.Length; i++)

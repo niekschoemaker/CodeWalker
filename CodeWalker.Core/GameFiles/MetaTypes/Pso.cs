@@ -986,7 +986,7 @@ public sealed class PsoSTRFSection
 
     public override string ToString()
     {
-        return Ident.ToString() + ": " + Length.ToString();
+        return $"{Ident}: {Length}";
     }
 }
 
@@ -1041,7 +1041,7 @@ public sealed class PsoSTRFSection
 
     public override string ToString()
     {
-        return Ident.ToString() + ": " + Length.ToString();
+        return $"{Ident}: {Length}";
     }
 }
 
@@ -1087,7 +1087,7 @@ public sealed class PsoSTRFSection
 
     public override string ToString()
     {
-        return Ident.ToString() + ": " + Length.ToString();
+        return $"{Ident}: {Length}";
     }
 }
 
@@ -1124,7 +1124,7 @@ public sealed class PsoSTRFSection
 
     public override string ToString()
     {
-        return Ident.ToString() + ": " + Length.ToString();
+        return $"{Ident}: {Length}";
     }
 }
 
@@ -1188,6 +1188,6 @@ public sealed class PsoSTRFSection
 
     public override string ToString()
     {
-        return Ident.ToString() + ": " + Length.ToString();
+        return $"{Ident}: {Length}";
     }
 }

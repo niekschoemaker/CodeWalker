@@ -21,7 +21,7 @@ public sealed class AwcChannelTests : IDisposable
 
     private string AddChannel(string name, byte[] pcm)
     {
-        using var w = new BinaryWriter(File.Create(Path.Combine(folder, name + ".wav")));
+        using var w = new BinaryWriter(File.Create(Path.Combine(folder, $"{name}.wav")));
         w.Write("RIFF"u8); w.Write(36 + pcm.Length); w.Write("WAVEfmt "u8); w.Write(16);
         w.Write((short)1); w.Write((short)1); w.Write(Rate); w.Write(Rate * 2); w.Write((short)2); w.Write((short)16);
         w.Write("data"u8); w.Write(pcm.Length); w.Write(pcm);
@@ -64,7 +64,7 @@ public sealed class AwcChannelTests : IDisposable
     public void Channels_can_have_different_lengths(params int[] lengths)
     {
         var pcm = lengths.Select((length, i) => Sine(length, 60 + 25 * i)).ToArray();
-        var channels = string.Concat(pcm.Select((data, i) => AddChannel("channel" + i, data)));
+        var channels = string.Concat(pcm.Select((data, i) => AddChannel($"channel{i}", data)));
         var doc = new XmlDocument();
         doc.LoadXml($"""
             <AudioWaveContainer>
@@ -87,7 +87,8 @@ public sealed class AwcChannelTests : IDisposable
         Assert.Null(loaded.ErrorMessage);
         for (int i = 0; i < pcm.Length; i++)
         {
-            var stream = Assert.Single(loaded.Streams!, s => s.StreamFormat != null && s.Hash == new AwcStreamInfo { Id = JenkHash.GenHash("channel" + i) & 0x1FFFFFFF }.Id);
+            var stream = Assert.Single(loaded.Streams!, s => s.StreamFormat != null && s.Hash == new AwcStreamInfo { Id = JenkHash.GenHash(
+                $"channel{i}") & 0x1FFFFFFF }.Id);
             Assert.Equal((uint)lengths[i], stream.StreamFormat!.Samples);
             var expected = ADPCMCodec.DecodeADPCM(ADPCMCodec.EncodeADPCM(pcm[i], lengths[i]), lengths[i])[..pcm[i].Length]; //it's stored with some loss
             var actual = stream.GetPcmData();

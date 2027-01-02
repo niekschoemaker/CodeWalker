@@ -11,7 +11,7 @@ namespace CodeWalker.GameFiles;
 public sealed class MetaBuilder
 {
 
-    List<MetaBuilderBlock> Blocks = new List<MetaBuilderBlock>();
+    List<MetaBuilderBlock> Blocks = new();
 
     int MaxBlockLength = 0x4000; //TODO: figure what this should be!
 
@@ -348,8 +348,8 @@ public sealed class MetaBuilder
         return MetaTypes.GetEnumInfo(name);
     }
 
-    Dictionary<MetaName, MetaStructureInfo> StructureInfos = new Dictionary<MetaName, MetaStructureInfo>();
-    Dictionary<MetaName, MetaEnumInfo> EnumInfos = new Dictionary<MetaName, MetaEnumInfo>();
+    Dictionary<MetaName, MetaStructureInfo> StructureInfos = new();
+    Dictionary<MetaName, MetaEnumInfo> EnumInfos = new();
 
     public void AddStructureInfo(MetaName name)
     {
@@ -434,7 +434,7 @@ public sealed class MetaBuilder
 public sealed class MetaBuilderBlock
 {
     public MetaName StructureNameHash { get; set; }
-    public List<byte[]> Items { get; set; } = new List<byte[]>();
+    public List<byte[]> Items { get; set; } = new();
     public int TotalSize { get; set; } = 0;
     public int Index { get; set; } = 0;
 

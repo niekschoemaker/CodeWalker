@@ -68,7 +68,7 @@ public class Rpf9GameTests(Rpf9GameFiles game) : IClassFixture<Rpf9GameFiles>
                 return $"{entry.Path}: {ex.Message}";
             }
         }).OfType<string>().ToList();
-        Assert.True(errors.Count == 0, $"{errors.Count} files failed:\n" + string.Join("\n", errors.Take(10)));
+        Assert.True(errors.Count == 0, $"{errors.Count} files failed:\n{string.Join("\n", errors.Take(10))}");
     }
 
     private void CheckFiles(string extension, Action<Rpf9FileEntry, byte[]> check) =>

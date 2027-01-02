@@ -45,13 +45,13 @@ public sealed class Camera
     public Matrix4x4 ViewInvMatrix = Matrix4x4.Identity;
     public Matrix4x4 ViewProjMatrix = Matrix4x4.Identity;
     public Matrix4x4 ViewProjInvMatrix = Matrix4x4.Identity;
-    public Frustum ViewFrustum = new Frustum();
+    public Frustum ViewFrustum = new();
     public Vector3 MouseRayNear = Vector3.Zero;
     public Vector3 MouseRayFar = Vector3.Zero;
     public Ray MouseRay;
     private float MouseX = 0;
     private float MouseY = 0;
-    private object syncRoot = new object();
+    private object syncRoot = new();
 
 
     public Camera(float smoothness, float sensitivity, float fov)

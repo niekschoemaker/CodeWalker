@@ -262,7 +262,7 @@ namespace CodeWalker.GameFiles;
 
             G9_ParamInfos = reader.ReadBlockAt<ShaderParamInfosG9>(G9_ParamInfosPointer);
             ParametersList = reader.ReadBlockAt<ShaderParametersBlock, (int, ShaderFX)>(ParametersPointer, (0, this));
-            FileName = JenkHash.GenHash(Name.ToCleanString() + ".sps");//TODO: get mapping from G9_Preset to legacy FileName
+            FileName = JenkHash.GenHash($"{Name.ToCleanString()}.sps");//TODO: get mapping from G9_Preset to legacy FileName
 
             if (G9_UnknownParamsPointer != 0)
             { }
@@ -561,7 +561,7 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return Name.ToString() + " (" + FileName.ToString() + ")";
+        return $"{Name} ({FileName})";
     }
 
 }
@@ -595,7 +595,7 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return (Data != null) ? Data.ToString() : (DataType.ToString() + ": " + DataPointer.ToString());
+        return (Data != null) ? Data.ToString() : (DataType + ": " + DataPointer);
     }
 }
 
@@ -1132,7 +1132,7 @@ namespace CodeWalker.GameFiles;
             if (param.DataType == 0) typestr = "Texture";
             else if (param.DataType == 1) typestr = "Vector";
             else if (param.DataType > 1) typestr = "Array";
-            var otstr = "Item name=\"" + name.ToString() + "\" type=\"" + typestr + "\"";
+            var otstr = $"Item name=\"{name}\" type=\"{typestr}\"";
 
             if (param.DataType == 0)
             {
@@ -1151,7 +1151,7 @@ namespace CodeWalker.GameFiles;
             {
                 if (param.Data is Vector4 vec)
                 {
-                    YdrXml.SelfClosingTag(sb, indent, otstr + " " + FloatUtil.GetVector4XmlString(vec));
+                    YdrXml.SelfClosingTag(sb, indent, $"{otstr} {FloatUtil.GetVector4XmlString(vec)}");
                 }
                 else
                 {
@@ -1165,7 +1165,7 @@ namespace CodeWalker.GameFiles;
                     YdrXml.OpenTag(sb, indent, otstr);
                     foreach (var vec in arr)
                     {
-                        YdrXml.SelfClosingTag(sb, cind, "Value " + FloatUtil.GetVector4XmlString(vec));
+                        YdrXml.SelfClosingTag(sb, cind, $"Value {FloatUtil.GetVector4XmlString(vec)}");
                     }
                     YdrXml.CloseTag(sb, indent, "Item");
                 }
@@ -2806,10 +2806,10 @@ enum EPedBoneId : ushort
         YdrXml.ValueTag(sb, indent, "ParentIndex", ParentIndex.ToString());
         YdrXml.ValueTag(sb, indent, "SiblingIndex", NextSiblingIndex.ToString());
         YdrXml.StringTag(sb, indent, "Flags", Flags.ToString());
-        YdrXml.SelfClosingTag(sb, indent, "Translation " + FloatUtil.GetVector3XmlString(Translation));
-        YdrXml.SelfClosingTag(sb, indent, "Rotation " + FloatUtil.GetVector4XmlString(Rotation.ToVector4()));
-        YdrXml.SelfClosingTag(sb, indent, "Scale " + FloatUtil.GetVector3XmlString(Scale));
-        YdrXml.SelfClosingTag(sb, indent, "TransformUnk " + FloatUtil.GetVector4XmlString(TransformUnk));
+        YdrXml.SelfClosingTag(sb, indent, $"Translation {FloatUtil.GetVector3XmlString(Translation)}");
+        YdrXml.SelfClosingTag(sb, indent, $"Rotation {FloatUtil.GetVector4XmlString(Rotation.ToVector4())}");
+        YdrXml.SelfClosingTag(sb, indent, $"Scale {FloatUtil.GetVector3XmlString(Scale)}");
+        YdrXml.SelfClosingTag(sb, indent, $"TransformUnk {FloatUtil.GetVector4XmlString(TransformUnk)}");
     }
     public void ReadXml(XmlNode node)
     {
@@ -2839,7 +2839,7 @@ enum EPedBoneId : ushort
 
     public override string ToString()
     {
-        return Tag.ToString() + ": " + Name;
+        return $"{Tag}: {Name}";
     }
 
 
@@ -3139,8 +3139,8 @@ enum EPedBoneId : ushort
     {
         YdrXml.ValueTag(sb, indent, "BoneId", BoneId.ToString());
         YdrXml.ValueTag(sb, indent, "UnknownA", Unknown_Ah.ToString());
-        YdrXml.SelfClosingTag(sb, indent, "Min " + FloatUtil.GetVector3XmlString(Min));
-        YdrXml.SelfClosingTag(sb, indent, "Max " + FloatUtil.GetVector3XmlString(Max));
+        YdrXml.SelfClosingTag(sb, indent, $"Min {FloatUtil.GetVector3XmlString(Min)}");
+        YdrXml.SelfClosingTag(sb, indent, $"Max {FloatUtil.GetVector3XmlString(Max)}");
     }
     public void ReadXml(XmlNode node)
     {
@@ -3170,8 +3170,8 @@ enum EPedBoneId : ushort
     public void WriteXml(StringBuilder sb, int indent)
     {
         YdrXml.ValueTag(sb, indent, "BoneId", BoneId.ToString());
-        YdrXml.SelfClosingTag(sb, indent, "Min " + FloatUtil.GetVector3XmlString(Min));
-        YdrXml.SelfClosingTag(sb, indent, "Max " + FloatUtil.GetVector3XmlString(Max));
+        YdrXml.SelfClosingTag(sb, indent, $"Min {FloatUtil.GetVector3XmlString(Min)}");
+        YdrXml.SelfClosingTag(sb, indent, $"Max {FloatUtil.GetVector3XmlString(Max)}");
     }
     public void ReadXml(XmlNode node)
     {
@@ -5058,7 +5058,7 @@ public sealed class VertexDeclaration : ResourceSystemBlock
     }
     public void WriteXml(StringBuilder sb, int indent, string name)
     {
-        YdrXml.OpenTag(sb, indent, name + " type=\"" + Types.ToString() + "\"");
+        YdrXml.OpenTag(sb, indent, $"{name} type=\"{Types}\"");
 
         for (int k = 0; k < 16; k++)
         {
@@ -5985,7 +5985,7 @@ public enum LightType : byte
 
     public void WriteXml(StringBuilder sb, int indent)
     {
-        YdrXml.SelfClosingTag(sb, indent, "Position " + FloatUtil.GetVector3XmlString(Position));
+        YdrXml.SelfClosingTag(sb, indent, $"Position {FloatUtil.GetVector3XmlString(Position)}");
         YdrXml.SelfClosingTag(sb, indent, string.Format("Colour r=\"{0}\" g=\"{1}\" b=\"{2}\"", ColorR, ColorG, ColorB));
         YdrXml.ValueTag(sb, indent, "Flashiness", Flashiness.ToString());
         YdrXml.ValueTag(sb, indent, "Intensity", FloatUtil.ToString(Intensity));
@@ -5996,7 +5996,7 @@ public enum LightType : byte
         YdrXml.ValueTag(sb, indent, "TimeFlags", TimeFlags.ToString());
         YdrXml.ValueTag(sb, indent, "Falloff", FloatUtil.ToString(Falloff));
         YdrXml.ValueTag(sb, indent, "FalloffExponent", FloatUtil.ToString(FalloffExponent));
-        YdrXml.SelfClosingTag(sb, indent, "CullingPlaneNormal " + FloatUtil.GetVector3XmlString(CullingPlaneNormal));
+        YdrXml.SelfClosingTag(sb, indent, $"CullingPlaneNormal {FloatUtil.GetVector3XmlString(CullingPlaneNormal)}");
         YdrXml.ValueTag(sb, indent, "CullingPlaneOffset", FloatUtil.ToString(CullingPlaneOffset));
         YdrXml.ValueTag(sb, indent, "Unknown45", Unknown_45h.ToString());
         YdrXml.ValueTag(sb, indent, "Unknown46", Unknown_46h.ToString());
@@ -6015,11 +6015,11 @@ public enum LightType : byte
         YdrXml.ValueTag(sb, indent, "ShadowNearClip", FloatUtil.ToString(ShadowNearClip));
         YdrXml.ValueTag(sb, indent, "CoronaIntensity", FloatUtil.ToString(CoronaIntensity));
         YdrXml.ValueTag(sb, indent, "CoronaZBias", FloatUtil.ToString(CoronaZBias));
-        YdrXml.SelfClosingTag(sb, indent, "Direction " + FloatUtil.GetVector3XmlString(Direction));
-        YdrXml.SelfClosingTag(sb, indent, "Tangent " + FloatUtil.GetVector3XmlString(Tangent));
+        YdrXml.SelfClosingTag(sb, indent, $"Direction {FloatUtil.GetVector3XmlString(Direction)}");
+        YdrXml.SelfClosingTag(sb, indent, $"Tangent {FloatUtil.GetVector3XmlString(Tangent)}");
         YdrXml.ValueTag(sb, indent, "ConeInnerAngle", FloatUtil.ToString(ConeInnerAngle));
         YdrXml.ValueTag(sb, indent, "ConeOuterAngle", FloatUtil.ToString(ConeOuterAngle));
-        YdrXml.SelfClosingTag(sb, indent, "Extent " + FloatUtil.GetVector3XmlString(Extent));
+        YdrXml.SelfClosingTag(sb, indent, $"Extent {FloatUtil.GetVector3XmlString(Extent)}");
         YdrXml.StringTag(sb, indent, "ProjectedTextureHash", YdrXml.HashString(ProjectedTextureHash));
     }
     public void ReadXml(XmlNode node)
@@ -6269,8 +6269,8 @@ public class DrawableBase : ResourceFileBase
     {
         YdrXml.SelfClosingTag(sb, indent, $"BoundingSphereCenter {FloatUtil.GetVector3XmlString(BoundingCenter)}");
         YdrXml.ValueTag(sb, indent, "BoundingSphereRadius", FloatUtil.ToString(BoundingSphereRadius));
-        YdrXml.SelfClosingTag(sb, indent, "BoundingBoxMin " + FloatUtil.GetVector3XmlString(BoundingBoxMin));
-        YdrXml.SelfClosingTag(sb, indent, "BoundingBoxMax " + FloatUtil.GetVector3XmlString(BoundingBoxMax));
+        YdrXml.SelfClosingTag(sb, indent, $"BoundingBoxMin {FloatUtil.GetVector3XmlString(BoundingBoxMin)}");
+        YdrXml.SelfClosingTag(sb, indent, $"BoundingBoxMax {FloatUtil.GetVector3XmlString(BoundingBoxMax)}");
         YdrXml.ValueTag(sb, indent, "LodDistHigh", FloatUtil.ToString(LodDistHigh));
         YdrXml.ValueTag(sb, indent, "LodDistMed", FloatUtil.ToString(LodDistMed));
         YdrXml.ValueTag(sb, indent, "LodDistLow", FloatUtil.ToString(LodDistLow));

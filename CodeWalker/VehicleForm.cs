@@ -37,13 +37,13 @@ namespace CodeWalker
         volatile bool pauserendering = false;
         //volatile bool initialised = false;
 
-        Stopwatch frametimer = new Stopwatch();
+        Stopwatch frametimer = new();
         Camera camera;
         Timecycle timecycle;
         Weather weather;
         Clouds clouds;
 
-        Entity camEntity = new Entity();
+        Entity camEntity = new();
 
 
         bool MouseLButtonDown = false;
@@ -57,7 +57,7 @@ namespace CodeWalker
         public GameFileCache GameFileCache { get; }
 
 
-        InputManager Input = new InputManager();
+        InputManager Input = new();
 
 
         bool initedOk = false;
@@ -69,18 +69,18 @@ namespace CodeWalker
         int toolsPanelResizeStartLeft = 0;
         int toolsPanelResizeStartRight = 0;
 
-        Dictionary<DrawableBase, bool> DrawableDrawFlags = new Dictionary<DrawableBase, bool>();
+        Dictionary<DrawableBase, bool> DrawableDrawFlags = new();
 
         bool enableGrid = false;
         float gridSize = 1.0f;
         int gridCount = 40;
-        List<VertexTypePC> gridVerts = new List<VertexTypePC>();
-        object gridSyncRoot = new object();
+        List<VertexTypePC> gridVerts = new();
+        object gridSyncRoot = new();
 
 
 
 
-        Vehicle SelectedVehicle = new Vehicle();
+        Vehicle SelectedVehicle = new();
 
         bool PlayConvRoofAnim = false;
 
@@ -126,7 +126,7 @@ namespace CodeWalker
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Error loading shaders!\n" + ex.ToString());
+                MessageBox.Show($"Error loading shaders!\n{ex}");
                 return;
             }
 
@@ -148,7 +148,7 @@ namespace CodeWalker
 
 
             formopen = true;
-            new Thread(new ThreadStart(ContentThread)).Start();
+            new Thread(ContentThread).Start();
 
             frametimer.Start();
 
@@ -411,7 +411,7 @@ namespace CodeWalker
             {
                 if (InvokeRequired)
                 {
-                    BeginInvoke(new Action(() => { UpdateStatus(text); }));
+                    BeginInvoke(() => { UpdateStatus(text); });
                 }
                 else
                 {
@@ -475,12 +475,12 @@ namespace CodeWalker
                 var tnc = (parentDrawableNode != null) ? parentDrawableNode.Nodes : ModelsTreeView.Nodes;
 
                 var model = models[mi];
-                string mprefix = prefix + " " + (mi + 1).ToString();
-                var mnode = tnc.Add(mprefix + " " + model.ToString());
+                string mprefix = $"{prefix} {(mi + 1)}";
+                var mnode = tnc.Add($"{mprefix} {model}");
                 mnode.Tag = model;
                 mnode.Checked = check;
 
-                var tmnode = TexturesTreeView.Nodes.Add(mprefix + " " + model.ToString());
+                var tmnode = TexturesTreeView.Nodes.Add($"{mprefix} {model}");
                 tmnode.Tag = model;
 
                 if (!check)
@@ -518,7 +518,7 @@ namespace CodeWalker
                                 {
                                     tstr = string.Format("{0} ({1}x{2}, embedded)", tex.Name, t.Width, t.Height);
                                 }
-                                var tnode = tgnode.Nodes.Add(hash.ToString().Trim() + ": " + tstr);
+                                var tnode = tgnode.Nodes.Add($"{hash.ToString().Trim()}: {tstr}");
                                 tnode.Tag = tex;
                             }
                         }
@@ -591,7 +591,7 @@ namespace CodeWalker
         {
             if (InvokeRequired)
             {
-                BeginInvoke(new Action(() => { UpdateGlobalVehiclesUI(); }));
+                BeginInvoke(() => { UpdateGlobalVehiclesUI(); });
             }
             else
             {
@@ -650,10 +650,10 @@ namespace CodeWalker
                                 if (cdrwbl.Owner is FragDrawable) continue; //it's a copied drawable... eg a wheel
 
                                 var dname = child.GroupName;
-                                AddDrawableModelsTreeNodes(cdrwbl.DrawableModels?.High, dname + " - High Detail", true);
-                                AddDrawableModelsTreeNodes(cdrwbl.DrawableModels?.Med, dname + " - Medium Detail", false);
-                                AddDrawableModelsTreeNodes(cdrwbl.DrawableModels?.Low, dname + " - Low Detail", false);
-                                AddDrawableModelsTreeNodes(cdrwbl.DrawableModels?.VLow, dname + " - Very Low Detail", false);
+                                AddDrawableModelsTreeNodes(cdrwbl.DrawableModels?.High, $"{dname} - High Detail", true);
+                                AddDrawableModelsTreeNodes(cdrwbl.DrawableModels?.Med, $"{dname} - Medium Detail", false);
+                                AddDrawableModelsTreeNodes(cdrwbl.DrawableModels?.Low, $"{dname} - Low Detail", false);
+                                AddDrawableModelsTreeNodes(cdrwbl.DrawableModels?.VLow, $"{dname} - Very Low Detail", false);
                             }
                         }
                     }
@@ -669,10 +669,10 @@ namespace CodeWalker
                             {
                                 var dname = ((fdnames != null) && (i < fdnames.Length)) ? fdnames[i]?.Value : arrd.Name;
                                 if (string.IsNullOrEmpty(dname)) dname = "(No name)";
-                                AddDrawableModelsTreeNodes(arrd.DrawableModels?.High, dname + " - High Detail", false);
-                                AddDrawableModelsTreeNodes(arrd.DrawableModels?.Med, dname + " - Medium Detail", false);
-                                AddDrawableModelsTreeNodes(arrd.DrawableModels?.Low, dname + " - Low Detail", false);
-                                AddDrawableModelsTreeNodes(arrd.DrawableModels?.VLow, dname + " - Very Low Detail", false);
+                                AddDrawableModelsTreeNodes(arrd.DrawableModels?.High, $"{dname} - High Detail", false);
+                                AddDrawableModelsTreeNodes(arrd.DrawableModels?.Med, $"{dname} - Medium Detail", false);
+                                AddDrawableModelsTreeNodes(arrd.DrawableModels?.Low, $"{dname} - Low Detail", false);
+                                AddDrawableModelsTreeNodes(arrd.DrawableModels?.VLow, $"{dname} - Very Low Detail", false);
                             }
                         }
                     }

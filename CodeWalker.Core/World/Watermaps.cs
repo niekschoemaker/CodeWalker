@@ -14,7 +14,7 @@ public sealed class Watermaps : BasePathData
     public volatile bool Inited = false;
     public GameFileCache? GameFileCache;
 
-    public List<WatermapFile> WatermapFiles = new List<WatermapFile>();
+    public List<WatermapFile> WatermapFiles = new();
 
 
     public Vector4[]? GetNodePositions()

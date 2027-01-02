@@ -33,7 +33,7 @@ namespace CodeWalker.Forms
 
         private bool LoadingXml = false;
 
-        private AudioPlayer Player = new AudioPlayer();
+        private AudioPlayer Player = new();
 
         private bool PositionScrolled = false;
 
@@ -44,7 +44,7 @@ namespace CodeWalker.Forms
 
         private void UpdateFormTitle()
         {
-            Text = fileName + " - AWC Player - CodeWalker by dexyfex";
+            Text = $"{fileName} - AWC Player - CodeWalker by dexyfex";
         }
 
         private void UpdateXmlTextBox(string xml)
@@ -104,7 +104,8 @@ namespace CodeWalker.Forms
                 }
             }
 
-            LabelInfo.Text = awc.Streams.Length.ToString() + " track(s), Length: " + TimeSpan.FromSeconds((float)totalLength).ToString("h\\:mm\\:ss");
+            LabelInfo.Text =
+                $"{awc.Streams.Length} track(s), Length: {TimeSpan.FromSeconds((float)totalLength):h\\:mm\\:ss}";
             UpdateFormTitle();
         }
 
@@ -126,7 +127,7 @@ namespace CodeWalker.Forms
             foreach (var s in sounds)
             {
                 var item = PlayListView.Items.Add(s.Name);
-                var type = s.CodecText + " " + s.Rate + " Hz" + (s.Channels == 2 ? " stereo" : "");
+                var type = $"{s.CodecText} {s.Rate} Hz{(s.Channels == 2 ? " stereo" : "")}";
                 if (!s.Playable) type += " (export only)";
                 item.SubItems.Add(type);
                 item.SubItems.Add(TimeSpan.FromSeconds(s.Seconds).ToString(s.Seconds >= 3600 ? "h\\:mm\\:ss\\.f" : "m\\:ss\\.f"));
@@ -135,7 +136,7 @@ namespace CodeWalker.Forms
                 total += s.Seconds;
             }
             PlayListView.EndUpdate();
-            InfoText = sounds.Count.ToString() + " track(s), Length: " + TimeSpan.FromSeconds(total).ToString("h\\:mm\\:ss");
+            InfoText = $"{sounds.Count} track(s), Length: {TimeSpan.FromSeconds(total):h\\:mm\\:ss}";
             LabelInfo.Text = InfoText;
             UpdateFormTitle();
         }
@@ -182,7 +183,7 @@ namespace CodeWalker.Forms
                 {
                     if (!s6.Playable)
                     {
-                        LabelInfo.Text = s6.CodecText + " can't be played here: right-click the file > Export XML.";
+                        LabelInfo.Text = $"{s6.CodecText} can't be played here: right-click the file > Export XML.";
                     }
                     else
                     {
@@ -196,7 +197,7 @@ namespace CodeWalker.Forms
                         }
                         catch (Exception ex)
                         {
-                            LabelInfo.Text = s6.Name + ": " + ex.Message;
+                            LabelInfo.Text = $"{s6.Name}: {ex.Message}";
                         }
                     }
                     UpdateUI();
@@ -292,8 +293,8 @@ namespace CodeWalker.Forms
                 PositionTrackBar.Maximum = totalMs;
                 PositionTrackBar.Value = playedMs < totalMs ? playedMs : totalMs;
 
-                LabelTime.Text = TimeSpan.FromSeconds(playedMs / 1000).ToString("m\\:ss")
-                    + " / " + TimeSpan.FromSeconds(totalMs / 1000).ToString("m\\:ss");
+                LabelTime.Text =
+                    $"{TimeSpan.FromSeconds(playedMs / 1000):m\\:ss} / {TimeSpan.FromSeconds(totalMs / 1000):m\\:ss}";
             }
             else
             {
@@ -306,11 +307,11 @@ namespace CodeWalker.Forms
                 if ((err != null) && (err != ShownFeedError))
                 {
                     ShownFeedError = err;
-                    LabelInfo.Text = "Decode error: " + err;
+                    LabelInfo.Text = $"Decode error: {err}";
                 }
                 else if (err == null && !Exporting)
                 {
-                    var t = Player.FeedDecoding ? InfoText + "  (decoding...)" : InfoText;
+                    var t = Player.FeedDecoding ? $"{InfoText}  (decoding...)" : InfoText;
                     if (LabelInfo.Text != t) LabelInfo.Text = t;
                 }
             }
@@ -424,23 +425,25 @@ namespace CodeWalker.Forms
                 {
                     if (!s6.Playable)
                     {
-                        MessageBox.Show(s6.CodecText + " can't be decoded here: right-click the file > Export XML writes it raw.");
+                        MessageBox.Show(
+                            $"{s6.CodecText} can't be decoded here: right-click the file > Export XML writes it raw.");
                         return;
                     }
-                    saveFileDialog.FileName = s6.Name + ".wav";
+                    saveFileDialog.FileName = $"{s6.Name}.wav";
                     if (saveFileDialog.ShowDialog() == DialogResult.OK)
                     {
                         //decode off the UI thread: a long track takes seconds
                         var fn = saveFileDialog.FileName;
                         var data = Rpf9Data;
                         Exporting = true;
-                        LabelInfo.Text = "Exporting " + s6.Name + "...";
+                        LabelInfo.Text = $"Exporting {s6.Name}...";
                         Task.Run(() => File.WriteAllBytes(fn, Rpf9Awc.DecodeWav(data, s6))).ContinueWith(t =>
                         {
                             Exporting = false;
                             if (IsDisposed) return;
-                            if (t.Exception != null) MessageBox.Show("Error saving " + fn + ":\n" + t.Exception.InnerException?.Message);
-                            LabelInfo.Text = t.Exception == null ? "Saved " + fn : InfoText;
+                            if (t.Exception != null) MessageBox.Show(
+                                $"Error saving {fn}:\n{t.Exception.InnerException?.Message}");
+                            LabelInfo.Text = t.Exception == null ? $"Saved {fn}" : InfoText;
                         }, TaskScheduler.FromCurrentSynchronizationContext());
                     }
                     return;

@@ -60,7 +60,7 @@ namespace CodeWalker.Forms
 
         private void UpdateFormTitle()
         {
-            Text = fileName + " - Hex Viewer - CodeWalker by dexyfex";
+            Text = $"{fileName} - Hex Viewer - CodeWalker by dexyfex";
         }
 
         private void UpdateTextBoxFromData()
@@ -128,7 +128,7 @@ namespace CodeWalker.Forms
                     }
 
                     //if (i == selline) selstartc = finb.Length;
-                    finb.AppendLine(hexb.ToString() + "| " + texb.ToString());
+                    finb.AppendLine($"{hexb}| {texb}");
                     //if (i == selline) selendc = finb.Length - 1;
                 }
 

@@ -921,7 +921,7 @@ public sealed class TextureDictionary : ResourceFileBase
 
     public override string ToString()
     {
-        return "TextureBase: " + Name;
+        return $"TextureBase: {Name}";
     }
 }
 
@@ -1029,7 +1029,7 @@ public sealed class TextureDictionary : ResourceFileBase
         YtdXml.ValueTag(sb, indent, "Height", Height.ToString());
         YtdXml.ValueTag(sb, indent, "MipLevels", Levels.ToString());
         YtdXml.StringTag(sb, indent, "Format", Format.ToString());
-        YtdXml.StringTag(sb, indent, "FileName", YtdXml.XmlEscape((Name ?? "null") + ".dds"));
+        YtdXml.StringTag(sb, indent, "FileName", YtdXml.XmlEscape($"{(Name ?? "null")}.dds"));
 
         try
         {
@@ -1039,7 +1039,7 @@ public sealed class TextureDictionary : ResourceFileBase
                 {
                     Directory.CreateDirectory(ddsfolder);
                 }
-                var filepath = Path.Combine(ddsfolder, (Name ?? "null") + ".dds");
+                var filepath = Path.Combine(ddsfolder, $"{(Name ?? "null")}.dds");
                 var dds = DDSIO.GetDDSFile(this);
                 File.WriteAllBytes(filepath, dds);
             }
@@ -1081,12 +1081,12 @@ public sealed class TextureDictionary : ResourceFileBase
                 }
                 catch
                 {
-                    throw new Exception("Texture file format not supported:\n" + filepath);
+                    throw new Exception($"Texture file format not supported:\n{filepath}");
                 }
             }
             else
             {
-                throw new Exception("Texture file not found:\n" + filepath);
+                throw new Exception($"Texture file not found:\n{filepath}");
             }
         }
 
@@ -1109,7 +1109,7 @@ public sealed class TextureDictionary : ResourceFileBase
 
     public override string ToString()
     {
-        return "Texture: " + Width.ToString() + "x" + Height.ToString() + ": " + Name;
+        return $"Texture: {Width}x{Height}: {Name}";
     }
 }
 

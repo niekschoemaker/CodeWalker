@@ -77,10 +77,11 @@ public sealed class FormatRun
 
             if (snapshotDir != null)
             {
-                File.WriteAllText(System.IO.Path.Combine(snapshotDir, snapshotFile), fingerprint ?? "EXPORT ERROR: " + result.ExportError);
+                File.WriteAllText(System.IO.Path.Combine(snapshotDir, snapshotFile), fingerprint ??
+                    $"EXPORT ERROR: {result.ExportError}");
                 if (result.FailedReexport != null)
                 {
-                    File.WriteAllText(System.IO.Path.Combine(snapshotDir, snapshotFile[..^4] + ".roundtrip.txt"), result.FailedReexport);
+                    File.WriteAllText(System.IO.Path.Combine(snapshotDir, $"{snapshotFile[..^4]}.roundtrip.txt"), result.FailedReexport);
                 }
                 tsv.Append($"{entry.Path}\t{snapshotFile}\t{(result.ExportError == null ? "Ok" : "Failed")}\t{result.XmlRoundTrip}\t{result.SaveRoundTrip}\n");
             }
@@ -187,7 +188,7 @@ public sealed class FormatRun
         }
         if (fingerprint == null)
         {
-            return "export failed but worked in the baseline: " + result.ExportError;
+            return $"export failed but worked in the baseline: {result.ExportError}";
         }
         var expected = File.ReadAllText(System.IO.Path.Combine(baselineDir, format.Name, record.SnapshotFile));
         return RoundTrip.DiffIgnoringOrder(expected, fingerprint);

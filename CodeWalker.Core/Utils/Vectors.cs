@@ -104,7 +104,7 @@ public struct Vector2I
 
     public override string ToString()
     {
-        return X.ToString() + ", " + Y.ToString();
+        return $"{X}, {Y}";
     }
 
 

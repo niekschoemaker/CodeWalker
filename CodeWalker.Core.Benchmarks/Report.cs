@@ -29,7 +29,7 @@ public static class Report
     {
         var runs = r.Runs ?? [];
         Console.WriteLine($"\nStartup, median of {runs.Count} runs (each in a fresh process):\n");
-        if (note != null) Console.WriteLine(note + "\n");
+        if (note != null) Console.WriteLine($"{note}\n");
         Console.WriteLine($"{"Stage",-28} {"Time",10} {"Allocated",12} {"Gen2 GCs",9}");
         foreach (var (name, ms, mb) in StageMedians(r))
         {

@@ -31,7 +31,7 @@ namespace CodeWalker.ModManager
 
         public static bool IsGen9Folder(string folder)
         {
-            return File.Exists(folder + @"\gta5_enhanced.exe");
+            return File.Exists($@"{folder}\gta5_enhanced.exe");
         }
 
         public static bool ValidateGTAFolder(string folder, bool gen9, out string failReason)
@@ -52,7 +52,7 @@ namespace CodeWalker.ModManager
 
             if (gen9)
             {
-                if (!File.Exists(folder + @"\gta5_enhanced.exe"))
+                if (!File.Exists($@"{folder}\gta5_enhanced.exe"))
                 {
                     failReason = $"GTA5_Enhanced.exe not found in folder \"{folder}\"";
                     return false;
@@ -60,7 +60,7 @@ namespace CodeWalker.ModManager
             }
             else
             {
-                if (!File.Exists(folder + @"\gta5.exe"))
+                if (!File.Exists($@"{folder}\gta5.exe"))
                 {
                     failReason = $"GTA5.exe not found in folder \"{folder}\"";
                     return false;
@@ -144,7 +144,7 @@ namespace CodeWalker.ModManager
         {
             if (!ValidateGTAFolder(SelectedFolder, IsGen9, out string failReason))
             {
-                MessageBoxEx.Show(this, "The selected folder could not be used:\n\n" + failReason, "Invalid GTA Folder", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBoxEx.Show(this, $"The selected folder could not be used:\n\n{failReason}", "Invalid GTA Folder", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 

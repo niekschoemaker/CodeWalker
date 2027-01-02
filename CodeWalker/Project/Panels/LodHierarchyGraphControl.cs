@@ -14,7 +14,7 @@ namespace CodeWalker.Project.Panels
         {
             public required YmapEntityDef Entity;
             public GraphNode? Parent;
-            public List<GraphNode> Children = new List<GraphNode>();
+            public List<GraphNode> Children = new();
             public float X; //layout space, centre of node
             public float Y; //layout space, top of node
             public float SubtreeWidth;
@@ -39,11 +39,11 @@ namespace CodeWalker.Project.Panels
         private const float MinZoom = 0.05f;
         private const float MaxZoom = 3.0f;
 
-        private List<GraphNode> Nodes = new List<GraphNode>();
-        private Dictionary<YmapEntityDef, GraphNode> NodeLookup = new Dictionary<YmapEntityDef, GraphNode>();
+        private List<GraphNode> Nodes = new();
+        private Dictionary<YmapEntityDef, GraphNode> NodeLookup = new();
 
         private float Zoom = 1.0f;
-        private PointF Pan = new PointF(0, 0);
+        private PointF Pan = new(0, 0);
         private bool Panning = false;
         private GraphNode? DragNode = null;
         private Point LastMousePos;
@@ -51,7 +51,7 @@ namespace CodeWalker.Project.Panels
         private bool MouseMoved = false;
 
         private GraphNode? SelectedNode = null; //primary selection (last clicked)
-        private HashSet<GraphNode> SelectedNodes = new HashSet<GraphNode>();
+        private HashSet<GraphNode> SelectedNodes = new();
         private GraphNode? MarkedNode = null;
         private bool BoxSelecting = false;
         private PointF BoxStart; //graph space
@@ -65,7 +65,7 @@ namespace CodeWalker.Project.Panels
 
         private Font NodeFont;
         private Font NodeBoldFont;
-        private Dictionary<int, SolidBrush> BrushCache = new Dictionary<int, SolidBrush>();
+        private Dictionary<int, SolidBrush> BrushCache = new();
 
         public bool UserNavigated { get; private set; } = false; //true once the user has panned/zoomed manually
 
@@ -242,19 +242,20 @@ namespace CodeWalker.Project.Panels
             int actual = ((childMap != null) && childMap.TryGetValue(ent, out var clist)) ? clist.Count : 0;
 
             node.Line1 = ent.Name;
-            node.Line2 = LodLevelString(ent._CEntityDef.lodLevel) + "   dist " + ent._CEntityDef.lodDist.ToString("0.#") + "   children " + ent._CEntityDef.numChildren.ToString();
-            node.Line3 = (ent.Ymap?.Name ?? "?") + "  [" + ent.Index.ToString() + "]";
+            node.Line2 =
+                $"{LodLevelString(ent._CEntityDef.lodLevel)}   dist {ent._CEntityDef.lodDist:0.#}   children {ent._CEntityDef.numChildren}";
+            node.Line3 = $"{(ent.Ymap?.Name ?? "?")}  [{ent.Index}]";
             node.FillColor = LodLevelColor(ent._CEntityDef.lodLevel);
 
             string? warning = null;
             if ((ent._CEntityDef.numChildren != actual) && !incomplete)
             {
-                warning = "numChildren=" + ent._CEntityDef.numChildren.ToString() + ", actual=" + actual.ToString();
+                warning = $"numChildren={ent._CEntityDef.numChildren}, actual={actual}";
             }
             if ((ent.Parent != null) && (entities != null) && entities.Contains(ent.Parent) && (ent._CEntityDef.parentIndex != ent.Parent.Index))
             {
                 warning = (warning != null) ? (warning + "; ") : string.Empty;
-                warning += "parentIndex=" + ent._CEntityDef.parentIndex.ToString() + ", expected=" + ent.Parent.Index.ToString();
+                warning += $"parentIndex={ent._CEntityDef.parentIndex}, expected={ent.Parent.Index}";
             }
             node.WarningText = warning;
         }
@@ -645,7 +646,7 @@ namespace CodeWalker.Project.Panels
                 g.DrawString(node.Line3, NodeFont, txt2, new RectangleF(tb.X, tb.Y + 30, tb.Width, 14), sf);
                 if (node.WarningText != null)
                 {
-                    g.DrawString("(!) " + node.WarningText, NodeFont, GetBrush(Color.FromArgb(255, 255, 190, 90)), new RectangleF(tb.X, tb.Y + 44, tb.Width, 14), sf);
+                    g.DrawString($"(!) {node.WarningText}", NodeFont, GetBrush(Color.FromArgb(255, 255, 190, 90)), new RectangleF(tb.X, tb.Y + 44, tb.Width, 14), sf);
                 }
             }
         }

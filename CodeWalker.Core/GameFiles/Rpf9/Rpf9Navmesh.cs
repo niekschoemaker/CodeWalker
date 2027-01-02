@@ -21,16 +21,15 @@ public static class Rpf9Navmesh
         public uint Area, Flags;
         public int Vertices, Polygons, Portals, FlagKinds;
         public string Summary =>
-            Polygons.ToString("N0") + " polygons, " + Vertices.ToString("N0") + " vertices, " + Portals.ToString("N0") + " portals"
-            + (Area != 0 ? ", area " + Area + " (cell " + (Area % 512) + ", " + (Area / 512) + ")" : "")
-            + ", flags 0x" + Flags.ToString("x") + "; colour = polygon flags (" + FlagKinds + " kinds)";
+            $"{Polygons:N0} polygons, {Vertices:N0} vertices, {Portals:N0} portals{(Area != 0 ? $", area {Area} (cell {(Area % 512)}, {(Area / 512)})" : "")}, flags 0x{Flags:x}; colour = polygon flags ({FlagKinds} kinds)";
     }
 
     private static int Ptr(byte[] b, int o)
     {
         ulong v = BitConverter.ToUInt64(b, o);
         if (v == 0) return -1;
-        if (v < CpuBase || v >= CpuBase + (ulong)b.Length) throw new Exception("pointer 0x" + v.ToString("x") + " at 0x" + o.ToString("x") + " outside the file");
+        if (v < CpuBase || v >= CpuBase + (ulong)b.Length) throw new Exception(
+            $"pointer 0x{v:x} at 0x{o:x} outside the file");
         return (int)(v - CpuBase);
     }
 
@@ -48,11 +47,11 @@ public static class Rpf9Navmesh
             int n = BitConverter.ToInt32(b, parts + 16 * i + 8);
             for (int k = 0; k < n; k++) r.Add(p + size * k);
         }
-        if (r.Count != count) throw new Exception("list at 0x" + at.ToString("x") + ": " + r.Count + " items, header says " + count);
+        if (r.Count != count) throw new Exception($"list at 0x{at:x}: {r.Count} items, header says {count}");
         return r;
     }
 
-    private static Vector3 V3(byte[] b, int o) => new Vector3(BitConverter.ToSingle(b, o), BitConverter.ToSingle(b, o + 4), BitConverter.ToSingle(b, o + 8));
+    private static Vector3 V3(byte[] b, int o) => new(BitConverter.ToSingle(b, o), BitConverter.ToSingle(b, o + 4), BitConverter.ToSingle(b, o + 8));
 
     private static readonly uint[] Palette =
     {

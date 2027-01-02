@@ -44,7 +44,7 @@ namespace CodeWalker.Forms
 
         private void UpdateFormTitle()
         {
-            Text = fileName + " - FXC Viewer - CodeWalker by dexyfex";
+            Text = $"{fileName} - FXC Viewer - CodeWalker by dexyfex";
         }
 
 
@@ -83,7 +83,7 @@ namespace CodeWalker.Forms
             }
 
 
-            StatusLabel.Text = (fxc.Shaders?.Length??0).ToString() + " shaders, " + (fxc.Techniques?.Length??0).ToString() + " techniques";
+            StatusLabel.Text = $"{(fxc.Shaders?.Length ?? 0)} shaders, {(fxc.Techniques?.Length ?? 0)} techniques";
         }
 
 
@@ -125,14 +125,14 @@ namespace CodeWalker.Forms
             {
                 TechniquePanel.Enabled = true;
                 StringBuilder sb = new StringBuilder();
-                sb.AppendLine("technique " + t.Name);
+                sb.AppendLine($"technique {t.Name}");
                 sb.AppendLine("{");
                 if (t.Passes != null)
                 {
                     for (int i = 0; i < t.Passes.Length; i++)
                     {
                         var pass = t.Passes[i];
-                        sb.AppendLine(" pass p" + i.ToString());// + pass.ToString());
+                        sb.AppendLine($" pass p{i}");// + pass.ToString());
                         sb.AppendLine(" {");
 
                         var vs = Fxc?.GetVS(pass.VS);
@@ -142,12 +142,12 @@ namespace CodeWalker.Forms
                         var gs = Fxc?.GetGS(pass.GS);
                         var hs = Fxc?.GetHS(pass.HS);
 
-                        if (vs != null) sb.AppendLine("  vertexShader = " + vs.Name + "();");
-                        if (ps != null) sb.AppendLine("  pixelShader = " + ps.Name + "();");
-                        if (cs != null) sb.AppendLine("  computeShader = " + cs.Name + "();");
-                        if (ds != null) sb.AppendLine("  domainShader = " + ds.Name + "();");
-                        if (gs != null) sb.AppendLine("  geometryShader = " + gs.Name + "();");
-                        if (hs != null) sb.AppendLine("  hullShader = " + hs.Name + "();");
+                        if (vs != null) sb.AppendLine($"  vertexShader = {vs.Name}();");
+                        if (ps != null) sb.AppendLine($"  pixelShader = {ps.Name}();");
+                        if (cs != null) sb.AppendLine($"  computeShader = {cs.Name}();");
+                        if (ds != null) sb.AppendLine($"  domainShader = {ds.Name}();");
+                        if (gs != null) sb.AppendLine($"  geometryShader = {gs.Name}();");
+                        if (hs != null) sb.AppendLine($"  hullShader = {hs.Name}();");
 
                         if ((pass.Params != null) && (pass.Params.Length > 0))
                         {

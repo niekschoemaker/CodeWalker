@@ -100,7 +100,7 @@ public partial class StructLayoutTests
             }
         }
 
-        Assert.True(errors.Count == 0, $"{type.Name}:\n  " + string.Join("\n  ", errors));
+        Assert.True(errors.Count == 0, $"{type.Name}:\n  {string.Join("\n  ", errors)}");
     }
 
     // Records each field's offset, by entry name where the field is named after one. Struct fields

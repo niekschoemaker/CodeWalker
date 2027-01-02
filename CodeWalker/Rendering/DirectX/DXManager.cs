@@ -38,7 +38,7 @@ public class DXManager
     private Lock syncroot = new (); //for thread safety
     public int multisamplecount { get; private set; } = 4; //should be a setting..
     public int multisamplequality { get; private set; } = 0; //should be a setting...
-    public Color clearcolour { get; private set; } = new Color(0.2f, 0.4f, 0.6f, 1.0f); //gross
+    public Color clearcolour { get; private set; } = new(0.2f, 0.4f, 0.6f, 1.0f); //gross
     private System.Drawing.Size beginSize;
     private Viewport Viewport;
     private bool autoStartLoop = false;
@@ -96,7 +96,7 @@ public class DXManager
                 var msg = "CodeWalker was unable to initialise the graphics device. Please ensure your system meets the minimum requirements and that your graphics drivers and DirectX are up to date.";
                 if (exc != null)
                 {
-                    msg += "\n\nException info: " + exc.ToString();
+                    msg += $"\n\nException info: {exc}";
                 }
                 Trace.TraceError(msg);
                 throw new Exception(msg);
@@ -137,7 +137,7 @@ public class DXManager
         catch (Exception ex)
         {
             Trace.TraceError(ex.ToString());
-            MessageBox.Show("Unable to initialise DirectX11.\n" + ex.Message, "CodeWalker - Error!");
+            MessageBox.Show($"Unable to initialise DirectX11.\n{ex.Message}", "CodeWalker - Error!");
             return false;
         }
     }
@@ -154,7 +154,7 @@ public class DXManager
         if (!useWarp)
         {
             var result = D3D11.D3D11CreateDevice(IntPtr.Zero, DriverType.Hardware, DeviceCreationFlags.None, levels, out dev);
-            if (result.Failure) Trace.TraceWarning("No hardware D3D11 device, using WARP: " + result.Description);
+            if (result.Failure) Trace.TraceWarning($"No hardware D3D11 device, using WARP: {result.Description}");
         }
         if (dev == null)
         {
@@ -444,7 +444,7 @@ public class DXManager
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Error setting main render target!\n" + ex.ToString());
+                MessageBox.Show($"Error setting main render target!\n{ex}");
                 ok = false;
             }
 
@@ -482,7 +482,7 @@ public class DXManager
                         });
                         return;
                     }
-                    MessageBox.Show("Error presenting swap chain!\n" + presented.ToString());
+                    MessageBox.Show($"Error presenting swap chain!\n{presented}");
                 }
             }
 

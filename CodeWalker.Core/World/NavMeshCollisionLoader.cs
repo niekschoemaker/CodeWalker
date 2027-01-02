@@ -19,14 +19,14 @@ public sealed class NavMeshCollisionLoader
     private readonly Space space;
     private readonly GameFileCache cache;
     private readonly Water? water;
-    private readonly Dictionary<uint, YbnFile> projectYbns = new Dictionary<uint, YbnFile>();
-    private readonly Dictionary<uint, YmapFile> projectYmaps = new Dictionary<uint, YmapFile>();
-    private readonly Dictionary<uint, Bounds?> projectModels = new Dictionary<uint, Bounds?>();
-    private readonly ConcurrentDictionary<uint, Lazy<Bounds?>> ybns = new ConcurrentDictionary<uint, Lazy<Bounds?>>();
-    private readonly ConcurrentDictionary<uint, Lazy<Bounds?>> models = new ConcurrentDictionary<uint, Lazy<Bounds?>>();
-    private readonly ConcurrentDictionary<uint, Lazy<YddFile?>> dictionaries = new ConcurrentDictionary<uint, Lazy<YddFile?>>();
-    private readonly ConcurrentDictionary<uint, Lazy<List<YmapEntityDef>>> ymaps = new ConcurrentDictionary<uint, Lazy<List<YmapEntityDef>>>();
-    private readonly ConcurrentDictionary<string, bool> errors = new ConcurrentDictionary<string, bool>();
+    private readonly Dictionary<uint, YbnFile> projectYbns = new();
+    private readonly Dictionary<uint, YmapFile> projectYmaps = new();
+    private readonly Dictionary<uint, Bounds?> projectModels = new();
+    private readonly ConcurrentDictionary<uint, Lazy<Bounds?>> ybns = new();
+    private readonly ConcurrentDictionary<uint, Lazy<Bounds?>> models = new();
+    private readonly ConcurrentDictionary<uint, Lazy<YddFile?>> dictionaries = new();
+    private readonly ConcurrentDictionary<uint, Lazy<List<YmapEntityDef>>> ymaps = new();
+    private readonly ConcurrentDictionary<string, bool> errors = new();
 
     /// <summary>Files that couldn't be loaded, so their collision is missing.</summary>
     public IEnumerable<string> Errors => errors.Keys;

@@ -84,9 +84,9 @@ namespace CodeWalker.Project.Panels
                 CarAddToProjectButton.Enabled = !ProjectForm.YmapExistsInProject(CurrentCarGen.Ymap);
                 CarDeleteButton.Enabled = !CarAddToProjectButton.Enabled;
                 CarModelTextBox.Text = c.carModel.ToString();
-                CarModelHashLabel.Text = "Hash: " + c.carModel.Hash.ToString();
+                CarModelHashLabel.Text = $"Hash: {c.carModel.Hash}";
                 CarPopGroupTextBox.Text = c.popGroup.ToString();
-                CarPopGroupHashLabel.Text = "Hash: " + c.popGroup.Hash.ToString();
+                CarPopGroupHashLabel.Text = $"Hash: {c.popGroup.Hash}";
                 CarFlagsTextBox.Text = c.flags.ToString();
                 CarPositionTextBox.Text = FloatUtil.GetVector3String(c.position);
                 CarOrientXTextBox.Text = FloatUtil.ToString(c.orientX);
@@ -136,7 +136,7 @@ namespace CodeWalker.Project.Panels
                 hash = JenkHash.GenHash(name);
                 JenkIndex.Ensure(name);
             }
-            CarModelHashLabel.Text = "Hash: " + hash.ToString();
+            CarModelHashLabel.Text = $"Hash: {hash}";
 
             //var model = GameFileCache.GetCarInfo(hash); //todo: something like this for car info?
             //if (model == null)
@@ -172,7 +172,7 @@ namespace CodeWalker.Project.Panels
                 hash = JenkHash.GenHash(name);
                 JenkIndex.Ensure(name);
             }
-            CarPopGroupHashLabel.Text = "Hash: " + hash.ToString();
+            CarPopGroupHashLabel.Text = $"Hash: {hash}";
 
             //var grp = GameFileCache.GetCarPopGroup(hash); //todo: something like this for popgroup info?
             //if (grp == null)

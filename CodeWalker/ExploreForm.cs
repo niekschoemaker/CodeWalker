@@ -37,15 +37,15 @@ namespace CodeWalker
         }
 
         private MainTreeFolder? RootFolder;
-        private List<MainTreeFolder> ExtraRootFolders = new List<MainTreeFolder>();
+        private List<MainTreeFolder> ExtraRootFolders = new();
         private MainTreeFolder? CurrentFolder;
         private List<MainListItem>? CurrentFiles;
         private bool FirstRefreshed = false;
-        private List<MainListItem>? CopiedFiles = new List<MainListItem>();
+        private List<MainListItem>? CopiedFiles = new();
         private bool DropFolderCreated;
 
-        private Stack<MainTreeFolder>? BackSteps = new Stack<MainTreeFolder>();
-        private Stack<MainTreeFolder>? ForwardSteps = new Stack<MainTreeFolder>();
+        private Stack<MainTreeFolder>? BackSteps = new();
+        private Stack<MainTreeFolder>? ForwardSteps = new();
         private bool HistoryNavigating = false;
 
         private int SortColumnIndex = 0;
@@ -57,7 +57,7 @@ namespace CodeWalker
 
         private List<RpfFile>? AllRpfs { get; set; }
         private GameFileCache FileCache { get; }
-        private object? FileCacheSyncRoot = new object();
+        private object? FileCacheSyncRoot = new();
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool EditMode { get; private set; } = false;
@@ -371,7 +371,7 @@ namespace CodeWalker
                 else
                 {
                     //save it for later!
-                    return FileTypes.GetOrAdd(ext, e => new FileTypeInfo(e, e.Substring(1).ToUpperInvariant() + " File", 4, FileTypeAction.ViewHex, false));
+                    return FileTypes.GetOrAdd(ext, e => new FileTypeInfo(e, $"{e.Substring(1).ToUpperInvariant()} File", 4, FileTypeAction.ViewHex, false));
                 }
             }
             else
@@ -498,7 +498,7 @@ namespace CodeWalker
         }
         private void NavigateFailed(string path)
         {
-            MessageBox.Show("Unable to navigate to \"" + path + "\".");
+            MessageBox.Show($"Unable to navigate to \"{path}\".");
         }
         private void NavigateComplete(MainTreeFolder prevFolder)
         {
@@ -606,7 +606,7 @@ namespace CodeWalker
         {
             var ic = MainListView.VirtualListSize;
             var sc = MainListView.SelectedIndices.Count;
-            var str = ic.ToString() + " item" + ((ic != 1) ? "s" : "") + " shown";
+            var str = $"{ic} item{((ic != 1) ? "s" : "")} shown";
             bool isitem = false;
             bool isfile = false;
             bool issearch = CurrentFolder?.IsSearchResults ?? false;
@@ -637,10 +637,10 @@ namespace CodeWalker
                         canedit = EditMode && !issearch;
                     }
                 }
-                str += ", " + sc.ToString() + " selected";
+                str += $", {sc} selected";
                 if (bc > 0)
                 {
-                    str += ", " + TextUtil.GetBytesReadable(bc);
+                    str += $", {TextUtil.GetBytesReadable(bc)}";
                 }
             }
             UpdateStatus(str);
@@ -1036,7 +1036,7 @@ namespace CodeWalker
         /// Nodes are created a level at a time as folders are expanded or navigated into, since
         /// creating a node for every folder in every RPF upfront takes seconds.
         /// </summary>
-        private static readonly object PendingChildNodes = new object();
+        private static readonly object PendingChildNodes = new();
 
         private static TreeNode CreateTreeNode(MainTreeFolder f)
         {
@@ -1182,8 +1182,8 @@ namespace CodeWalker
                 var tt = tf.FindChild(name);
                 if (tt == null)//not found in hierarchy - need to create this tree folder object
                 {
-                    var tpath = tf.Path + "\\" + name;
-                    var tfull = tf.FullPath + "\\" + name;
+                    var tpath = $"{tf.Path}\\{name}";
+                    var tfull = $"{tf.FullPath}\\{name}";
                     tt = CreateRootDirTreeFolder(name, tpath, tfull);
                     tf.AddChild(tt);
                     if (createdroot == null) createdroot = tt;
@@ -1237,8 +1237,8 @@ namespace CodeWalker
         {
             if (f.Parent == null) return;
             f.Name = newname;
-            f.Path = f.Parent.Path + "\\" + newname.ToLowerInvariant();
-            f.FullPath = f.Parent.FullPath + "\\" + newname;
+            f.Path = $"{f.Parent.Path}\\{newname.ToLowerInvariant()}";
+            f.FullPath = $"{f.Parent.FullPath}\\{newname}";
             if (f.TreeNode != null)
             {
                 f.TreeNode.Text = newname;
@@ -1262,8 +1262,8 @@ namespace CodeWalker
         {
             if (i.Parent == null) return;
             i.Name = newname;
-            i.Path = i.Parent.Path + "\\" + newname.ToLowerInvariant();
-            i.FullPath = i.Parent.FullPath + "\\" + newname;
+            i.Path = $"{i.Parent.Path}\\{newname.ToLowerInvariant()}";
+            i.FullPath = $"{i.Parent.FullPath}\\{newname}";
 
             if (i.Parent == CurrentFolder)
             {
@@ -1643,14 +1643,14 @@ namespace CodeWalker
                 //RPF9 audio (ADAT): the sounds go into <folder>\<name>\, the "xml" is the stream index
                 if (Rpf9Awc.IsAwc(data))
                 {
-                    if (string.IsNullOrEmpty(outputFolder)) { errorAction("Audio export needs a folder: " + file.Path); return null; }
+                    if (string.IsNullOrEmpty(outputFolder)) { errorAction($"Audio export needs a folder: {file.Path}"); return null; }
                     try
                     {
                         var stem = Path.GetFileNameWithoutExtension(f9.Name);
-                        newfn = stem + "_index.tsv";
+                        newfn = $"{stem}_index.tsv";
                         return Rpf9Awc.Export(data, Path.Combine(outputFolder, stem));
                     }
-                    catch (Exception ex) { errorAction("Unable to export audio: " + file.Path + " (" + ex.Message + ")"); return null; }
+                    catch (Exception ex) { errorAction($"Unable to export audio: {file.Path} ({ex.Message})"); return null; }
                 }
                 //RPF9: PSIN / PRD0 metadata, or a plain text XML file
                 if (!Rpf9Psin.IsMetadata(data, f9) && IsTextXml(data))
@@ -1660,9 +1660,9 @@ namespace CodeWalker
                 }
                 string x9 = null;
                 try { x9 = Rpf9Psin.ToXml(data, f9); }
-                catch (Exception ex) { errorAction("Unable to convert file to XML: " + file.Path + " (" + ex.Message + ")"); return null; }
-                if (x9 == null) { errorAction("Not RPF9 metadata (PSIN/PSO/RBF0/PRD0): " + file.Path); return null; }
-                newfn = f9.Name + ".xml";
+                catch (Exception ex) { errorAction($"Unable to convert file to XML: {file.Path} ({ex.Message})"); return null; }
+                if (x9 == null) { errorAction($"Not RPF9 metadata (PSIN/PSO/RBF0/PRD0): {file.Path}"); return null; }
+                newfn = $"{f9.Name}.xml";
                 return x9;
             }
             if (fentry == null)
@@ -1675,7 +1675,7 @@ namespace CodeWalker
             var xml = MetaXml.GetXml(fentry, data, out newfn, outputFolder);
             if (string.IsNullOrEmpty(xml))
             {
-                errorAction("Unable to convert file to XML: " + file.Path);
+                errorAction($"Unable to convert file to XML: {file.Path}");
                 return null;
             }
             return xml;
@@ -1909,10 +1909,10 @@ namespace CodeWalker
             if (file is not { LoadWarnings.Count: > 0 }) return true;
 
             const int max = 15; //so the message still fits on the screen
-            var lines = file.LoadWarnings.Take(max).Select(w => "- " + w);
+            var lines = file.LoadWarnings.Take(max).Select(w => $"- {w}");
             if (file.LoadWarnings.Count > max) lines = lines.Append($"- and {file.LoadWarnings.Count - max} more, see the console window");
-            var msg = $"There are errors in {file.Name}:\n\n{string.Join("\n", lines)}\n\n" +
-                "The file on disk hasn't been changed. If you save it, it's saved the way it is opened now.\n\nOpen it anyway?";
+            var msg =
+                $"There are errors in {file.Name}:\n\n{string.Join("\n", lines)}\n\nThe file on disk hasn't been changed. If you save it, it's saved the way it is opened now.\n\nOpen it anyway?";
             return MessageBox.Show(this, msg, "Errors in file", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes;
         }
         private void ViewHex(MainListItem item)
@@ -2126,11 +2126,11 @@ namespace CodeWalker
                 string txt;
                 Cursor = Cursors.WaitCursor;
                 try { txt = Rpf9Anim.Summary(Rpf9Anim.Read(data, e9.VirtualSize)); }
-                catch (Exception ex) { txt = "Not a clip dictionary this version understands: " + ex.Message; }
+                catch (Exception ex) { txt = $"Not a clip dictionary this version understands: {ex.Message}"; }
                 finally { Cursor = Cursors.Default; }
                 TextForm tf = new TextForm(this);
                 tf.Show();
-                tf.LoadReadOnlyText(name + ".txt", path, txt);
+                tf.LoadReadOnlyText($"{name}.txt", path, txt);
                 return;
             }
             var ycd = RpfFile.GetFile<YcdFile>(e, data);
@@ -2400,7 +2400,7 @@ namespace CodeWalker
         {
             if (CurrentFolder == null) return;
             var rootpath = GTAFolder.GetCurrentGTAFolderWithTrailingSlash();
-            var modspath = rootpath + "mods\\";
+            var modspath = $"{rootpath}mods\\";
             var curpath = CurrentFolder.FullPath;
             var rpfpath = CurrentFolder.GetCurrentRpfFile()?.GetPhysicalFilePath();
             if (string.IsNullOrEmpty(rpfpath)) return;
@@ -2408,7 +2408,7 @@ namespace CodeWalker
             var relpath = rpfpath.Substring(rootpath.Length);
             var destpath = modspath + relpath;
             var newrelpath = destpath.Substring(rootpath.Length);
-            var navtarget = "mods\\" + curpath.Substring(rootpath.Length);
+            var navtarget = $"mods\\{curpath.Substring(rootpath.Length)}";
 
             if (File.Exists(destpath))
             {
@@ -2442,7 +2442,7 @@ namespace CodeWalker
                 }
                 catch (Exception ex)
                 {
-                    Invoke(new Action(() => { MessageBox.Show("Error copying file:\n" + ex.ToString()); }));
+                    Invoke(() => { MessageBox.Show($"Error copying file:\n{ex}"); });
                     CopyToModsFolderButton.Enabled = true;
                     Cursor = Cursors.Default;
                     return;
@@ -2454,7 +2454,7 @@ namespace CodeWalker
 
                 if (rpf.LastException != null) //incase of corrupted rpf (or renamed NG encrypted RPF)
                 {
-                    Invoke(new Action(() => { MessageBox.Show("Error scanning file:\n" + rpf.LastException.ToString()); }));
+                    Invoke(() => { MessageBox.Show($"Error scanning file:\n{rpf.LastException}"); });
                     CopyToModsFolderButton.Enabled = true;
                     Cursor = Cursors.Default;
                     return;
@@ -2462,7 +2462,7 @@ namespace CodeWalker
 
                 UpdateStatus($"Copied {newrelpath}.");
 
-                Invoke(new Action(() =>
+                Invoke(() =>
                 {
                     Cursor = Cursors.Default;
 
@@ -2474,7 +2474,7 @@ namespace CodeWalker
                     Navigate(navtarget);
 
                     CopyToModsFolderButton.Enabled = true;
-                }));
+                });
             });
         }
 
@@ -2611,7 +2611,7 @@ namespace CodeWalker
             var path = folder;
             for (int number = 2; !names.Add(path + name); number++)
             {
-                path = Path.Combine(folder, name + " (" + number.ToString() + ")") + Path.DirectorySeparatorChar;
+                path = Path.Combine(folder, $"{name} ({number})") + Path.DirectorySeparatorChar;
             }
             return path;
         }
@@ -2660,7 +2660,7 @@ namespace CodeWalker
                             }
                             catch (Exception ex)
                             {
-                                MessageBox.Show("Error saving file " + path + ":\n" + ex.ToString());
+                                MessageBox.Show($"Error saving file {path}:\n{ex}");
                             }
                         }
                     }
@@ -2695,7 +2695,7 @@ namespace CodeWalker
                         }
                         catch (Exception ex)
                         {
-                            errors.AppendLine("Error saving file " + path + ":\n" + ex.ToString());
+                            errors.AppendLine($"Error saving file {path}:\n{ex}");
                         }
                     }
                 }
@@ -2703,7 +2703,7 @@ namespace CodeWalker
                 string errstr = errors.ToString();
                 if (!string.IsNullOrEmpty(errstr))
                 {
-                    MessageBox.Show("Errors were encountered:\n" + errstr);
+                    ShowErrors([errstr]);
                 }
             }
         }
@@ -2863,7 +2863,7 @@ namespace CodeWalker
                     var data = getData(file);
                     if (data == null)
                     {
-                        errors.Enqueue("Unable to extract file: " + file.Path);
+                        errors.Enqueue($"Unable to extract file: {file.Path}");
                     }
                     else
                     {
@@ -2880,8 +2880,14 @@ namespace CodeWalker
             UpdateStatus($"Extracted {files.Count - errors.Count} of {files.Count} files");
             if (!errors.IsEmpty)
             {
-                MessageBox.Show("Errors were encountered:\n" + string.Join(Environment.NewLine, errors));
+                ShowErrors(errors);
             }
+        }
+        private void ShowErrors(IEnumerable<string> errors)
+        {
+            using var form = new ErrorListForm("Errors were encountered:", errors);
+            FormTheme.SetTheme(form, Theme);
+            form.ShowDialog(this);
         }
         private void NewFolder()
         {
@@ -2901,7 +2907,7 @@ namespace CodeWalker
             RpfDirectoryEntry? newdir = null;
             MainTreeFolder? node = null;
             MainTreeFolder? cnode = null;
-            var cpath = (string.IsNullOrEmpty(CurrentFolder.Path) ? "" : CurrentFolder.Path + "\\");
+            var cpath = (string.IsNullOrEmpty(CurrentFolder.Path) ? "" : $"{CurrentFolder.Path}\\");
             var rootpath = GTAFolder.GetCurrentGTAFolderWithTrailingSlash();
             var csubpath = "";
 
@@ -2996,7 +3002,7 @@ namespace CodeWalker
             {
                 fname = $"{fname}.rpf";//make sure it ends with .rpf
             }
-            string cpath = (string.IsNullOrEmpty(CurrentFolder.Path) ? "" : CurrentFolder.Path + "\\");
+            string cpath = (string.IsNullOrEmpty(CurrentFolder.Path) ? "" : $"{CurrentFolder.Path}\\");
             string relpath = cpath + fname.ToLowerInvariant();
 
 
@@ -3021,7 +3027,7 @@ namespace CodeWalker
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Error creating archive: " + ex.Message, "Unable to create new archive");
+                MessageBox.Show($"Error creating archive: {ex.Message}", "Unable to create new archive");
                 return;
             }
 
@@ -3048,7 +3054,7 @@ namespace CodeWalker
 
             if (!fname.ToLowerInvariant().EndsWith(".ytd"))
             {
-                fname = fname + ".ytd";//make sure it ends with .ytd
+                fname = $"{fname}.ytd";//make sure it ends with .ytd
             }
 
             var ytd = new YtdFile();
@@ -3107,7 +3113,7 @@ namespace CodeWalker
 
                     if (!fnamel.EndsWith(".fbx"))
                     {
-                        MessageBox.Show(fname + ": Not an FBX file!", "Cannot import FBX");
+                        MessageBox.Show($"{fname}: Not an FBX file!", "Cannot import FBX");
                         continue;
                     }
 
@@ -3120,7 +3126,7 @@ namespace CodeWalker
 #if !DEBUG
                 catch (Exception ex)
                 {
-                    MessageBox.Show(ex.Message, "Unable to read file " + fpath);
+                    MessageBox.Show(ex.Message, $"Unable to read file {fpath}");
                 }
 #endif
 
@@ -3221,7 +3227,7 @@ namespace CodeWalker
 #endif
                 {
                     var fi = new FileInfo(fpath);
-                    UpdateStatus("Importing " + fi.Name);
+                    UpdateStatus($"Importing {fi.Name}");
                     if (!fi.Exists)
                     {
                         return;//this shouldn't happen...
@@ -3235,7 +3241,7 @@ namespace CodeWalker
                     {
                         Invoke(() =>
                         {
-                            MessageBox.Show(fname + ": Not an XML file!", "Cannot import XML");
+                            MessageBox.Show($"{fname}: Not an XML file!", "Cannot import XML");
                         });
                         return;
                     }
@@ -3307,7 +3313,8 @@ namespace CodeWalker
                     {
                         Invoke(() =>
                         {
-                            MessageBox.Show(fname + ": Schema not supported.", "Cannot import " + XmlMeta.GetXMLFormatName(mformat));
+                            MessageBox.Show($"{fname}: Schema not supported.",
+                                $"Cannot import {XmlMeta.GetXMLFormatName(mformat)}");
                         });
                     }
 
@@ -3373,7 +3380,7 @@ namespace CodeWalker
 
                     if (fi.Length > 0x3FFFFFFF)
                     {
-                        MessageBox.Show("File " + fname + " is too big! Max 1GB supported.", "Unable to import file");
+                        MessageBox.Show($"File {fname} is too big! Max 1GB supported.", "Unable to import file");
                         continue;
                     }
 
@@ -3509,7 +3516,7 @@ namespace CodeWalker
             {
                 Clipboard.SetText(fnames.ToString());
             }
-            UpdateStatus(CopiedFiles.Count.ToString() + " item" + ((CopiedFiles.Count != 1) ? "s" : "") + " copied");
+            UpdateStatus($"{CopiedFiles.Count} item{((CopiedFiles.Count != 1) ? "s" : "")} copied");
         }
         private void CopyPath()
         {
@@ -3630,7 +3637,7 @@ namespace CodeWalker
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Error renaming " + item.Path + ": " + ex.Message, "Unable to rename item");
+                MessageBox.Show($"Error renaming {item.Path}: {ex.Message}", "Unable to rename item");
                 return;
             }
 
@@ -3674,7 +3681,7 @@ namespace CodeWalker
                 if (item.Folder?.RpfFile != null)
                 {
                     //confirm deletion of RPF archives, just to be friendly.
-                    if (MessageBox.Show("Are you sure you want to delete this archive?\n" + item.Path, "Confirm delete archive", MessageBoxButtons.YesNo) != DialogResult.Yes)
+                    if (MessageBox.Show($"Are you sure you want to delete this archive?\n{item.Path}", "Confirm delete archive", MessageBoxButtons.YesNo) != DialogResult.Yes)
                     {
                         return;
                     }
@@ -3682,7 +3689,8 @@ namespace CodeWalker
                 else if ((item.Folder?.GetItemCount() ?? 0) > 0)
                 {
                     //confirm deletion of non-empty folders, just to be friendly.
-                    if (MessageBox.Show("Are you sure you want to delete this folder and all its contents?\n" + item.Path, "Confirm delete folder", MessageBoxButtons.YesNo) != DialogResult.Yes)
+                    if (MessageBox.Show(
+                            $"Are you sure you want to delete this folder and all its contents?\n{item.Path}", "Confirm delete folder", MessageBoxButtons.YesNo) != DialogResult.Yes)
                     {
                         return;
                     }
@@ -3724,7 +3732,7 @@ namespace CodeWalker
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Error deleting " + item.Path + ": " + ex.Message, "Unable to delete " + item.Name);
+                MessageBox.Show($"Error deleting {item.Path}: {ex.Message}", $"Unable to delete {item.Name}");
                 return;
             }
         }
@@ -3769,7 +3777,7 @@ namespace CodeWalker
             {
                 return addCtrl(new CheckBox() { Left = 33, Top = y, Width = 370, Height = 20, Text = t, Checked = defaultVal });
             }
-            var rpfNameLabel = addLabel(20, "Archive: " + rpf.Path);
+            var rpfNameLabel = addLabel(20, $"Archive: {rpf.Path}");
             var curSizeLabel = addLabel(40, string.Empty);
             var newSizeLabel = addLabel(60, string.Empty);
             var redSizeLabel = addLabel(80, string.Empty);
@@ -3781,27 +3789,27 @@ namespace CodeWalker
             var inProgress = false;
             void updateProgress(string s, float p)
             {
-                form.Invoke(new Action(() => {
+                form.Invoke(() => {
                     statusLabel.Text = s;
                     progressBar.Value = Math.Max(0, Math.Min((int)(p * 1000), 1000));//p in range 0..1
-                }));
+                });
             }
             void updateSizeLabels(bool init)
             {
                 var curSize = rpf.FileSize;
                 var newSize = rpf.GetDefragmentedFileSize(recursiveCheckbox.Checked);
                 var redSize = curSize - newSize;
-                curSizeLabel.Text = "Archive current size: " + TextUtil.GetBytesReadable(curSize);
-                newSizeLabel.Text = "Defragmented size: " + TextUtil.GetBytesReadable(newSize);
-                redSizeLabel.Text = "Size reduction: " + TextUtil.GetBytesReadable(redSize);
+                curSizeLabel.Text = $"Archive current size: {TextUtil.GetBytesReadable(curSize)}";
+                newSizeLabel.Text = $"Defragmented size: {TextUtil.GetBytesReadable(newSize)}";
+                redSizeLabel.Text = $"Size reduction: {TextUtil.GetBytesReadable(redSize)}";
                 if (init) statusLabel.Text = (redSize <= 0) ? "Defragmentation not required." : "Ready to defragment.";
             }
             void enableUi(bool enable)
             {
-                form.Invoke(new Action(() => {
+                form.Invoke(() => {
                     beginButton.Enabled = enable;
                     closeButton.Enabled = enable;
-                }));
+                });
             }
             void defragment(bool recursive)
             {
@@ -3813,7 +3821,7 @@ namespace CodeWalker
                     RpfFile.Defragment(rpf, updateProgress, recursive);
                     updateProgress("Defragment complete.", 1.0f);
                     enableUi(true);
-                    form.Invoke(new Action(() => { updateSizeLabels(false); }));
+                    form.Invoke(() => { updateSizeLabels(false); });
                     inProgress = false;
                 });
             }
@@ -3834,7 +3842,7 @@ namespace CodeWalker
         {
             try
             {
-                Process.Start("explorer", "/select, \"" + path + "\"");
+                Process.Start("explorer", $"/select, \"{path}\"");
             }
             catch (Exception ex)
             {
@@ -4315,7 +4323,7 @@ namespace CodeWalker
             {
                 if (file.FileSize > 0x6400000) //100MB
                 {
-                    errors.Add(file.Name + " is greater than 100MB, drag-drop for large files is disabled.");
+                    errors.Add($"{file.Name} is greater than 100MB, drag-drop for large files is disabled.");
                     return;
                 }
                 try
@@ -4372,7 +4380,7 @@ namespace CodeWalker
                             }
                         }
                     }
-                    filenames.Add(dir + "\\" + file.Name);
+                    filenames.Add($"{dir}\\{file.Name}");
                 }
             }
 
@@ -4387,7 +4395,7 @@ namespace CodeWalker
             {
                 if (errors.Count > 0)
                 {
-                    MessageBox.Show("Errors encountered while dragging:\n" + string.Join("\n", errors.ToArray()));
+                    MessageBox.Show($"Errors encountered while dragging:\n{string.Join("\n", errors.ToArray())}");
                 }
             }
 
@@ -4489,7 +4497,7 @@ namespace CodeWalker
 
         private void LocationTextBox_Enter(object sender, EventArgs e)
         {
-            BeginInvoke(new Action(() => LocationTextBox.SelectAll()));
+            BeginInvoke(() => LocationTextBox.SelectAll());
         }
 
         private void GoButton_Click(object sender, EventArgs e)
@@ -4531,7 +4539,7 @@ namespace CodeWalker
 
         private void SearchTextBox_Enter(object sender, EventArgs e)
         {
-            BeginInvoke(new Action(() => SearchTextBox.SelectAll()));
+            BeginInvoke(() => SearchTextBox.SelectAll());
         }
 
         private void SearchButton_ButtonClick(object sender, EventArgs e)
@@ -4960,7 +4968,7 @@ namespace CodeWalker
         }
         public void AddChildToHierarchy(MainTreeFolder child)
         {
-            var relpath = child.Path.Replace(Path + "\\", "");
+            var relpath = child.Path.Replace($"{Path}\\", "");
             var idx = relpath.IndexOf('\\');
             var lidx = 0;
             var parent = this;

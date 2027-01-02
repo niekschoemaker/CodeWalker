@@ -83,9 +83,11 @@ internal static class Program
         using (StartupTrace.Phase("Program: EnsureJumpList")) EnsureJumpList(firstRun);
 
         //Application.SetHighDpiMode(HighDpiMode.SystemAware);
+        CrossThreadCheck.EnableIfRequested();
         // Before SetColorMode: that can create a window when another .NET program is open, and this then throws.
         Application.SetCompatibleTextRenderingDefault(false);
         Application.SetColorMode(SystemColorMode.System);
+        Application.SetDefaultFormRevealMode(FormRevealMode.Deferred); // no blank flash when a window opens, in light mode too
         Application.EnableVisualStyles();
 
 
@@ -118,7 +120,7 @@ internal static class Program
         }
         catch (Exception ex)
         {
-            MessageBox.Show("An unexpected error was encountered!\n" + ex.ToString());
+            MessageBox.Show($"An unexpected error was encountered!\n{ex}");
             //this can happen if folder wasn't chosen, or in some other catastrophic error. meh.
         }
 #endif

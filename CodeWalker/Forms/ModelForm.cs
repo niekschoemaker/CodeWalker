@@ -35,7 +35,7 @@ namespace CodeWalker.Forms
         volatile bool pauserendering = false;
         //volatile bool initialised = false;
 
-        Stopwatch frametimer = new Stopwatch();
+        Stopwatch frametimer = new();
         Camera camera;
         Timecycle timecycle;
         Weather weather;
@@ -51,9 +51,9 @@ namespace CodeWalker.Forms
 
 
 
-        Vector3 prevworldpos = new Vector3(0, 0, 0); //also the start pos
+        Vector3 prevworldpos = new(0, 0, 0); //also the start pos
 
-        Entity camEntity = new Entity();
+        Entity camEntity = new();
 
         //bool iseditmode = false;
 
@@ -86,7 +86,7 @@ namespace CodeWalker.Forms
 
 
 
-        InputManager Input = new InputManager();
+        InputManager Input = new();
 
 
         bool toolsPanelResizing = false;
@@ -94,14 +94,14 @@ namespace CodeWalker.Forms
         int toolsPanelResizeStartLeft = 0;
         int toolsPanelResizeStartRight = 0;
 
-        Dictionary<DrawableBase, bool> DrawableDrawFlags = new Dictionary<DrawableBase, bool>();
+        Dictionary<DrawableBase, bool> DrawableDrawFlags = new();
 
 
         bool enableGrid = false;
         float gridSize = 1.0f;
         int gridCount = 40;
-        List<VertexTypePC> gridVerts = new List<VertexTypePC>();
-        object gridSyncRoot = new object();
+        List<VertexTypePC> gridVerts = new();
+        object gridSyncRoot = new();
 
         GameFileCache gameFileCache = null;
         BaseArchetype currentArchetype = null;
@@ -111,7 +111,7 @@ namespace CodeWalker.Forms
         ModelMatForm materialForm = null;
         bool modelModified = false;
 
-        TransformWidget Widget = new TransformWidget();
+        TransformWidget Widget = new();
         TransformWidget GrabbedWidget = null;
         ModelLightForm lightForm = null;
         bool editingLights = false;
@@ -224,7 +224,7 @@ namespace CodeWalker.Forms
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Error loading shaders!\n" + ex.ToString());
+                MessageBox.Show($"Error loading shaders!\n{ex}");
                 return;
             }
 
@@ -248,7 +248,7 @@ namespace CodeWalker.Forms
 
 
             formopen = true;
-            new Thread(new ThreadStart(ContentThread)).Start();
+            new Thread(ContentThread).Start();
 
             frametimer.Start();
         }
@@ -383,7 +383,7 @@ namespace CodeWalker.Forms
 
                                 if (currentArchetype != null)
                                 {
-                                    UpdateStatus("Archetype: " + currentArchetype.Name.ToString());
+                                    UpdateStatus($"Archetype: {currentArchetype.Name}");
                                 }
                                 else
                                 {
@@ -432,7 +432,7 @@ namespace CodeWalker.Forms
         {
             if (InvokeRequired)
             {
-                BeginInvoke(new Action(() => { InitAnimation(); }));
+                BeginInvoke(() => { InitAnimation(); });
             }
             else
             {
@@ -502,7 +502,7 @@ namespace CodeWalker.Forms
 
             if ((arch != null) && (arch != currentArchetype) && (updateArchetypeStatus))
             {
-                UpdateStatus("Archetype: " + arch.Name.ToString());
+                UpdateStatus($"Archetype: {arch.Name}");
                 currentArchetype = arch;
                 updateArchetypeStatus = false;
             }
@@ -517,7 +517,7 @@ namespace CodeWalker.Forms
             if ((entry == null) || (entry.File != null) || string.IsNullOrEmpty(txdName)) return null;
             var dir = Path.GetDirectoryName(entry.Path);
             if (string.IsNullOrEmpty(dir)) return null;
-            var path = Path.Combine(dir, txdName + ".ytd");
+            var path = Path.Combine(dir, $"{txdName}.ytd");
             if (!File.Exists(path)) return null;
 
             try
@@ -987,7 +987,7 @@ namespace CodeWalker.Forms
 
         private void UpdateFormTitle()
         {
-            Text = fileName + (modelModified ? "*" : "") + " - CodeWalker by dexyfex";
+            Text = $"{fileName}{(modelModified ? "*" : "")} - CodeWalker by dexyfex";
             GTAFolder.UpdateEnhancedFormTitle(this);
         }
 
@@ -999,7 +999,7 @@ namespace CodeWalker.Forms
             {
                 if (InvokeRequired)
                 {
-                    BeginInvoke(new Action(() => { UpdateStatus(text); }));
+                    BeginInvoke(() => { UpdateStatus(text); });
                 }
                 else
                 {
@@ -1015,11 +1015,11 @@ namespace CodeWalker.Forms
             {
                 if (InvokeRequired)
                 {
-                    Invoke(new Action(() => { LogError(text); }));
+                    Invoke(() => { LogError(text); });
                 }
                 else
                 {
-                    ConsoleTextBox.AppendText(text + "\r\n");
+                    ConsoleTextBox.AppendText($"{text}\r\n");
                 }
             }
             catch { }
@@ -1077,7 +1077,7 @@ namespace CodeWalker.Forms
                     if (rpf9LiveryApply == null) return;
                     string note;
                     try { note = rpf9LiveryApply(Rpf9LiveryComboBox.SelectedIndex - 1); }
-                    catch (Exception ex) { note = "Livery: " + ex.Message; }
+                    catch (Exception ex) { note = $"Livery: {ex.Message}"; }
                     if (Renderer != null)
                     {
                         if (Ydr?.Drawable != null) Renderer.Invalidate(Ydr.Drawable);
@@ -1102,9 +1102,9 @@ namespace CodeWalker.Forms
             public string Name;
             public Rpf9SecMotion.Zsm Zsm;
             public uint Colour;
-            public List<SecMotionSet> Sets = new List<SecMotionSet>();
-            public List<Bone[]> Links = new List<Bone[]>();   // type 1: bone pairs
-            public List<Bone> Bones = new List<Bone>();       // type 1: dangle bones
+            public List<SecMotionSet> Sets = new();
+            public List<Bone[]> Links = new();   // type 1: bone pairs
+            public List<Bone> Bones = new();       // type 1: dangle bones
             public Bone StrandBone;                           // type 3: strands follow this bone rigidly (null = bind pose)
             public Vector3[] StrandScratch;                   // render thread only
             public int Matched, Total;                        // bone tags found in the skeleton
@@ -1119,7 +1119,7 @@ namespace CodeWalker.Forms
         private volatile List<SecMotionDraw> secMotion;
         private volatile bool showSecMotion = true;
         private CheckBox SecMotionCheckBox;
-        private readonly List<VertexTypePC> secMotionVerts = new List<VertexTypePC>();
+        private readonly List<VertexTypePC> secMotionVerts = new();
 
         /// <summary>
         /// RPF9: draw these secondary motion files (.zsm) on the viewed model, skinned to its skeleton.
@@ -1327,7 +1327,7 @@ namespace CodeWalker.Forms
                         Cursor = Cursors.WaitCursor;
                         ycd9 = rpf9ClipLoader(key, Skeleton, out note);
                     }
-                    catch (Exception ex) { note = key + ": " + ex.Message; }
+                    catch (Exception ex) { note = $"{key}: {ex.Message}"; }
                     finally { Cursor = Cursors.Default; }
                     if (note != null) UpdateStatus(note);
                 }
@@ -1521,10 +1521,10 @@ namespace CodeWalker.Forms
                                 if (cdrwbl.Owner is FragDrawable) continue; //it's a copied drawable... eg a wheel
 
                                 var dname = child.GroupName;
-                                AddDrawableModelsTreeNodes(cdrwbl.DrawableModels?.High, dname + " - High Detail", true);
-                                AddDrawableModelsTreeNodes(cdrwbl.DrawableModels?.Med, dname + " - Medium Detail", false);
-                                AddDrawableModelsTreeNodes(cdrwbl.DrawableModels?.Low, dname + " - Low Detail", false);
-                                AddDrawableModelsTreeNodes(cdrwbl.DrawableModels?.VLow, dname + " - Very Low Detail", false);
+                                AddDrawableModelsTreeNodes(cdrwbl.DrawableModels?.High, $"{dname} - High Detail", true);
+                                AddDrawableModelsTreeNodes(cdrwbl.DrawableModels?.Med, $"{dname} - Medium Detail", false);
+                                AddDrawableModelsTreeNodes(cdrwbl.DrawableModels?.Low, $"{dname} - Low Detail", false);
+                                AddDrawableModelsTreeNodes(cdrwbl.DrawableModels?.VLow, $"{dname} - Very Low Detail", false);
                             }
                         }
                     }
@@ -1540,10 +1540,10 @@ namespace CodeWalker.Forms
                             {
                                 var dname = ((fdnames != null) && (i < fdnames.Length)) ? fdnames[i]?.Value : arrd.Name;
                                 if (string.IsNullOrEmpty(dname)) dname = "(No name)";
-                                AddDrawableModelsTreeNodes(arrd.DrawableModels?.High, dname + " - High Detail", false);
-                                AddDrawableModelsTreeNodes(arrd.DrawableModels?.Med, dname + " - Medium Detail", false);
-                                AddDrawableModelsTreeNodes(arrd.DrawableModels?.Low, dname + " - Low Detail", false);
-                                AddDrawableModelsTreeNodes(arrd.DrawableModels?.VLow, dname + " - Very Low Detail", false);
+                                AddDrawableModelsTreeNodes(arrd.DrawableModels?.High, $"{dname} - High Detail", false);
+                                AddDrawableModelsTreeNodes(arrd.DrawableModels?.Med, $"{dname} - Medium Detail", false);
+                                AddDrawableModelsTreeNodes(arrd.DrawableModels?.Low, $"{dname} - Low Detail", false);
+                                AddDrawableModelsTreeNodes(arrd.DrawableModels?.VLow, $"{dname} - Very Low Detail", false);
                             }
                         }
                     }
@@ -1643,12 +1643,12 @@ namespace CodeWalker.Forms
                 var tnc = (parentDrawableNode != null) ? parentDrawableNode.Nodes : ModelsTreeView.Nodes;
 
                 var model = models[mi];
-                string mprefix = prefix + " " + (mi + 1).ToString();
-                var mnode = tnc.Add(mprefix + " " + model.ToString());
+                string mprefix = $"{prefix} {(mi + 1)}";
+                var mnode = tnc.Add($"{mprefix} {model}");
                 mnode.Tag = model;
                 mnode.Checked = check;
 
-                var tmnode = TexturesTreeView.Nodes.Add(mprefix + " " + model.ToString());
+                var tmnode = TexturesTreeView.Nodes.Add($"{mprefix} {model}");
                 tmnode.Tag = model;
 
                 if (!check)
@@ -1686,7 +1686,7 @@ namespace CodeWalker.Forms
                                 {
                                     tstr = string.Format("{0} ({1}x{2}, embedded)", tex.Name, t.Width, t.Height);
                                 }
-                                var tnode = tgnode.Nodes.Add(hash.ToString().Trim() + ": " + tstr);
+                                var tnode = tgnode.Nodes.Add($"{hash.ToString().Trim()}: {tstr}");
                                 tnode.Tag = tex;
                             }
                         }
@@ -2058,7 +2058,7 @@ namespace CodeWalker.Forms
                 {
                     fileExt = fileExt.Substring(1);
                 }
-                SaveFileDialog.Filter = fileExt.ToUpperInvariant() + " files|*." + fileExt + "|All files|*.*";
+                SaveFileDialog.Filter = $"{fileExt.ToUpperInvariant()} files|*.{fileExt}|All files|*.*";
 
                 if (SaveFileDialog.ShowDialog() != DialogResult.OK) return;
                 fn = SaveFileDialog.FileName;
@@ -2101,7 +2101,7 @@ namespace CodeWalker.Forms
             }
             catch(Exception ex)
             {
-                MessageBox.Show("Error saving file!\n" + ex.ToString());
+                MessageBox.Show($"Error saving file!\n{ex}");
                 return;
             }
 #endif
@@ -2135,13 +2135,13 @@ namespace CodeWalker.Forms
 
                     exploreForm?.RefreshMainListViewInvoke(); //update the file details in explorer...
 
-                    StatusLabel.Text = rpfFileEntry.Name + " saved successfully at " + DateTime.Now.ToString();
+                    StatusLabel.Text = $"{rpfFileEntry.Name} saved successfully at {DateTime.Now}";
 
                     //victory!
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("Error saving file to RPF! The RPF archive may be corrupted...\r\n" + ex.ToString(), "Really Bad Error");
+                    MessageBox.Show($"Error saving file to RPF! The RPF archive may be corrupted...\r\n{ex}", "Really Bad Error");
                 }
 
             }
@@ -2160,11 +2160,11 @@ namespace CodeWalker.Forms
 
                     exploreForm?.RefreshMainListViewInvoke(); //update the file details in explorer...
 
-                    StatusLabel.Text = fileName + " saved successfully at " + DateTime.Now.ToString();
+                    StatusLabel.Text = $"{fileName} saved successfully at {DateTime.Now}";
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("Error writing file to disk!\n" + ex.ToString());
+                    MessageBox.Show($"Error writing file to disk!\n{ex}");
                     return;
                 }
             }
@@ -2369,7 +2369,7 @@ namespace CodeWalker.Forms
             {
                 try
                 {
-                    string fpath = folderpath + tex.Name + ".dds";
+                    string fpath = $"{folderpath}{tex.Name}.dds";
                     byte[] dds = DDSIO.GetDDSFile(tex);
                     File.WriteAllBytes(fpath, dds);
                     successcount++;
@@ -2383,15 +2383,15 @@ namespace CodeWalker.Forms
             var sb = new StringBuilder();
             if (successcount > 0)
             {
-                sb.AppendLine(successcount.ToString() + " textures successfully exported.");
+                sb.AppendLine($"{successcount} textures successfully exported.");
             }
             if (texturesMissing.Count > 0)
             {
-                sb.AppendLine(texturesMissing.Count.ToString() + " textures weren't found!");
+                sb.AppendLine($"{texturesMissing.Count} textures weren't found!");
             }
             if (errordds.Count > 0)
             {
-                sb.AppendLine(errordds.Count.ToString() + " textures couldn't be converted to .dds!");
+                sb.AppendLine($"{errordds.Count} textures couldn't be converted to .dds!");
             }
             if (sb.Length > 0)
             {

@@ -18,7 +18,7 @@ namespace CodeWalker.Project.Panels
         public ProjectFile CurrentProjectFile { get; set; }
 
         private bool inDoubleClick = false; //used in disabling double-click to expand tree nodes
-        private List<TreeNode> SelectedNodes = new List<TreeNode>();
+        private List<TreeNode> SelectedNodes = new();
 
         public ProjectExplorerPanel(ProjectForm projectForm)
         {
@@ -363,7 +363,7 @@ namespace CodeWalker.Project.Panels
 
             if ((ymap.AllEntities != null) && (ymap.AllEntities.Length > 0))
             {
-                var entsnode = node.Nodes.Add("Entities (" + ymap.AllEntities.Length.ToString() + ")");
+                var entsnode = node.Nodes.Add($"Entities ({ymap.AllEntities.Length})");
                 entsnode.Name = "Entities";
                 entsnode.Tag = ymap;
                 var ents = ymap.AllEntities;
@@ -382,7 +382,7 @@ namespace CodeWalker.Project.Panels
             }
             if ((ymap.CarGenerators != null) && (ymap.CarGenerators.Length > 0))
             {
-                var cargensnode = node.Nodes.Add("Car Generators (" + ymap.CarGenerators.Length.ToString() + ")");
+                var cargensnode = node.Nodes.Add($"Car Generators ({ymap.CarGenerators.Length})");
                 cargensnode.Name = "CarGens";
                 cargensnode.Tag = ymap;
                 var cargens = ymap.CarGenerators;
@@ -395,7 +395,7 @@ namespace CodeWalker.Project.Panels
             }
             if ((ymap.LODLights?.LodLights != null) && (ymap.LODLights.LodLights.Length > 0))
             {
-                var lodlightsnode = node.Nodes.Add("LOD Lights (" + ymap.LODLights.LodLights.Length.ToString() + ")");
+                var lodlightsnode = node.Nodes.Add($"LOD Lights ({ymap.LODLights.LodLights.Length})");
                 lodlightsnode.Name = "LodLights";
                 lodlightsnode.Tag = ymap;
                 var lodlights = ymap.LODLights.LodLights;
@@ -408,7 +408,7 @@ namespace CodeWalker.Project.Panels
             }
             if ((ymap.BoxOccluders != null) && (ymap.BoxOccluders.Length > 0))
             {
-                var boxocclsnode = node.Nodes.Add("Box Occluders (" + ymap.BoxOccluders.Length.ToString() + ")");
+                var boxocclsnode = node.Nodes.Add($"Box Occluders ({ymap.BoxOccluders.Length})");
                 boxocclsnode.Name = "BoxOccluders";
                 boxocclsnode.Tag = ymap;
                 var boxes = ymap.BoxOccluders;
@@ -421,7 +421,7 @@ namespace CodeWalker.Project.Panels
             }
             if ((ymap.OccludeModels != null) && (ymap.OccludeModels.Length > 0))
             {
-                var occlmodsnode = node.Nodes.Add("Occlude Models (" + ymap.OccludeModels.Length.ToString() + ")");
+                var occlmodsnode = node.Nodes.Add($"Occlude Models ({ymap.OccludeModels.Length})");
                 occlmodsnode.Name = "OccludeModels";
                 occlmodsnode.Tag = ymap;
                 var models = ymap.OccludeModels;
@@ -434,7 +434,7 @@ namespace CodeWalker.Project.Panels
             }
             if ((ymap.GrassInstanceBatches != null) && (ymap.GrassInstanceBatches.Length > 0))
             {
-                var grassbatchesnodes = node.Nodes.Add("Grass Batches (" + ymap.GrassInstanceBatches.Length.ToString() + ")");
+                var grassbatchesnodes = node.Nodes.Add($"Grass Batches ({ymap.GrassInstanceBatches.Length})");
                 grassbatchesnodes.Name = "GrassBatches";
                 grassbatchesnodes.Tag = ymap;
                 var grassbatches = ymap.GrassInstanceBatches;
@@ -457,7 +457,7 @@ namespace CodeWalker.Project.Panels
 
             if ((ytyp.AllArchetypes != null) && (ytyp.AllArchetypes.Length > 0))
             {
-                var archetypesnode = node.Nodes.Add("Archetypes (" + ytyp.AllArchetypes.Length.ToString() + ")");
+                var archetypesnode = node.Nodes.Add($"Archetypes ({ytyp.AllArchetypes.Length})");
                 archetypesnode.Name = "Archetypes";
                 archetypesnode.Tag = ytyp;
                 var archetypes = ytyp.AllArchetypes;
@@ -475,12 +475,12 @@ namespace CodeWalker.Project.Panels
                         var portals = mlo.portals;
                         if ((rooms != null) && (rooms.Length > 0))
                         {
-                            var roomsnode = tarch.Nodes.Add("Rooms (" + rooms.Length.ToString() + ")");
+                            var roomsnode = tarch.Nodes.Add($"Rooms ({rooms.Length})");
                             roomsnode.Name = "Rooms";
                             for (int j = 0; j < rooms.Length; j++)
                             {
                                 var room = rooms[j];
-                                var roomnode = roomsnode.Nodes.Add(room.Index.ToString() + ": " + room.RoomName);
+                                var roomnode = roomsnode.Nodes.Add($"{room.Index}: {room.RoomName}");
                                 roomnode.Tag = room;
                                 var roomentities = room.AttachedObjects;
                                 if ((roomentities != null) && (entities != null))
@@ -500,7 +500,7 @@ namespace CodeWalker.Project.Panels
                         }
                         if ((portals != null) && (portals.Length > 0))
                         {
-                            var portalsnode = tarch.Nodes.Add("Portals (" + portals.Length.ToString() + ")");
+                            var portalsnode = tarch.Nodes.Add($"Portals ({portals.Length})");
                             portalsnode.Name = "Portals";
                             for (int j = 0; j < portals.Length; j++)
                             {
@@ -525,7 +525,7 @@ namespace CodeWalker.Project.Panels
                         }
                         if ((entsets != null) && (entsets.Length > 0))
                         {
-                            var setsnode = tarch.Nodes.Add("Entity Sets (" + entsets.Length.ToString() + ")");
+                            var setsnode = tarch.Nodes.Add($"Entity Sets ({entsets.Length})");
                             setsnode.Name = "EntitySets";
                             for (int j = 0; j < entsets.Length; j++)
                             {
@@ -612,7 +612,7 @@ namespace CodeWalker.Project.Panels
 
             if ((ynd.Nodes != null) && (ynd.Nodes.Length > 0))
             {
-                var nodesnode = node.Nodes.Add("Nodes (" + ynd.Nodes.Length.ToString() + ")");
+                var nodesnode = node.Nodes.Add($"Nodes ({ynd.Nodes.Length})");
                 nodesnode.Name = "Nodes";
                 nodesnode.Tag = ynd;
                 var nodes = ynd.Nodes;
@@ -662,7 +662,7 @@ namespace CodeWalker.Project.Panels
 
             if ((track.Nodes != null) && (track.Nodes.Count > 0))
             {
-                var nodesnode = node.Nodes.Add("Nodes (" + track.Nodes.Count.ToString() + ")");
+                var nodesnode = node.Nodes.Add($"Nodes ({track.Nodes.Count})");
                 nodesnode.Name = "Nodes";
                 nodesnode.Tag = track;
                 var nodes = track.Nodes;
@@ -688,13 +688,13 @@ namespace CodeWalker.Project.Panels
             var nodes = region.Nodes;
             if ((nodes == null) || (nodes.Count == 0)) return;
 
-            var pointsnode = node.Nodes.Add("Points (" + nodes.Count.ToString() + ")");
+            var pointsnode = node.Nodes.Add($"Points ({nodes.Count})");
             pointsnode.Name = "Points";
             pointsnode.Tag = ymt;
             for (int i = 0; i < nodes.Count; i++)
             {
                 var snode = nodes[i];
-                var tnode = pointsnode.Nodes.Add(snode.MedTypeName + ": " + snode.StringText);
+                var tnode = pointsnode.Nodes.Add($"{snode.MedTypeName}: {snode.StringText}");
                 tnode.Tag = snode;
             }
 
@@ -801,7 +801,7 @@ namespace CodeWalker.Project.Panels
 
             if (zones.Count > 0)
             {
-                var n = node.Nodes.Add("Ambient Zones (" + zones.Count.ToString() + ")");
+                var n = node.Nodes.Add($"Ambient Zones ({zones.Count})");
                 n.Name = "AmbientZones";
                 n.Tag = rel;
 
@@ -815,7 +815,7 @@ namespace CodeWalker.Project.Panels
 
             if (rules.Count > 0)
             {
-                var n = node.Nodes.Add("Ambient Rules (" + rules.Count.ToString() + ")");
+                var n = node.Nodes.Add($"Ambient Rules ({rules.Count})");
                 n.Name = "AmbientRules";
                 n.Tag = rel;
 
@@ -829,7 +829,7 @@ namespace CodeWalker.Project.Panels
 
             if (emitters.Count > 0)
             {
-                var n = node.Nodes.Add("Static Emitters (" + emitters.Count.ToString() + ")");
+                var n = node.Nodes.Add($"Static Emitters ({emitters.Count})");
                 n.Name = "StaticEmitters";
                 n.Tag = rel;
 
@@ -845,7 +845,7 @@ namespace CodeWalker.Project.Panels
 
             if (zonelists.Count > 0)
             {
-                var zonelistsnode = node.Nodes.Add("Ambient Zone Lists (" + zonelists.Count.ToString() + ")");
+                var zonelistsnode = node.Nodes.Add($"Ambient Zone Lists ({zonelists.Count})");
                 zonelistsnode.Name = "AmbientZoneLists";
                 zonelistsnode.Tag = rel;
                 for (int i = 0; i < zonelists.Count; i++)
@@ -858,7 +858,7 @@ namespace CodeWalker.Project.Panels
 
             if (emitterlists.Count > 0)
             {
-                var emitterlistsnode = node.Nodes.Add("Static Emitter Lists (" + emitterlists.Count.ToString() + ")");
+                var emitterlistsnode = node.Nodes.Add($"Static Emitter Lists ({emitterlists.Count})");
                 emitterlistsnode.Name = "StaticEmitterLists";
                 emitterlistsnode.Tag = rel;
                 for (int i = 0; i < emitterlists.Count; i++)
@@ -871,7 +871,7 @@ namespace CodeWalker.Project.Panels
 
             if (interiors.Count > 0)
             {
-                var n = node.Nodes.Add("Interiors (" + interiors.Count.ToString() + ")");
+                var n = node.Nodes.Add($"Interiors ({interiors.Count})");
                 n.Name = "Interiors";
                 n.Tag = rel;
                 for (int i = 0; i < interiors.Count; i++)
@@ -884,7 +884,7 @@ namespace CodeWalker.Project.Panels
 
             if (interiorrooms.Count > 0)
             {
-                var n = node.Nodes.Add("Interior Rooms (" + interiorrooms.Count.ToString() + ")");
+                var n = node.Nodes.Add($"Interior Rooms ({interiorrooms.Count})");
                 n.Name = "InteriorRooms";
                 n.Tag = rel;
                 for (int i = 0; i < interiorrooms.Count; i++)
@@ -1797,7 +1797,7 @@ namespace CodeWalker.Project.Panels
             {
                 if (ProjectTreeView.SelectedNode == grassNode)
                 {
-                    OnItemSelected?.Invoke(grassNode);
+                    OnItemSelected?.Invoke(grassBatch);
                 }
                 else
                 {
@@ -2400,7 +2400,7 @@ namespace CodeWalker.Project.Panels
             var tn = FindScenarioNodeTreeNode(node);
             if (tn != null)
             {
-                tn.Text = node.MedTypeName + ": " + node.StringText;
+                tn.Text = $"{node.MedTypeName}: {node.StringText}";
             }
         }
         public void UpdateAudioAmbientZoneTreeNode(AudioPlacement zone)
@@ -2496,7 +2496,7 @@ namespace CodeWalker.Project.Panels
             var node = GetChildTreeNode(ymapnode, section);
             if ((node != null) && (node.Nodes.Count == items.Length - 1))
             {
-                node.Text = title + " (" + items.Length.ToString() + ")";
+                node.Text = $"{title} ({items.Length})";
                 node.Nodes.Add(text).Tag = items[^1];
             }
             else
@@ -2515,7 +2515,7 @@ namespace CodeWalker.Project.Panels
             if (node == null) return;
 
             ProjectTreeView.BeginUpdate();
-            node.Text = title + " (" + (items?.Length ?? 0).ToString() + ")";
+            node.Text = $"{title} ({(items?.Length ?? 0)})";
             node.Nodes.Clear();
             node.Nodes.AddRange(Array.ConvertAll(items ?? [], i => new TreeNode(i.ToString()) { Tag = i }));
             ProjectTreeView.EndUpdate();
@@ -2526,7 +2526,7 @@ namespace CodeWalker.Project.Panels
             var tn = FindEntityTreeNode(ent);
             if ((tn != null) && (tn.Parent != null))
             {
-                tn.Parent.Text = "Entities (" + ent.Ymap.AllEntities.Length.ToString() + ")";
+                tn.Parent.Text = $"Entities ({ent.Ymap.AllEntities.Length})";
                 tn.Parent.Nodes.Remove(tn);
             }
         }
@@ -2535,7 +2535,7 @@ namespace CodeWalker.Project.Panels
             var tn = FindCarGenTreeNode(cargen);
             if ((tn != null) && (tn.Parent != null))
             {
-                tn.Parent.Text = "Car Generators (" + cargen.Ymap.CarGenerators.Length.ToString() + ")";
+                tn.Parent.Text = $"Car Generators ({cargen.Ymap.CarGenerators.Length})";
                 tn.Parent.Nodes.Remove(tn);
             }
         }
@@ -2556,7 +2556,7 @@ namespace CodeWalker.Project.Panels
             var tn = FindGrassTreeNode(batch);
             if ((tn != null) && (tn.Parent != null))
             {
-                tn.Parent.Text = "Grass Batches (" + batch.Ymap.GrassInstanceBatches.Length.ToString() + ")";
+                tn.Parent.Text = $"Grass Batches ({batch.Ymap.GrassInstanceBatches.Length})";
                 tn.Parent.Nodes.Remove(tn);
             }
         }
@@ -2565,7 +2565,7 @@ namespace CodeWalker.Project.Panels
             var tn = FindArchetypeTreeNode(archetype);
             if ((tn != null) && (tn.Parent != null))
             {
-                tn.Parent.Text = "Archetypes (" + archetype.Ytyp.AllArchetypes.Length.ToString() + ")";
+                tn.Parent.Text = $"Archetypes ({archetype.Ytyp.AllArchetypes.Length})";
                 tn.Parent.Nodes.Remove(tn);
             }
         }
@@ -2582,7 +2582,7 @@ namespace CodeWalker.Project.Panels
             var tn = FindMloRoomTreeNode(room);
             if ((tn != null) && (tn.Parent != null))
             {
-                tn.Parent.Text = "Rooms (" + (room.OwnerMlo?.rooms?.Length.ToString() ?? "0") + ")";
+                tn.Parent.Text = $"Rooms ({(room.OwnerMlo?.rooms?.Length.ToString() ?? "0")})";
                 tn.Parent.Nodes.Remove(tn);
             }
         }
@@ -2591,7 +2591,7 @@ namespace CodeWalker.Project.Panels
             var tn = FindMloPortalTreeNode(portal);
             if ((tn != null) && (tn.Parent != null))
             {
-                tn.Parent.Text = "Portals (" + (portal.OwnerMlo?.portals?.Length.ToString() ?? "0") + ")";
+                tn.Parent.Text = $"Portals ({(portal.OwnerMlo?.portals?.Length.ToString() ?? "0")})";
                 tn.Parent.Nodes.Remove(tn);
             }
         }
@@ -2600,7 +2600,7 @@ namespace CodeWalker.Project.Panels
             var tn = FindMloEntitySetTreeNode(set);
             if ((tn != null) && (tn.Parent != null))
             {
-                tn.Parent.Text = "Entity Sets (" + (set.OwnerMlo?.entitySets?.Length.ToString() ?? "0") + ")";
+                tn.Parent.Text = $"Entity Sets ({(set.OwnerMlo?.entitySets?.Length.ToString() ?? "0")})";
                 tn.Parent.Nodes.Remove(tn);
             }
         }
@@ -2617,7 +2617,7 @@ namespace CodeWalker.Project.Panels
             var tn = FindPathNodeTreeNode(node);
             if ((tn != null) && (tn.Parent != null))
             {
-                tn.Parent.Text = "Nodes (" + node.Ynd.Nodes.Length.ToString() + ")";
+                tn.Parent.Text = $"Nodes ({node.Ynd.Nodes.Length})";
                 tn.Parent.Nodes.Remove(tn);
             }
         }
@@ -2626,7 +2626,7 @@ namespace CodeWalker.Project.Panels
             var tn = FindTrainNodeTreeNode(node);
             if ((tn != null) && (tn.Parent != null))
             {
-                tn.Parent.Text = "Nodes (" + node.Track.Nodes.Count.ToString() + ")";
+                tn.Parent.Text = $"Nodes ({node.Track.Nodes.Count})";
                 tn.Parent.Nodes.Remove(tn);
             }
         }
@@ -2635,7 +2635,7 @@ namespace CodeWalker.Project.Panels
             var tn = FindScenarioNodeTreeNode(node);
             if ((tn != null) && (tn.Parent != null))
             {
-                tn.Parent.Text = "Points (" + (node.Ymt?.ScenarioRegion?.Nodes?.Count ?? 0).ToString() + ")";
+                tn.Parent.Text = $"Points ({(node.Ymt?.ScenarioRegion?.Nodes?.Count ?? 0)})";
                 tn.Parent.Nodes.Remove(tn);
             }
         }
@@ -2653,7 +2653,7 @@ namespace CodeWalker.Project.Panels
                     }
                 }
 
-                tn.Parent.Text = "Ambient Zones (" + zones.Count.ToString() + ")";
+                tn.Parent.Text = $"Ambient Zones ({zones.Count})";
                 tn.Parent.Nodes.Remove(tn);
             }
         }
@@ -2671,7 +2671,7 @@ namespace CodeWalker.Project.Panels
                     }
                 }
 
-                tn.Parent.Text = "Ambient Rules (" + rules.Count.ToString() + ")";
+                tn.Parent.Text = $"Ambient Rules ({rules.Count})";
                 tn.Parent.Nodes.Remove(tn);
             }
         }
@@ -2689,7 +2689,7 @@ namespace CodeWalker.Project.Panels
                     }
                 }
 
-                tn.Parent.Text = "Static Emitters (" + emitters.Count.ToString() + ")";
+                tn.Parent.Text = $"Static Emitters ({emitters.Count})";
                 tn.Parent.Nodes.Remove(tn);
             }
         }
@@ -2707,7 +2707,7 @@ namespace CodeWalker.Project.Panels
                     }
                 }
 
-                tn.Parent.Text = "Ambient Zone Lists (" + zonelists.Count.ToString() + ")";
+                tn.Parent.Text = $"Ambient Zone Lists ({zonelists.Count})";
                 tn.Parent.Nodes.Remove(tn);
             }
         }
@@ -2725,7 +2725,7 @@ namespace CodeWalker.Project.Panels
                     }
                 }
 
-                tn.Parent.Text = "Static Emitter Lists (" + emitterlists.Count.ToString() + ")";
+                tn.Parent.Text = $"Static Emitter Lists ({emitterlists.Count})";
                 tn.Parent.Nodes.Remove(tn);
             }
         }
@@ -2743,7 +2743,7 @@ namespace CodeWalker.Project.Panels
                     }
                 }
 
-                tn.Parent.Text = "Interiors (" + interiors.Count.ToString() + ")";
+                tn.Parent.Text = $"Interiors ({interiors.Count})";
                 tn.Parent.Nodes.Remove(tn);
             }
         }
@@ -2761,7 +2761,7 @@ namespace CodeWalker.Project.Panels
                     }
                 }
 
-                tn.Parent.Text = "Interior Rooms (" + interiors.Count.ToString() + ")";
+                tn.Parent.Text = $"Interior Rooms ({interiors.Count})";
                 tn.Parent.Nodes.Remove(tn);
             }
         }
@@ -2888,11 +2888,10 @@ namespace CodeWalker.Project.Panels
                 e.Effect = DragDropEffects.All;
         }
 
-        private void ProjectTreeView_DragDrop(object sender, DragEventArgs e)
+        private async void ProjectTreeView_DragDrop(object sender, DragEventArgs e)
         {
             string[] files = (string[]) e.Data.GetData(DataFormats.FileDrop);
-            ProjectForm.OpenFiles(files);
-
+            await ProjectForm.OpenFilesAsync(files);
         }
 
     }

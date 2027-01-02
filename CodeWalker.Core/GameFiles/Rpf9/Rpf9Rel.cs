@@ -17,8 +17,8 @@ public class Rpf9Rel
 {
     // type id: name, dat version, schema, state, first encrypted version, XXTEA key VA ('*_common' chunks)
     static readonly Dictionary<int, (string Name, int Version, int Schema, int State, int EncFrom, ulong KeyVa)> TYPES =
-        new Dictionary<int, (string, int, int, int, int, ulong)>
-    {
+        new()
+        {
         { 0, ("GameObjects", 581, 8, 4, 292, 0x1461D2AE0) },
         { 1, ("Sounds", 166, 7, 4, 91, 0x1465F92A0) },
         { 2, ("Music", 86, 7, 4, 1, 0x146626890) },
@@ -29,24 +29,24 @@ public class Rpf9Rel
         { 7, ("Categories", 41, 7, 4, 28, 0x1461FE430) },
         { 8, ("Curves", 25, 5, 4, 20, 0x1461FE4D0) },
     };
-    static readonly Dictionary<string, int> CHUNKS = new Dictionary<string, int>
+    static readonly Dictionary<string, int> CHUNKS = new()
     {
         { "sounds", 1 }, { "dynamix", 6 }, { "audioconfig", 5 }, { "speech2", 3 }, { "curves", 8 }, { "categories", 7 },
         { "game", 0 }, { "music", 2 }, { "speechanimal", 3 }, { "speechscanner", 3 }, { "speechsfx", 3 }, { "optamp", 4 },
     };
-    static readonly Dictionary<int, string> SOUND_TYPES = new Dictionary<int, string> { { 12, "SimpleSound" }, { 49, "SoundSet" } };
+    static readonly Dictionary<int, string> SOUND_TYPES = new() { { 12, "SimpleSound" }, { 49, "SoundSet" } };
 
     public int Version, TypeId, Schema, State;
     public string TypeName;
     public bool Encrypted;
     public byte[] Raw, Data;
-    public List<(uint First, uint Count)> Groups = new List<(uint, uint)>();
+    public List<(uint First, uint Count)> Groups = new();
     public int GroupHashes;
-    public List<string> Strings = new List<string>();
-    public List<(uint Hash, uint Offset)> Index = new List<(uint, uint)>();
+    public List<string> Strings = new();
+    public List<(uint Hash, uint Offset)> Index = new();
     public int Index2;
-    public List<uint> HashFixups, StringFixups, ObjectFixups = new List<uint>(), ExtFixups = new List<uint>();
-    public List<(uint Hash, uint Mask)> ExtObjects = new List<(uint, uint)>();
+    public List<uint> HashFixups, StringFixups, ObjectFixups = new(), ExtFixups = new();
+    public List<(uint Hash, uint Mask)> ExtObjects = new();
     public long End;
 
     uint U(byte[] b, long o) => BitConverter.ToUInt32(b, (int)o);
@@ -78,7 +78,8 @@ public class Rpf9Rel
         int tid = -1;
         if (chunk != null && CHUNKS.TryGetValue(chunk, out int c)) tid = c;
         else foreach (var kv in TYPES) if (kv.Value.Version == Version) { tid = kv.Key; break; }
-        if (!TYPES.TryGetValue(tid, out var ty)) throw new InvalidDataException("not an audio .rel (version " + Version + ")");
+        if (!TYPES.TryGetValue(tid, out var ty)) throw new InvalidDataException(
+            $"not an audio .rel (version {Version})");
         TypeId = tid; TypeName = ty.Name; Schema = ty.Schema; State = ty.State;
 
         uint dl = U(b, 4);
@@ -131,7 +132,7 @@ public class Rpf9Rel
 
     // ------------------------------------------------------------------ XXTEA (exe 0x145541720)
 
-    static readonly Dictionary<ulong, uint[]> keys = new Dictionary<ulong, uint[]>();
+    static readonly Dictionary<ulong, uint[]> keys = new();
 
     static uint[] Key(int typeId, ulong va)
     {
@@ -174,7 +175,7 @@ public class Rpf9Rel
     // ------------------------------------------------------------------ names
 
     // .rel names are joaat(lower case name): they are in strings_rpf9.txt (Rpf9Strings / JenkIndex)
-    static string Nm(uint h) => Rpf9Strings.Get(h) ?? "0x" + h.ToString("X8");
+    static string Nm(uint h) => Rpf9Strings.Get(h) ?? $"0x{h:X8}";
 
     static uint Joaat(string s)
     {
@@ -227,11 +228,11 @@ public class Rpf9Rel
             int i = Owner(fo);
             if (i < 0 || d + 8 > r.Data.Length) continue;
             uint bh = BitConverter.ToUInt32(r.Data, (int)d), w = BitConverter.ToUInt32(r.Data, (int)d + 4);
-            string bank = byHash.TryGetValue(bh, out var bs) ? bs : "?" + bh.ToString("x8");
+            string bank = byHash.TryGetValue(bh, out var bs) ? bs : $"?{bh:x8}";
             string wn = Rpf9Strings.Get(w);
             var key = offs[i];
             if (!waves.TryGetValue(key, out var l)) waves[key] = l = new List<string>();
-            l.Add($"{bank} wave {w:x8} (id {w & 0x1FFFFFFF:x8}){(wn != null ? " " + wn : "")}");
+            l.Add($"{bank} wave {w:x8} (id {w & 0x1FFFFFFF:x8}){(wn != null ? $" {wn}" : "")}");
         }
         foreach (var fo in r.ExtFixups)
         {
@@ -239,7 +240,8 @@ public class Rpf9Rel
             int i = Owner(fo);
             if (i < 0 || d + 4 > r.Data.Length) continue;
             uint v = BitConverter.ToUInt32(r.Data, (int)d);
-            string t = v < r.ExtObjects.Count ? Nm(r.ExtObjects[(int)v].Hash) + " [" + MaskNames(r.ExtObjects[(int)v].Mask) + "]" : "#" + v;
+            string t = v < r.ExtObjects.Count ? $"{Nm(r.ExtObjects[(int)v].Hash)} [{MaskNames(r.ExtObjects[(int)v].Mask)}]"
+                : $"#{v}";
             var key = offs[i];
             if (!erefs.TryGetValue(key, out var l)) erefs[key] = l = new List<string>();
             l.Add(t);
@@ -248,7 +250,7 @@ public class Rpf9Rel
         if (r.Strings.Count > 0)
         {
             sb.AppendLine($"Bank paths ({r.Strings.Count}):");
-            foreach (var s in r.Strings) sb.AppendLine("  " + s);
+            foreach (var s in r.Strings) sb.AppendLine($"  {s}");
             sb.AppendLine();
         }
 
@@ -269,13 +271,14 @@ public class Rpf9Rel
             var (h, o) = objs[i];
             uint size = (i + 1 < objs.Count ? objs[i + 1].Offset : (uint)r.Data.Length) - o;
             int t = r.Data[o];
-            string tn = r.TypeId == 1 && SOUND_TYPES.TryGetValue(t, out var stn) ? stn : "type " + t;
+            string tn = r.TypeId == 1 && SOUND_TYPES.TryGetValue(t, out var stn) ? stn : $"type {t}";
             sb.AppendLine($"  {o,9:x8} {size,7} {tn,-12} {Nm(h)}");
             lines++;
-            if (waves.TryGetValue(o, out var wl)) foreach (var w in wl) { sb.AppendLine("      wave: " + w); lines++; }
+            if (waves.TryGetValue(o, out var wl)) foreach (var w in wl) { sb.AppendLine($"      wave: {w}"); lines++; }
             if (erefs.TryGetValue(o, out var el))
             {
-                sb.AppendLine("      refs: " + string.Join(", ", el.Take(12)) + (el.Count > 12 ? $", ... ({el.Count})" : ""));
+                sb.AppendLine(
+                    $"      refs: {string.Join(", ", el.Take(12))}{(el.Count > 12 ? $", ... ({el.Count})" : "")}");
                 lines++;
             }
         }

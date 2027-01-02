@@ -97,7 +97,7 @@ namespace CodeWalker.Rendering
         ID3D11SamplerState texsampleranis;
         ID3D11SamplerState texsamplerflow;
 
-        private Dictionary<VertexType, ID3D11InputLayout> layouts = new Dictionary<VertexType, ID3D11InputLayout>();
+        private Dictionary<VertexType, ID3D11InputLayout> layouts = new();
 
 
         public bool AnisotropicFilter = false;

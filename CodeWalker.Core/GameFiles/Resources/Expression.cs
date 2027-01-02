@@ -527,11 +527,11 @@ namespace CodeWalker.GameFiles;
         {
             if (item is ExpressionInstrEmpty)
             {
-                YedXml.SelfClosingTag(sb, cind, "Item type=\"" + item.Type + "\"");
+                YedXml.SelfClosingTag(sb, cind, $"Item type=\"{item.Type}\"");
             }
             else
             {
-                YedXml.OpenTag(sb, cind, "Item type=\"" + item.Type + "\"");
+                YedXml.OpenTag(sb, cind, $"Item type=\"{item.Type}\"");
                 item.WriteXml(sb, cind2);
                 YedXml.CloseTag(sb, cind, "Item");
             }
@@ -1041,7 +1041,7 @@ public enum ExpressionInstrType : byte
 
     public override string ToString()
     {
-        return base.ToString() + "  -  " + SourceCount + ", " + NumSourceWeights;
+        return $"{base.ToString()}  -  {SourceCount}, {NumSourceWeights}";
     }
 }
 [TC(typeof(EXP))] public sealed class ExpressionInstrBone : ExpressionInstrBase
@@ -1092,7 +1092,8 @@ public enum ExpressionInstrType : byte
 
     public override string ToString()
     {
-        return base.ToString() + "  -  TrackIndex:" + TrackIndex + ", BoneId:" + BoneId + ", Track: " + Track + ", Format: " + Format + ", ComponentIndex: " + ComponentIndex + ", UseDefaults: " + UseDefaults;
+        return
+            $"{base.ToString()}  -  TrackIndex:{TrackIndex}, BoneId:{BoneId}, Track: {Track}, Format: {Format}, ComponentIndex: {ComponentIndex}, UseDefaults: {UseDefaults}";
     }
 }
 [TC(typeof(EXP))] public sealed class ExpressionInstrVariable : ExpressionInstrBase
@@ -1121,7 +1122,7 @@ public enum ExpressionInstrType : byte
 
     public override string ToString()
     {
-        return base.ToString() + "  -  Variable:" + Variable + "  [" + VariableIndex + "]";
+        return $"{base.ToString()}  -  Variable:{Variable}  [{VariableIndex}]";
     }
 }
 [TC(typeof(EXP))] public sealed class ExpressionInstrJump : ExpressionInstrBase
@@ -1153,7 +1154,7 @@ public enum ExpressionInstrType : byte
 
     public override string ToString()
     {
-        return base.ToString() + "  -  " + Data1Offset + ", " + Data2Offset + ", " + Data3Offset;
+        return $"{base.ToString()}  -  {Data1Offset}, {Data2Offset}, {Data3Offset}";
     }
 }
 [TC(typeof(EXP))] public sealed class ExpressionInstrFloat : ExpressionInstrBase
@@ -1179,7 +1180,7 @@ public enum ExpressionInstrType : byte
 
     public override string ToString()
     {
-        return base.ToString() + "  -  " + Value.ToString();
+        return $"{base.ToString()}  -  {Value}";
     }
 }
 [TC(typeof(EXP))] public sealed class ExpressionInstrVector : ExpressionInstrBase
@@ -1196,7 +1197,7 @@ public enum ExpressionInstrType : byte
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        YedXml.SelfClosingTag(sb, indent, "Value " + FloatUtil.GetVector4XmlString(Value));
+        YedXml.SelfClosingTag(sb, indent, $"Value {FloatUtil.GetVector4XmlString(Value)}");
     }
     public override void ReadXml(XmlNode node)
     {
@@ -1205,7 +1206,7 @@ public enum ExpressionInstrType : byte
 
     public override string ToString()
     {
-        return base.ToString() + "  -  " + Value;
+        return $"{base.ToString()}  -  {Value}";
     }
 }
 [TC(typeof(EXP))] public sealed class ExpressionInstrSpring : ExpressionInstrBase
@@ -1251,7 +1252,7 @@ public enum ExpressionInstrType : byte
 
     public override string ToString()
     {
-        return base.ToString() + "   -   " + BoneTrackRot.ToString() + ", " + BoneTrackPos.ToString();
+        return $"{base.ToString()}   -   {BoneTrackRot}, {BoneTrackPos}";
     }
 }
 [TC(typeof(EXP))] public sealed class ExpressionInstrLookAt : ExpressionInstrBase
@@ -1323,7 +1324,7 @@ public enum ExpressionInstrType : byte
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        YedXml.SelfClosingTag(sb, indent, "Offset " + FloatUtil.GetVector4XmlString(Offset));
+        YedXml.SelfClosingTag(sb, indent, $"Offset {FloatUtil.GetVector4XmlString(Offset)}");
         YedXml.StringTag(sb, indent, "LookAtAxis", LookAtAxis.ToString());
         YedXml.StringTag(sb, indent, "UpAxis", UpAxis.ToString());
         YedXml.StringTag(sb, indent, "Origin", Origin.ToString());
@@ -1338,7 +1339,7 @@ public enum ExpressionInstrType : byte
 
     public override string ToString()
     {
-        return base.ToString() + "  -  " + Offset + "   -   " + LookAtAxis + ", " + UpAxis + ", " + Origin;
+        return $"{base.ToString()}  -  {Offset}   -   {LookAtAxis}, {UpAxis}, {Origin}";
     }
 }
 
@@ -1474,16 +1475,16 @@ public enum ExpressionInstrType : byte
     }
     public void WriteXml(StringBuilder sb, int indent)
     {
-        YedXml.SelfClosingTag(sb, indent, "Vector01 " + FloatUtil.GetVector3XmlString(Vector01));
-        YedXml.SelfClosingTag(sb, indent, "Vector02 " + FloatUtil.GetVector3XmlString(Vector02));
-        YedXml.SelfClosingTag(sb, indent, "Vector03 " + FloatUtil.GetVector3XmlString(Vector03));
-        YedXml.SelfClosingTag(sb, indent, "Vector04 " + FloatUtil.GetVector3XmlString(Vector04));
-        YedXml.SelfClosingTag(sb, indent, "Vector05 " + FloatUtil.GetVector3XmlString(Vector05));
-        YedXml.SelfClosingTag(sb, indent, "Vector06 " + FloatUtil.GetVector3XmlString(Vector06));
-        YedXml.SelfClosingTag(sb, indent, "Vector07 " + FloatUtil.GetVector3XmlString(Vector07));
-        YedXml.SelfClosingTag(sb, indent, "Vector08 " + FloatUtil.GetVector3XmlString(Vector08));
-        YedXml.SelfClosingTag(sb, indent, "Vector09 " + FloatUtil.GetVector3XmlString(Vector09));
-        YedXml.SelfClosingTag(sb, indent, "Gravity " + FloatUtil.GetVector3XmlString(Gravity));
+        YedXml.SelfClosingTag(sb, indent, $"Vector01 {FloatUtil.GetVector3XmlString(Vector01)}");
+        YedXml.SelfClosingTag(sb, indent, $"Vector02 {FloatUtil.GetVector3XmlString(Vector02)}");
+        YedXml.SelfClosingTag(sb, indent, $"Vector03 {FloatUtil.GetVector3XmlString(Vector03)}");
+        YedXml.SelfClosingTag(sb, indent, $"Vector04 {FloatUtil.GetVector3XmlString(Vector04)}");
+        YedXml.SelfClosingTag(sb, indent, $"Vector05 {FloatUtil.GetVector3XmlString(Vector05)}");
+        YedXml.SelfClosingTag(sb, indent, $"Vector06 {FloatUtil.GetVector3XmlString(Vector06)}");
+        YedXml.SelfClosingTag(sb, indent, $"Vector07 {FloatUtil.GetVector3XmlString(Vector07)}");
+        YedXml.SelfClosingTag(sb, indent, $"Vector08 {FloatUtil.GetVector3XmlString(Vector08)}");
+        YedXml.SelfClosingTag(sb, indent, $"Vector09 {FloatUtil.GetVector3XmlString(Vector09)}");
+        YedXml.SelfClosingTag(sb, indent, $"Gravity {FloatUtil.GetVector3XmlString(Gravity)}");
         YedXml.ValueTag(sb, indent, "Ushort01a", Ushort01a.ToString());
         YedXml.ValueTag(sb, indent, "Ushort01b", Ushort01b.ToString());
         YedXml.ValueTag(sb, indent, "Ushort02a", Ushort02a.ToString());
@@ -1641,6 +1642,6 @@ public enum ExpressionInstrType : byte
 
     public override string ToString()
     {
-        return BoneId + ", " + Track + ", " + Format + ", " + UnkFlag;
+        return $"{BoneId}, {Track}, {Format}, {UnkFlag}";
     }
 }

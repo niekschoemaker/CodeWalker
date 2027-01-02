@@ -75,7 +75,7 @@ namespace CodeWalker.Forms
 
         private void UpdateFormTitle()
         {
-            Text = fileName + " - Audio dat.rel Editor - CodeWalker by dexyfex";
+            Text = $"{fileName} - Audio dat.rel Editor - CodeWalker by dexyfex";
         }
 
         private void UpdateTextBoxFromData()
@@ -129,7 +129,7 @@ namespace CodeWalker.Forms
             {
                 if (rel.NameTable != null)
                 {
-                    sb.AppendLine("NameTable - " + rel.NameTable.Length.ToString() + " entries");
+                    sb.AppendLine($"NameTable - {rel.NameTable.Length} entries");
                     foreach (var name in rel.NameTable)
                     {
                         sb.AppendLine(name);
@@ -138,7 +138,7 @@ namespace CodeWalker.Forms
                 }
                 if (rel.IndexStrings != null)
                 {
-                    sb.AppendLine("IndexStrings - " + rel.IndexStrings.Length.ToString() + " entries");
+                    sb.AppendLine($"IndexStrings - {rel.IndexStrings.Length} entries");
                     foreach (var rstr in rel.IndexStrings)
                     {
                         sb.AppendLine(rstr.Name);
@@ -147,7 +147,7 @@ namespace CodeWalker.Forms
                 }
                 if (rel.IndexHashes != null)
                 {
-                    sb.AppendLine("IndexHashes - " + rel.IndexHashes.Length.ToString() + " entries");
+                    sb.AppendLine($"IndexHashes - {rel.IndexHashes.Length} entries");
                     foreach (var rhash in rel.IndexHashes)
                     {
                         uint h = rhash.Name;
@@ -158,7 +158,7 @@ namespace CodeWalker.Forms
                         }
                         else
                         {
-                            sb.AppendLine("0x" + h.ToString("X").PadLeft(8, '0'));
+                            sb.AppendLine($"0x{h.ToString("X").PadLeft(8, '0')}");
                         }
                     }
                     sb.AppendLine();
@@ -219,7 +219,7 @@ namespace CodeWalker.Forms
 #if !DEBUG
             catch (Exception ex)
             {
-                MessageBox.Show("Exception encountered!\r\n" + ex.ToString(), "Cannot convert XML");
+                MessageBox.Show($"Exception encountered!\r\n{ex}", "Cannot convert XML");
                 return false;
             }
 #endif
@@ -252,13 +252,13 @@ namespace CodeWalker.Forms
 
                     modified = false;
 
-                    StatusLabel.Text = metaFormat.ToString() + " file saved successfully at " + DateTime.Now.ToString();
+                    StatusLabel.Text = $"{metaFormat} file saved successfully at {DateTime.Now}";
 
                     return true; //victory!
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("Error saving file to RPF! The RPF archive may be corrupted...\r\n" + ex.ToString(), "Really Bad Error");
+                    MessageBox.Show($"Error saving file to RPF! The RPF archive may be corrupted...\r\n{ex}", "Really Bad Error");
                 }
             }
             else if (!string.IsNullOrEmpty(rpfFileEntry?.Path))
@@ -271,13 +271,13 @@ namespace CodeWalker.Forms
 
                     modified = false;
 
-                    StatusLabel.Text = metaFormat.ToString() + " file saved successfully at " + DateTime.Now.ToString();
+                    StatusLabel.Text = $"{metaFormat} file saved successfully at {DateTime.Now}";
 
                     return true; //victory!
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("Error saving file to filesystem!\r\n" + ex.ToString(), "File I/O Error");
+                    MessageBox.Show($"Error saving file to filesystem!\r\n{ex}", "File I/O Error");
                 }
             }
 
@@ -355,7 +355,7 @@ namespace CodeWalker.Forms
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("There's something wrong with your XML document:\r\n" + ex.Message, "Unable to parse XML");
+                    MessageBox.Show($"There's something wrong with your XML document:\r\n{ex.Message}", "Unable to parse XML");
                     return;
                 }
                 if (SaveRel(doc))
@@ -618,7 +618,7 @@ namespace CodeWalker.Forms
             var variables = ParseSynthVariables();
             Dat10Synth.Assemble(SynthTextBox.Text, variables, (errorMsg, lineNumber) =>
             {
-                errors += $"Line {lineNumber}: {errorMsg}" + Environment.NewLine;
+                errors += $"Line {lineNumber}: {errorMsg}{Environment.NewLine}";
             });
             StatusLabel.Text = errors;
         }

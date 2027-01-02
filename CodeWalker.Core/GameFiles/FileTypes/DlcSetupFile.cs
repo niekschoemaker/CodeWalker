@@ -15,7 +15,7 @@ public sealed class DlcSetupFile
     public string? deviceName { get; set; }
     public string? datFile { get; set; }
     public string? nameHash { get; set; }
-    public List<DlcSetupContentChangesetGroup> contentChangeSetGroups { get; set; } = new List<DlcSetupContentChangesetGroup>();
+    public List<DlcSetupContentChangesetGroup> contentChangeSetGroups { get; set; } = new();
     public string? type { get; set; }
     public string? timeStamp { get; set; }
     public int order { get; set; }
@@ -56,14 +56,15 @@ public sealed class DlcSetupFile
 
     public override string ToString()
     {
-        return deviceName + ", " + datFile + ", " + nameHash + ", " + type + ", " + order.ToString() + ", " + contentChangeSetGroups.Count.ToString() + " groups, " + timeStamp;
+        return
+            $"{deviceName}, {datFile}, {nameHash}, {type}, {order}, {contentChangeSetGroups.Count} groups, {timeStamp}";
     }
 }
 
 public sealed class DlcSetupContentChangesetGroup
 {
     public string? NameHash { get; set; }
-    public List<string> ContentChangeSets { get; set; } = new List<string>();
+    public List<string> ContentChangeSets { get; set; } = new();
 
     public void Load(XmlNode node)
     {
@@ -80,6 +81,6 @@ public sealed class DlcSetupContentChangesetGroup
 
     public override string ToString()
     {
-        return NameHash + " (" + ContentChangeSets.Count.ToString() + " changesets)";
+        return $"{NameHash} ({ContentChangeSets.Count} changesets)";
     }
 }

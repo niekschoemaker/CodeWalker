@@ -264,7 +264,7 @@ public sealed class CarColsFile : GameFile, PackedFile
 
     public override string ToString()
     {
-        return (Textures?.Length ?? 0).ToString() + " Textures";
+        return $"{(Textures?.Length ?? 0)} Textures";
     }
 }
 [TC(typeof(EXP))] public sealed class CVehicleModelInfoVarGlobal_3027500557 //VehiclePlates Texture
@@ -294,7 +294,7 @@ public sealed class CarColsFile : GameFile, PackedFile
 
     public override string ToString()
     {
-        return TextureSetName.ToString() + ", " + DiffuseMapName.ToString() + ", " + NormalMapName.ToString();
+        return $"{TextureSetName}, {DiffuseMapName}, {NormalMapName}";
     }
 }
 [TC(typeof(EXP))] public sealed class CVehicleModelColor
@@ -337,7 +337,7 @@ public sealed class CarColsFile : GameFile, PackedFile
     }
     public override string ToString()
     {
-        return specInt.ToString() + ", " + specFalloff.ToString() + ", " + specFresnel.ToString();
+        return $"{specInt}, {specFalloff}, {specFresnel}";
     }
 }
 [TC(typeof(EXP))] public sealed class CVehicleWindowColor
@@ -428,7 +428,7 @@ public sealed class CarColsFile : GameFile, PackedFile
     }
     public override string ToString()
     {
-        return id.ToString() + ": " + name;
+        return $"{id}: {name}";
     }
 }
 [TC(typeof(EXP))] public sealed class vehicleLight
@@ -567,7 +567,7 @@ public sealed class CarColsFile : GameFile, PackedFile
 
     public override string ToString()
     {
-        return id.ToString() + ": " + name;
+        return $"{id}: {name}";
     }
 }
 [TC(typeof(EXP))] public sealed class sirenSettings_188820339
@@ -763,7 +763,7 @@ public sealed class CarColsFile : GameFile, PackedFile
 
     public override string ToString()
     {
-        return id.ToString() + ": " + kitName.ToString();
+        return $"{id}: {kitName}";
     }
 }
 [TC(typeof(EXP))] public sealed class CVehicleModVisible
@@ -839,7 +839,7 @@ public sealed class CarColsFile : GameFile, PackedFile
 
     public override string ToString()
     {
-        return modelName.ToString() + ": " + modShopLabel + ": " + type.ToString() + ": " + bone.ToString();
+        return $"{modelName}: {modShopLabel}: {type}: {bone}";
     }
 }
 [TC(typeof(EXP))] public sealed class CVehicleModLink
@@ -857,7 +857,7 @@ public sealed class CarColsFile : GameFile, PackedFile
 
     public override string ToString()
     {
-        return modelName.ToString() + ": " + bone.ToString();
+        return $"{modelName}: {bone}";
     }
 }
 [TC(typeof(EXP))] public sealed class CVehicleModStat
@@ -878,7 +878,7 @@ public sealed class CarColsFile : GameFile, PackedFile
     }
     public override string ToString()
     {
-        return identifier.ToString() + ": " + type.ToString();
+        return $"{identifier}: {type}";
     }
 }
 [TC(typeof(EXP))] public sealed class CVehicleKit_427606548
@@ -893,7 +893,7 @@ public sealed class CarColsFile : GameFile, PackedFile
     }
     public override string ToString()
     {
-        return name + ": " + slot.ToString();
+        return $"{name}: {slot}";
     }
 }
 [TC(typeof(EXP))] public sealed class CVehicleWheel
@@ -914,7 +914,7 @@ public sealed class CarColsFile : GameFile, PackedFile
     }
     public override string ToString()
     {
-        return wheelName.ToString() + ": " + wheelVariation.ToString() + ": " + modShopLabel;
+        return $"{wheelName}: {wheelVariation}: {modShopLabel}";
     }
 }
 [TC(typeof(EXP))] public sealed class CVehicleModelInfoVarGlobal_3062246906 //GlobalVariationData

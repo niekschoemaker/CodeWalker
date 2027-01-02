@@ -41,7 +41,7 @@ public class ArrayOfChars64Tests
     [Fact]
     public void ToString_uses_all_64_bytes_when_unterminated()
     {
-        var text = new string('x', 63) + "y";
+        var text = $"{new string('x', 63)}y";
         Assert.Equal(text, FromBytes(Encoding.ASCII.GetBytes(text)).ToString());
     }
 

@@ -88,7 +88,7 @@ public sealed class RelFile : GameFile, PackedFile
 
     public RelData[] RelDatas { get; set; }
     public RelData[] RelDatasSorted { get; set; }
-    public Dictionary<uint, RelData> RelDataDict { get; set; } = new Dictionary<uint, RelData>();
+    public Dictionary<uint, RelData> RelDataDict { get; set; } = new();
 
     public bool IsAudioConfig { get; set; }
 
@@ -1418,18 +1418,18 @@ public sealed class RelFile : GameFile, PackedFile
         public override string ToString()
         {
             var cstr = IsContainer ? "Container: " : "";
-            var fcstr = cstr + FileType.ToString() + ": ";
+            var fcstr = $"{cstr}{FileType}: ";
             switch (FileType)
             {
                 case RelDatFileType.Dat54DataEntries:
-                    return fcstr + ((Dat54SoundType)ItemType).ToString();
+                    return fcstr + ((Dat54SoundType)ItemType);
                 case RelDatFileType.Dat149:
                 case RelDatFileType.Dat150:
                 case RelDatFileType.Dat151:
-                    return fcstr + ((Dat151RelType)ItemType).ToString();
+                    return fcstr + ((Dat151RelType)ItemType);
             }
 
-            return fcstr + ItemType.ToString();
+            return fcstr + ItemType;
         }
     }
     public sealed class HashesMapValue
@@ -1441,10 +1441,10 @@ public sealed class RelFile : GameFile, PackedFile
 
         public override string ToString()
         {
-            return Offset.ToString() + ": " + Count.ToString();
+            return $"{Offset}: {Count}";
         }
     }
-    public static Dictionary<HashesMapKey, List<HashesMapValue>> HashesMap { get; set; } = new Dictionary<HashesMapKey, List<HashesMapValue>>();
+    public static Dictionary<HashesMapKey, List<HashesMapValue>> HashesMap { get; set; } = new();
     private static void AddHashesMapItem(ref HashesMapKey key, HashesMapValue val)
     {
         List<HashesMapValue> values = null;
@@ -1649,7 +1649,7 @@ public struct RelIndexHash
 
     public override string ToString()
     {
-        return Name.ToString() + ", " + Offset.ToString() + ", " + Length.ToString();
+        return $"{Name}, {Offset}, {Length}";
     }
 }
 
@@ -1663,7 +1663,7 @@ public struct RelIndexString
 
     public override string ToString()
     {
-        return Name + ", " + Offset.ToString() + ", " + Length.ToString();
+        return $"{Name}, {Offset}, {Length}";
     }
 }
 
@@ -1766,11 +1766,11 @@ public class RelData
     }
     public string GetBaseString()
     {
-        return DataOffset.ToString() + ", " + DataLength.ToString() + ": " + GetNameString();
+        return $"{DataOffset}, {DataLength}: {GetNameString()}";
     }
     public override string ToString()
     {
-        return GetBaseString() + ": " + TypeID.ToString();
+        return $"{GetBaseString()}: {TypeID}";
     }
 
     public static bool Bit(uint f, int b)
@@ -1946,11 +1946,11 @@ public sealed class RelSoundHeader
 
     public void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
 
         if ((Flags & 0xFF) != 0xAA)
         {
-            if (Bit(0)) RelXml.ValueTag(sb, indent, "Flags2", "0x" + Flags2.Hex);
+            if (Bit(0)) RelXml.ValueTag(sb, indent, "Flags2", $"0x{Flags2.Hex}");
             if (Bit(1)) RelXml.ValueTag(sb, indent, "MaxHeaderSize", MaxHeaderSize.ToString());
             if (Bit(2)) RelXml.ValueTag(sb, indent, "Volume", Volume.ToString());
             if (Bit(3)) RelXml.ValueTag(sb, indent, "VolumeVariance", VolumeVariance.ToString());
@@ -2303,7 +2303,7 @@ public class Dat54Sound : RelSound
 
     public override string ToString()
     {
-        return GetBaseString() + ": " + Type.ToString();
+        return $"{GetBaseString()}: {Type}";
     }
 }
 
@@ -2743,7 +2743,7 @@ public sealed class Dat54WrapperSound : Dat54Sound
             {
                 var iname = RelXml.HashString(VariableNames[i]);
                 var ival = VariableValues[i].ToString();
-                RelXml.SelfClosingTag(sb, cind, "Item name=\"" + iname + "\" value=\"" + ival + "\"");
+                RelXml.SelfClosingTag(sb, cind, $"Item name=\"{iname}\" value=\"{ival}\"");
             }
             RelXml.CloseTag(sb, indent, "Variables");
         }
@@ -3232,7 +3232,7 @@ public sealed class Dat54RandomizedSound : Dat54Sound
             {
                 var iname = RelXml.HashString(ChildSoundsHashes[i]);
                 var ival = FloatUtil.ToString(VariationsValues[i]);
-                RelXml.SelfClosingTag(sb, cind, "Item name=\"" + iname + "\" value=\"" + ival + "\"");
+                RelXml.SelfClosingTag(sb, cind, $"Item name=\"{iname}\" value=\"{ival}\"");
             }
             RelXml.CloseTag(sb, indent, "Variations");
         }
@@ -3506,7 +3506,7 @@ public sealed class Dat54ModularSynthSoundVariable : IMetaXmlItem
     }
     public override string ToString()
     {
-        return VariableName.ToString() + ": " + ParameterName.ToString() + ": " + FloatUtil.ToString(Value);
+        return $"{VariableName}: {ParameterName}: {FloatUtil.ToString(Value)}";
     }
 }
 
@@ -3726,7 +3726,7 @@ public sealed class Dat54GranularSoundFile
     }
     public override string ToString()
     {
-        return ContainerName.ToString() + ": " + FileName.ToString();
+        return $"{ContainerName}: {FileName}";
     }
 }
 
@@ -3781,7 +3781,8 @@ public sealed class Dat54GranularSoundData
     }
     public override string ToString()
     {
-        return OutputBuffer.ToString() + ": " + GranularClockIndex.ToString() + ": " + StretchToMinPitch.ToString() + ": " + StretchToMaxPitch.ToString() + ": " + FloatUtil.ToString(MaxLoopProportion);
+        return
+            $"{OutputBuffer}: {GranularClockIndex}: {StretchToMinPitch}: {StretchToMaxPitch}: {FloatUtil.ToString(MaxLoopProportion)}";
     }
 }
 
@@ -4102,7 +4103,7 @@ public sealed class Dat54VariableData : IMetaXmlItem
     }
     public override string ToString()
     {
-        return Name + ": " + FloatUtil.ToString(Value) + ": " + FloatUtil.ToString(ValueVariance) + ": " + VariableType.ToString();
+        return $"{Name}: {FloatUtil.ToString(Value)}: {FloatUtil.ToString(ValueVariance)}: {VariableType}";
     }
 }
 
@@ -4273,7 +4274,7 @@ public sealed class Dat54MathOperationSoundData : IMetaXmlItem
     }
     public override string ToString()
     {
-        return InputParameter3.ToString() + ", " + OutputParameter.ToString();
+        return $"{InputParameter3}, {OutputParameter}";
     }
 }
 
@@ -4377,7 +4378,7 @@ public sealed class Dat54ParameterTransformSoundData : IMetaXmlItem
     }
     public override string ToString()
     {
-        return InputParameter.ToString() + ", " + TransformsCount.ToString();
+        return $"{InputParameter}, {TransformsCount}";
     }
 }
 
@@ -4443,7 +4444,7 @@ public sealed class Dat54ParameterTransformSoundData2 : IMetaXmlItem
     }
     public override string ToString()
     {
-        return TransformTypeParameter.ToString() + ", " + VectorCount.ToString();
+        return $"{TransformTypeParameter}, {VectorCount}";
     }
 }
 
@@ -4702,7 +4703,7 @@ public sealed class Dat54AutomationSoundVariableOutput : IMetaXmlItem
     }
     public override string ToString()
     {
-        return Channel.ToString() + ", " + Variable.ToString();
+        return $"{Channel}, {Variable}";
     }
 }
 
@@ -4854,7 +4855,7 @@ public sealed class Dat54SoundSetItem : IMetaXmlItem
     }
     public override string ToString()
     {
-        return ScriptName.ToString() + ": " + ChildSound.ToString();
+        return $"{ScriptName}: {ChildSound}";
     }
 }
 
@@ -4948,7 +4949,7 @@ public sealed class Dat54AutomationNoteMapSoundData : IMetaXmlItem
     }
     public override string ToString()
     {
-        return FirstNoteID.ToString() + ": " + LastNoteID.ToString() + ": " + Mode.ToString();
+        return $"{FirstNoteID}: {LastNoteID}: {Mode}";
     }
 }
 
@@ -5211,7 +5212,7 @@ public class Dat151RelData : RelData
 
     public override string ToString()
     {
-        return GetBaseString() + ": " + Type.ToString();
+        return $"{GetBaseString()}: {Type}";
     }
 }
 
@@ -5243,7 +5244,7 @@ public struct Dat151HashPair : IMetaXmlItem
     }
     public override string ToString()
     {
-        return Context.ToString() + ": " + SoundRef.ToString();
+        return $"{Context}: {SoundRef}";
     }
 }
 
@@ -5275,7 +5276,7 @@ public struct Dat151HashFloat : IMetaXmlItem
     }
     public override string ToString()
     {
-        return Hash.ToString() + ": " + Value.ToString();
+        return $"{Hash}: {Value}";
     }
 }
 
@@ -5416,7 +5417,7 @@ public sealed class Dat151AmbientZone : Dat151RelData
         }
         public override string ToString()
         {
-            return Name.ToString() + ": " + FloatUtil.ToString(Volume);
+            return $"{Name}: {FloatUtil.ToString(Volume)}";
         }
     }
 
@@ -5582,17 +5583,22 @@ public sealed class Dat151AmbientZone : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.StringTag(sb, indent, "Shape", Shape.ToString());
-        RelXml.SelfClosingTag(sb, indent, "ActivationZoneCentre " + FloatUtil.GetVector3XmlString(ActivationZoneCentre));
-        RelXml.SelfClosingTag(sb, indent, "ActivationZoneSize " + FloatUtil.GetVector3XmlString(ActivationZoneSize));
-        RelXml.SelfClosingTag(sb, indent, "ActivationZonePostRotationOffset " + FloatUtil.GetVector3XmlString(ActivationZonePostRotationOffset));
-        RelXml.SelfClosingTag(sb, indent, "ActivationZoneSizeScale " + FloatUtil.GetVector3XmlString(ActivationZoneSizeScale));
+        RelXml.SelfClosingTag(sb, indent, $"ActivationZoneCentre {FloatUtil.GetVector3XmlString(ActivationZoneCentre)}");
+        RelXml.SelfClosingTag(sb, indent, $"ActivationZoneSize {FloatUtil.GetVector3XmlString(ActivationZoneSize)}");
+        RelXml.SelfClosingTag(sb, indent,
+            $"ActivationZonePostRotationOffset {FloatUtil.GetVector3XmlString(ActivationZonePostRotationOffset)}");
+        RelXml.SelfClosingTag(sb, indent,
+            $"ActivationZoneSizeScale {FloatUtil.GetVector3XmlString(ActivationZoneSizeScale)}");
         RelXml.ValueTag(sb, indent, "ActivationZoneRotationAngle", ActivationZoneRotationAngle.ToString());
-        RelXml.SelfClosingTag(sb, indent, "PositioningZoneCentre " + FloatUtil.GetVector3XmlString(PositioningZoneCentre));
-        RelXml.SelfClosingTag(sb, indent, "PositioningZoneSize " + FloatUtil.GetVector3XmlString(PositioningZoneSize));
-        RelXml.SelfClosingTag(sb, indent, "PositioningZonePostRotationOffset " + FloatUtil.GetVector3XmlString(PositioningZonePostRotationOffset));
-        RelXml.SelfClosingTag(sb, indent, "PositioningZoneSizeScale " + FloatUtil.GetVector3XmlString(PositioningZoneSizeScale));
+        RelXml.SelfClosingTag(sb, indent,
+            $"PositioningZoneCentre {FloatUtil.GetVector3XmlString(PositioningZoneCentre)}");
+        RelXml.SelfClosingTag(sb, indent, $"PositioningZoneSize {FloatUtil.GetVector3XmlString(PositioningZoneSize)}");
+        RelXml.SelfClosingTag(sb, indent,
+            $"PositioningZonePostRotationOffset {FloatUtil.GetVector3XmlString(PositioningZonePostRotationOffset)}");
+        RelXml.SelfClosingTag(sb, indent,
+            $"PositioningZoneSizeScale {FloatUtil.GetVector3XmlString(PositioningZoneSizeScale)}");
         RelXml.ValueTag(sb, indent, "PositioningZoneRotationAngle", PositioningZoneRotationAngle.ToString());
         RelXml.ValueTag(sb, indent, "BuiltUpFactor", FloatUtil.ToString(BuiltUpFactor));
         RelXml.ValueTag(sb, indent, "MinPedDensity", FloatUtil.ToString(MinPedDensity));
@@ -5730,7 +5736,7 @@ public sealed class Dat151AmbientRule : Dat151RelData
         }
         public override string ToString()
         {
-            return Name.ToString() + ": " + FloatUtil.ToString(Value) + ": " + ConditionType.ToString();
+            return $"{Name}: {FloatUtil.ToString(Value)}: {ConditionType}";
         }
     }
 
@@ -5833,8 +5839,8 @@ public sealed class Dat151AmbientRule : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
-        RelXml.SelfClosingTag(sb, indent, "Position " + FloatUtil.GetVector3XmlString(Position));
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
+        RelXml.SelfClosingTag(sb, indent, $"Position {FloatUtil.GetVector3XmlString(Position)}");
         RelXml.StringTag(sb, indent, "ChildSound", RelXml.HashString(ChildSound));
         RelXml.StringTag(sb, indent, "Category", RelXml.HashString(Category));
         RelXml.ValueTag(sb, indent, "LastPlayTime", LastPlayTime.ToString()); ;
@@ -6037,10 +6043,10 @@ public sealed class Dat151StaticEmitter : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.StringTag(sb, indent, "ChildSound", RelXml.HashString(ChildSound));
         RelXml.StringTag(sb, indent, "RadioStation", RelXml.HashString(RadioStation));
-        RelXml.SelfClosingTag(sb, indent, "Position " + FloatUtil.GetVector3XmlString(Position));
+        RelXml.SelfClosingTag(sb, indent, $"Position {FloatUtil.GetVector3XmlString(Position)}");
         RelXml.ValueTag(sb, indent, "MinDistance", FloatUtil.ToString(MinDistance));
         RelXml.ValueTag(sb, indent, "MaxDistance", FloatUtil.ToString(MaxDistance));
         RelXml.ValueTag(sb, indent, "EmittedVolume", EmittedVolume.ToString());
@@ -6145,7 +6151,7 @@ public sealed class Dat151InteriorSettings : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.StringTag(sb, indent, "InteriorWallaSoundSet", RelXml.HashString(InteriorWallaSoundSet));
         RelXml.StringTag(sb, indent, "InteriorReflections", RelXml.HashString(InteriorReflections));
         RelXml.WriteHashItemArray(sb, Rooms, indent, "Rooms");
@@ -6263,7 +6269,7 @@ public sealed class Dat151InteriorRoom : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.StringTag(sb, indent, "RoomName", RelXml.HashString(RoomName));
         RelXml.StringTag(sb, indent, "AmbientZone", RelXml.HashString(AmbientZone));
         RelXml.ValueTag(sb, indent, "InteriorType", InteriorType.ToString());
@@ -6436,7 +6442,7 @@ public sealed class Dat151RadioStationSettings : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "WheelPosition", WheelPosition.ToString());
         RelXml.ValueTag(sb, indent, "Genre", Genre.ToString());
         RelXml.ValueTag(sb, indent, "AmbientRadioVol", AmbientRadioVol.ToString());
@@ -6558,7 +6564,7 @@ public sealed class Dat151RadioStationTrackList : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "Category", Category.ToString());
         RelXml.ValueTag(sb, indent, "NumHistorySpaceElems", NumHistorySpaceElems.ToString());
         RelXml.WriteItemArray(sb, Tracks, indent, "Tracks");
@@ -6621,7 +6627,7 @@ public sealed class Dat151ReplayRadioStationTrackList : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.WriteItemArray(sb, Tracks, indent, "Tracks");
     }
     public override void ReadXml(XmlNode node)
@@ -6757,7 +6763,7 @@ public struct Dat151ItemAudioSettingsItem : IMetaXmlItem
     }
     public override string ToString()
     {
-        return Category.ToString() + ": " + Weapon.ToString();
+        return $"{Category}: {Weapon}";
     }
 }
 
@@ -6843,7 +6849,7 @@ public sealed class Dat151StartTrackAction : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "Constrain", Constrain.ToString());
         RelXml.ValueTag(sb, indent, "numTimingConstraints", numTimingConstraints.ToString());
         RelXml.StringTag(sb, indent, "TimingConstraint1", RelXml.HashString(TimingConstraint1));
@@ -6933,7 +6939,7 @@ public struct Dat151StartTrackActionItem : IMetaXmlItem
     }
     public override string ToString()
     {
-        return Song.ToString() + ": " + ValidArea.ToString();
+        return $"{Song}: {ValidArea}";
     }
 }
 
@@ -6983,7 +6989,7 @@ public sealed class Dat151StopTrackAction : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "Constrain", Constrain.ToString());
         RelXml.ValueTag(sb, indent, "numTimingConstraints", numTimingConstraints.ToString());
         RelXml.StringTag(sb, indent, "TimingConstraint1", RelXml.HashString(TimingConstraint1));
@@ -7057,7 +7063,7 @@ public sealed class Dat151InteractiveMusicMood : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "FadeInTime", FadeInTime.ToString());
         RelXml.ValueTag(sb, indent, "FadeOutTime", FadeOutTime.ToString());
         RelXml.ValueTag(sb, indent, "AmbMusicDuckingVol", FloatUtil.ToString(AmbMusicDuckingVol));
@@ -7225,7 +7231,7 @@ public sealed class Dat151SetMoodAction : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "Constrain", Constrain.ToString());
         RelXml.ValueTag(sb, indent, "NumTimingConstraints", NumTimingConstraints.ToString());
         RelXml.StringTag(sb, indent, "Bar", RelXml.HashString(Bar));
@@ -7382,7 +7388,7 @@ public sealed class Dat151StartOneShotAction : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "Constrain", Constrain.ToString());
         RelXml.ValueTag(sb, indent, "numTimingConstraints", numTimingConstraints.ToString());
         RelXml.StringTag(sb, indent, "TimingConstraint1", RelXml.HashString(TimingConstraint1));
@@ -7466,7 +7472,7 @@ public sealed class Dat151StopOneShotAction : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "Constrain", Constrain.ToString());
         RelXml.ValueTag(sb, indent, "numTimingConstraints", numTimingConstraints.ToString());
         RelXml.StringTag(sb, indent, "TimingConstraint1", RelXml.HashString(TimingConstraint1));
@@ -7539,7 +7545,7 @@ public sealed class Dat151FadeInRadioAction : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "Constrain", Constrain.ToString());
         RelXml.ValueTag(sb, indent, "numTimingConstraints", numTimingConstraints.ToString());
         RelXml.StringTag(sb, indent, "TimingConstraint1", RelXml.HashString(TimingConstraint1));
@@ -7614,7 +7620,7 @@ public sealed class Dat151FadeOutRadioAction : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "Constrain", Constrain.ToString());
         RelXml.ValueTag(sb, indent, "numTimingConstraints", numTimingConstraints.ToString());
         RelXml.StringTag(sb, indent, "TimingConstraint1", RelXml.HashString(TimingConstraint1));
@@ -7768,7 +7774,7 @@ public sealed class Dat151ModelAudioCollisionSettings : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "LastFragTime", LastFragTime.ToString());
         RelXml.ValueTag(sb, indent, "MediumIntensity", MediumIntensity.ToString());
         RelXml.ValueTag(sb, indent, "HighIntensity", HighIntensity.ToString());
@@ -7895,7 +7901,7 @@ public struct Dat151ModelAudioCollisionSettingsMaterialItem : IMetaXmlItem
     }
     public override string ToString()
     {
-        return InputMaterial.ToString() + ": " + OutputMaterial.ToString();
+        return $"{InputMaterial}: {OutputMaterial}";
     }
 }
 
@@ -8269,7 +8275,7 @@ public sealed class Dat151CollisionMaterialSettings : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.StringTag(sb, indent, "HardImpact", RelXml.HashString(HardImpact));
         RelXml.StringTag(sb, indent, "SolidImpact", RelXml.HashString(SolidImpact));
         RelXml.StringTag(sb, indent, "SoftImpact", RelXml.HashString(SoftImpact));
@@ -8839,7 +8845,7 @@ public class Dat151VehicleCollisionSettingsItem : IMetaXmlItem
     }
     public override string ToString()
     {
-        return Material.ToString() + ": " + Override.ToString();
+        return $"{Material}: {Override}";
     }
 }
 
@@ -8983,7 +8989,7 @@ public struct Dat151AnimalFootstepReferenceItem : IMetaXmlItem
     }
     public override string ToString()
     {
-        return Animal.ToString() + ": " + Footsteps.ToString();
+        return $"{Animal}: {Footsteps}";
     }
 }
 
@@ -9056,7 +9062,7 @@ public sealed class Dat151ForceRadioTrackAction : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "Constrain", Constrain.ToString());
         RelXml.ValueTag(sb, indent, "numTimingConstraints", numTimingConstraints.ToString());
         RelXml.StringTag(sb, indent, "TimingConstraint1", RelXml.HashString(TimingConstraint1));
@@ -9160,7 +9166,7 @@ public sealed class Dat151RadioDjSpeechAction : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "Constrain", Constrain.ToString());
         RelXml.ValueTag(sb, indent, "numTimingConstraints", numTimingConstraints.ToString());
         RelXml.StringTag(sb, indent, "TimingConstraint1", RelXml.HashString(TimingConstraint1));
@@ -9282,7 +9288,7 @@ public struct Dat151MicrophoneSettingsReferenceItem : IMetaXmlItem
     }
     public override string ToString()
     {
-        return Camera.ToString() + ": " + Microphone.ToString();
+        return $"{Camera}: {Microphone}";
     }
 }
 
@@ -9377,7 +9383,7 @@ public struct Dat151DoorListItem : IMetaXmlItem
     }
     public override string ToString()
     {
-        return Prop.ToString() + ": " + Door.ToString();
+        return $"{Prop}: {Door}";
     }
 }
 
@@ -9472,7 +9478,7 @@ public struct Dat151ShoeListItem : IMetaXmlItem
     }
     public override string ToString()
     {
-        return ShoeType.ToString() + ": " + Shoe.ToString();
+        return $"{ShoeType}: {Shoe}";
     }
 }
 
@@ -9567,7 +9573,7 @@ public struct Dat151ClothListItem : IMetaXmlItem
     }
     public override string ToString()
     {
-        return ClothType.ToString() + ": " + Cloth.ToString();
+        return $"{ClothType}: {Cloth}";
     }
 }
 
@@ -9662,7 +9668,7 @@ public struct Dat151CarRecordingListItem : IMetaXmlItem
     }
     public override string ToString()
     {
-        return ID.ToString() + ": " + Recording.ToString();
+        return $"{ID}: {Recording}";
     }
 }
 
@@ -9757,7 +9763,7 @@ public struct Dat151WeatherTypeAudioSettingsAudioReferenceItem : IMetaXmlItem
     }
     public override string ToString()
     {
-        return WeatherType.ToString() + ": " + Weather.ToString();
+        return $"{WeatherType}: {Weather}";
     }
 }
 
@@ -9840,8 +9846,8 @@ public sealed class Dat151ShoreLinePoolAudioSettings : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
-        RelXml.SelfClosingTag(sb, indent, "ActivationBox " + FloatUtil.GetVector4XmlString(ActivationBox));
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
+        RelXml.SelfClosingTag(sb, indent, $"ActivationBox {FloatUtil.GetVector4XmlString(ActivationBox)}");
         RelXml.ValueTag(sb, indent, "RotationAngle", FloatUtil.ToString(RotationAngle));
         RelXml.ValueTag(sb, indent, "WaterLappingMinDelay", WaterLappingMinDelay.ToString());
         RelXml.ValueTag(sb, indent, "WaterLappingMaxDelay", WaterLappingMaxDelay.ToString());
@@ -9930,8 +9936,8 @@ public sealed class Dat151ShoreLineLakeAudioSettings : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
-        RelXml.SelfClosingTag(sb, indent, "ActivationBox " + FloatUtil.GetVector4XmlString(ActivationBox));
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
+        RelXml.SelfClosingTag(sb, indent, $"ActivationBox {FloatUtil.GetVector4XmlString(ActivationBox)}");
         RelXml.ValueTag(sb, indent, "RotationAngle", FloatUtil.ToString(RotationAngle));
         RelXml.StringTag(sb, indent, "NextShoreline", RelXml.HashString(NextShoreline));
         RelXml.ValueTag(sb, indent, "LakeSize", LakeSize.ToString());
@@ -10013,8 +10019,8 @@ public sealed class Dat151ShoreLineRiverAudioSettings : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
-        RelXml.SelfClosingTag(sb, indent, "ActivationBox " + FloatUtil.GetVector4XmlString(ActivationBox));
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
+        RelXml.SelfClosingTag(sb, indent, $"ActivationBox {FloatUtil.GetVector4XmlString(ActivationBox)}");
         RelXml.ValueTag(sb, indent, "RotationAngle", FloatUtil.ToString(RotationAngle));
         RelXml.StringTag(sb, indent, "NextShoreline", RelXml.HashString(NextShoreline));
         RelXml.ValueTag(sb, indent, "RiverType", RiverType.ToString());
@@ -10111,8 +10117,8 @@ public sealed class Dat151ShoreLineOceanAudioSettings : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
-        RelXml.SelfClosingTag(sb, indent, "ActivationBox " + FloatUtil.GetVector4XmlString(ActivationBox));
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
+        RelXml.SelfClosingTag(sb, indent, $"ActivationBox {FloatUtil.GetVector4XmlString(ActivationBox)}");
         RelXml.ValueTag(sb, indent, "RotationAngle", FloatUtil.ToString(RotationAngle));
         RelXml.ValueTag(sb, indent, "OceanType", OceanType.ToString());
         RelXml.StringTag(sb, indent, "NextShoreline", RelXml.HashString(NextShoreline));
@@ -10224,7 +10230,7 @@ public sealed class Dat151RadioTrackTextIDs : Dat151RelData
 
         public override string ToString()
         {
-            return OffsetMs.ToString() + ": " + TextId.ToString();
+            return $"{OffsetMs}: {TextId}";
         }
     }
 
@@ -10476,7 +10482,7 @@ public sealed class Dat151GranularEngineAudioSettings : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "MasterVolume", MasterVolume.ToString());
         RelXml.StringTag(sb, indent, "EngineAccel", RelXml.HashString(EngineAccel));
         RelXml.StringTag(sb, indent, "ExhaustAccel", RelXml.HashString(ExhaustAccel));
@@ -10894,7 +10900,7 @@ public sealed class Dat151CarAudioSettings : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.StringTag(sb, indent, "Engine", RelXml.HashString(Engine));
         RelXml.StringTag(sb, indent, "GranularEngine", RelXml.HashString(GranularEngine));
         RelXml.StringTag(sb, indent, "HornSounds", RelXml.HashString(HornSounds));
@@ -11470,7 +11476,7 @@ public sealed class Dat151ScannerVehicleParams : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.WriteItemArray(sb, Params, indent, "Params");
     }
     public override void ReadXml(XmlNode node)
@@ -11750,7 +11756,7 @@ public sealed class Dat151WeaponSettings : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "Version", Version.ToString());
         RelXml.StringTag(sb, indent, "FireSound", RelXml.HashString(FireSound));
         RelXml.StringTag(sb, indent, "SuppressedFireSound", RelXml.HashString(SuppressedFireSound));
@@ -11979,7 +11985,7 @@ public sealed class Dat151ExplosionAudioSettings : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.StringTag(sb, indent, "ExplosionSound", RelXml.HashString(ExplosionSound));
         RelXml.StringTag(sb, indent, "DebrisSound", RelXml.HashString(DebrisSound));
         RelXml.ValueTag(sb, indent, "DeafeningVolume", FloatUtil.ToString(DeafeningVolume));
@@ -12052,7 +12058,7 @@ public sealed class Dat151PedVoiceGroupsItem : IMetaXmlItem
     }
     public override string ToString()
     {
-        return VoiceName.ToString() + ", " + ReferenceCount.ToString() + ", " + RunningTab.ToString();
+        return $"{VoiceName}, {ReferenceCount}, {RunningTab}";
     }
 }
  
@@ -12286,7 +12292,7 @@ public sealed class Dat151EntityEmitter : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.StringTag(sb, indent, "Sound", RelXml.HashString(Sound));
         RelXml.ValueTag(sb, indent, "MaxDistance", FloatUtil.ToString(MaxDistance));
         RelXml.ValueTag(sb, indent, "BusinessHoursProb", FloatUtil.ToString(BusinessHoursProb));
@@ -12542,7 +12548,7 @@ public sealed class Dat151BoatAudioSettings : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.StringTag(sb, indent, "Engine1Loop", RelXml.HashString(Engine1Loop));
         RelXml.StringTag(sb, indent, "Engine1Vol", RelXml.HashString(Engine1Vol));
         RelXml.StringTag(sb, indent, "Engine1Pitch", RelXml.HashString(Engine1Pitch));
@@ -13151,7 +13157,7 @@ public sealed class Dat151PlaneAudioSettings : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "Version", Version.ToString());
         RelXml.StringTag(sb, indent, "EngineLoop", RelXml.HashString(EngineLoop));
         RelXml.StringTag(sb, indent, "ExhaustLoop", RelXml.HashString(ExhaustLoop));
@@ -13704,7 +13710,7 @@ public sealed class Dat151HeliAudioSettings : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "Version", Version.ToString());
         RelXml.StringTag(sb, indent, "RotorLoop", RelXml.HashString(RotorLoop));
         RelXml.StringTag(sb, indent, "RearRotorLoop", RelXml.HashString(RearRotorLoop));
@@ -14528,7 +14534,7 @@ public sealed class Dat151SpeechParams : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "OverrideContextSettings", OverrideContextSettings.ToString());
         RelXml.ValueTag(sb, indent, "PreloadTimeoutInMs", PreloadTimeoutInMs.ToString());
         RelXml.ValueTag(sb, indent, "RequestedVolume", RequestedVolume.ToString());
@@ -14771,7 +14777,7 @@ public sealed class Dat151TriggeredSpeechContext : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "TriggeredContextRepeatTime", TriggeredContextRepeatTime.ToString());
         RelXml.ValueTag(sb, indent, "PrimaryRepeatTime", PrimaryRepeatTime.ToString());
         RelXml.ValueTag(sb, indent, "PrimaryRepeatTimeOnSameVoice", PrimaryRepeatTimeOnSameVoice.ToString());
@@ -14892,7 +14898,7 @@ public sealed class Dat151SpeechContext : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.StringTag(sb, indent, "ContextName", RelXml.HashString(ContextName));
         RelXml.ValueTag(sb, indent, "RepeatTime", RepeatTime.ToString());
         RelXml.ValueTag(sb, indent, "RepeatTimeOnSameVoice", RepeatTimeOnSameVoice.ToString());
@@ -15024,7 +15030,7 @@ public sealed class Dat151SpeechContextVirtual : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.StringTag(sb, indent, "ContextNameHash", RelXml.HashString(ContextNameHash));
         RelXml.ValueTag(sb, indent, "RepeatTime", RepeatTime.ToString());
         RelXml.ValueTag(sb, indent, "RepeatTimeOnSameVoice", RepeatTimeOnSameVoice.ToString());
@@ -15552,7 +15558,7 @@ public sealed class Dat151RadioTrackCategoryDataItem : IMetaXmlItem
     }
     public override string ToString()
     {
-        return Track.ToString() + ": " + PreDelay.ToString();
+        return $"{Track}: {PreDelay}";
     }
 }
 
@@ -15739,7 +15745,7 @@ public sealed class Dat151PedRaceToPedVoiceGroup : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.StringTag(sb, indent, "Universal", RelXml.HashString(Universal));
         RelXml.StringTag(sb, indent, "White", RelXml.HashString(White));
         RelXml.StringTag(sb, indent, "Black", RelXml.HashString(Black));
@@ -15801,7 +15807,7 @@ public sealed class Dat151FriendGroup : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
     }
     public override void ReadXml(XmlNode node)
     {
@@ -15844,7 +15850,7 @@ public sealed class Dat151ScriptedScannerLine : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.WriteItemArray(sb, Phrase, indent, "Phrase");
     }
     public override void ReadXml(XmlNode node)
@@ -15902,7 +15908,7 @@ public sealed class Dat151ScriptedScannerLineItem : IMetaXmlItem
     }
     public override string ToString()
     {
-        return SoundRef.ToString() + ": " + Slot.ToString() + ", " + PostDelay.ToString();
+        return $"{SoundRef}: {Slot}, {PostDelay}";
     }
 }
 [TC(typeof(EXP))]
@@ -16011,7 +16017,7 @@ public sealed class Dat151ScannerSpecificLocation : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.SelfClosingTag(sb, indent, "Position " + FloatUtil.GetVector3XmlString(Position));
+        RelXml.SelfClosingTag(sb, indent, $"Position {FloatUtil.GetVector3XmlString(Position)}");
         RelXml.ValueTag(sb, indent, "Radius", FloatUtil.ToString(Radius));
         RelXml.ValueTag(sb, indent, "ProbOfPlaying", FloatUtil.ToString(ProbOfPlaying));
         RelXml.WriteHashItemArray(sb, Sound, indent, "Sound");
@@ -16111,7 +16117,7 @@ public sealed class Dat151AmbientSlotMapItem : IMetaXmlItem
     }
     public override string ToString()
     {
-        return WaveSlot.ToString() + ", " + BankName.ToString() + ", " + Priority.ToString();
+        return $"{WaveSlot}, {BankName}, {Priority}";
     }
 }
 
@@ -16225,7 +16231,7 @@ public struct Dat151AmbientBankMapItem : IMetaXmlItem
     }
     public override string ToString()
     {
-        return AudioBank.ToString() + ": " + BankName.ToString();
+        return $"{AudioBank}: {BankName}";
     }
 }
 
@@ -16281,7 +16287,7 @@ public sealed class Dat151EnvironmentRule : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "ReverbSmall", FloatUtil.ToString(ReverbSmall));
         RelXml.ValueTag(sb, indent, "ReverbMedium", FloatUtil.ToString(ReverbMedium));
         RelXml.ValueTag(sb, indent, "ReverbLarge", FloatUtil.ToString(ReverbLarge));
@@ -16405,7 +16411,7 @@ public sealed class Dat151DoorTuningParams : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "OpenThresh", FloatUtil.ToString(OpenThresh));
         RelXml.ValueTag(sb, indent, "HeadingThresh", FloatUtil.ToString(HeadingThresh));
         RelXml.ValueTag(sb, indent, "ClosedThresh", FloatUtil.ToString(ClosedThresh));
@@ -16787,7 +16793,7 @@ public sealed class Dat151DirectionalAmbience : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.StringTag(sb, indent, "SoundNorth", RelXml.HashString(SoundNorth));
         RelXml.StringTag(sb, indent, "SoundEast", RelXml.HashString(SoundEast));
         RelXml.StringTag(sb, indent, "SoundSouth", RelXml.HashString(SoundSouth));
@@ -16977,7 +16983,7 @@ public sealed class Dat151AnimalVocalAnimTriggerItem : IMetaXmlItem
         }
         public override string ToString()
         {
-            return Context.ToString() + ": " + FloatUtil.ToString(Weight);
+            return $"{Context}: {FloatUtil.ToString(Weight)}";
         }
     }
     public Dat151AnimalVocalAnimTriggerItem()
@@ -17048,7 +17054,7 @@ public sealed class Dat151AnimalVocalAnimTriggerItem : IMetaXmlItem
     }
     public override string ToString()
     {
-        return Animal.ToString() + ": " + AngryContextsCount.ToString() + ", " + PlayfulContextsCount.ToString();
+        return $"{Animal}: {AngryContextsCount}, {PlayfulContextsCount}";
     }
 }
 
@@ -17611,7 +17617,7 @@ public sealed class Dat151MicrophoneSettings : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "MicType", MicType.ToString());
         RelXml.WriteItemArray(sb, Microphones, indent, "Microphones");
     }
@@ -17775,7 +17781,7 @@ public sealed class Dat151CarRecordingAudioSettingsItem : IMetaXmlItem
     }
     public override string ToString()
     {
-        return Time.ToString() + ", " + Sound.ToString() + ", " + OneShotScene.ToString();
+        return $"{Time}, {Sound}, {OneShotScene}";
     }
 }
 
@@ -17814,7 +17820,7 @@ public sealed class Dat151CarRecordingAudioSettingsItem2 : IMetaXmlItem
     }
     public override string ToString()
     {
-        return Scene.ToString() + ", " + StartTime.ToString() + ", " + EndTime.ToString();
+        return $"{Scene}, {StartTime}, {EndTime}";
     }
 }
 
@@ -17961,7 +17967,7 @@ public sealed class Dat151ClothAudioSettings : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.StringTag(sb, indent, "ImpactSound", RelXml.HashString(ImpactSound));
         RelXml.StringTag(sb, indent, "WalkSound", RelXml.HashString(WalkSound));
         RelXml.StringTag(sb, indent, "RunSound", RelXml.HashString(RunSound));
@@ -18377,7 +18383,7 @@ public sealed class Dat151ReflectionsSettings : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "MinDelay", FloatUtil.ToString(MinDelay));
         RelXml.ValueTag(sb, indent, "MaxDelay", FloatUtil.ToString(MaxDelay));
         RelXml.ValueTag(sb, indent, "DelayTimeScalar", FloatUtil.ToString(DelayTimeScalar));
@@ -18478,7 +18484,7 @@ public sealed class Dat151AlarmSettings : Dat151RelData
         RelXml.ValueTag(sb, indent, "StopDistance", StopDistance.ToString());
         RelXml.StringTag(sb, indent, "InteriorSettings", RelXml.HashString(InteriorSettings));
         RelXml.StringTag(sb, indent, "BankName", RelXml.HashString(BankName));
-        RelXml.SelfClosingTag(sb, indent, "Position " + FloatUtil.GetVector3XmlString(Position));
+        RelXml.SelfClosingTag(sb, indent, $"Position {FloatUtil.GetVector3XmlString(Position)}");
     }
     public override void ReadXml(XmlNode node)
     {
@@ -18598,7 +18604,7 @@ public sealed class Dat151PedScenarioAudioSettings : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "MaxInstances", MaxInstances.ToString());
         RelXml.StringTag(sb, indent, "Sound", RelXml.HashString(Sound));
         RelXml.ValueTag(sb, indent, "SharedOwnershipRadius", FloatUtil.ToString(SharedOwnershipRadius));
@@ -18656,7 +18662,7 @@ public struct Dat151PedScenarioAudioSettingsItem : IMetaXmlItem
     }
     public override string ToString()
     {
-        return Prop.ToString() + ": " + Sound.ToString();
+        return $"{Prop}: {Sound}";
     }
 }
 
@@ -18925,7 +18931,7 @@ public sealed class Dat151PedWallaSpeechSettingsItem : IMetaXmlItem
 
     public override string ToString()
     {
-        return ContextName + ", " + Variations.ToString();
+        return $"{ContextName}, {Variations}";
     }
 
     public Dat151PedWallaSpeechSettingsItem()
@@ -19398,7 +19404,7 @@ public sealed class Dat151PedWallaSpeechSettingsListItem : IMetaXmlItem
     }
     public override string ToString()
     {
-        return PedWallaSettings.ToString() + ": " + Weight.ToString() + ", " + PedDensityThreshold.ToString() + ", " + IsMale.ToString() + ", " + IsGang.ToString();
+        return $"{PedWallaSettings}: {Weight}, {PedDensityThreshold}, {IsMale}, {IsGang}";
     }
 }
 
@@ -19775,7 +19781,7 @@ public sealed class Dat151RandomisedRadioEmitterSettings : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "VehicleEmitterBias", FloatUtil.ToString(VehicleEmitterBias));
         RelXml.StringTag(sb, indent, "StaticEmitter", RelXml.HashString(StaticEmitter));
         RelXml.ValueTag(sb, indent, "StaticEmitterMinTime", FloatUtil.ToString(StaticEmitterMinTime));
@@ -20174,7 +20180,7 @@ public struct Dat151ModelAudioCollisionSettingsOverrideListItem : IMetaXmlItem
     }
     public override string ToString()
     {
-        return Prop.ToString() + ": " + ModelAudioCollisionSettings.ToString();
+        return $"{Prop}: {ModelAudioCollisionSettings}";
     }
 }
 
@@ -20214,7 +20220,7 @@ public sealed class Dat151GameObjectHashList : Dat151RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.WriteHashItemArray(sb, GameObjectHashes, indent, "GameObjectHashes");
     }
     public override void ReadXml(XmlNode node)
@@ -20301,7 +20307,7 @@ public class Dat4ConfigData : RelData
 
     public override string ToString()
     {
-        return GetBaseString() + ": " + Type.ToString();
+        return $"{GetBaseString()}: {Type}";
     }
 }
 
@@ -20465,7 +20471,7 @@ public sealed class Dat4ConfigVector3 : Dat4ConfigData
     public override void WriteXml(StringBuilder sb, int indent)
     {
         base.WriteXml(sb, indent);
-        RelXml.SelfClosingTag(sb, indent, "Value " + FloatUtil.GetVector3XmlString(Value));
+        RelXml.SelfClosingTag(sb, indent, $"Value {FloatUtil.GetVector3XmlString(Value)}");
     }
     public override void ReadXml(XmlNode node)
     {
@@ -20507,7 +20513,7 @@ public sealed class Dat4ConfigVariableList : Dat4ConfigData
         }
         public override string ToString()
         {
-            return Name + ": " + Value.ToString();
+            return $"{Name}: {Value}";
         }
     }
 
@@ -20704,7 +20710,7 @@ public sealed class Dat4ConfigERSettings : Dat4ConfigData
         }
         public override string ToString()
         {
-            return FloatUtil.ToString(UnkFloat) + ", " + UnkInt.ToString();
+            return $"{FloatUtil.ToString(UnkFloat)}, {UnkInt}";
         }
     }
 
@@ -20815,13 +20821,13 @@ public sealed class Dat4ConfigERSettings : Dat4ConfigData
     {
         base.WriteXml(sb, indent);
         RelXml.ValueTag(sb, indent, "RoomSize", FloatUtil.ToString(RoomSize));
-        RelXml.SelfClosingTag(sb, indent, "RoomDimensions " + FloatUtil.GetVector3XmlString(RoomDimensions));
-        RelXml.SelfClosingTag(sb, indent, "ListenerPos " + FloatUtil.GetVector3XmlString(ListenerPos));
+        RelXml.SelfClosingTag(sb, indent, $"RoomDimensions {FloatUtil.GetVector3XmlString(RoomDimensions)}");
+        RelXml.SelfClosingTag(sb, indent, $"ListenerPos {FloatUtil.GetVector3XmlString(ListenerPos)}");
         RelXml.WriteItemArray(sb, AllPasses, indent, "AllPasses");
         RelXml.WriteRawArray(sb, NodeGainMatrix, indent, "NodeGainMatrix", "", RelXml.FormatVector4, 1);
-        RelXml.SelfClosingTag(sb, indent, "Gain_1stOrder " + FloatUtil.GetVector4XmlString(Gain_1stOrder));
-        RelXml.SelfClosingTag(sb, indent, "Gain_2ndOrder " + FloatUtil.GetVector4XmlString(Gain_2ndOrder));
-        RelXml.SelfClosingTag(sb, indent, "Gain_3rdOrder " + FloatUtil.GetVector4XmlString(Gain_3rdOrder));
+        RelXml.SelfClosingTag(sb, indent, $"Gain_1stOrder {FloatUtil.GetVector4XmlString(Gain_1stOrder)}");
+        RelXml.SelfClosingTag(sb, indent, $"Gain_2ndOrder {FloatUtil.GetVector4XmlString(Gain_2ndOrder)}");
+        RelXml.SelfClosingTag(sb, indent, $"Gain_3rdOrder {FloatUtil.GetVector4XmlString(Gain_3rdOrder)}");
         RelXml.WriteRawArray(sb, NodeLPF_1stOrder, indent, "NodeLPF_1stOrder", "", RelXml.FormatVector4, 1);
         RelXml.WriteRawArray(sb, NodeLPF_2ndOrder, indent, "NodeLPF_2ndOrder", "", RelXml.FormatVector4, 1);
         RelXml.WriteRawArray(sb, NodeLPF_3rdOrder, indent, "NodeLPF_3rdOrder", "", RelXml.FormatVector4, 1);
@@ -20965,9 +20971,9 @@ public sealed class Dat4SpeechData : RelData
         switch (Type)
         {
             case Dat4SpeechType.Hash:
-                return GetBaseString() + ": " + Type.ToString() + ": " + Hash.ToString();
+                return $"{GetBaseString()}: {Type}: {Hash}";
             case Dat4SpeechType.Container:
-                return GetBaseString() + ": " + Type.ToString() + ": " + ContainerHash.ToString();
+                return $"{GetBaseString()}: {Type}: {ContainerHash}";
         }
         return GetBaseString();
     }
@@ -21021,7 +21027,7 @@ public class Dat10RelData : RelData
 
     public override string ToString()
     {
-        return GetBaseString() + ": " + Type.ToString();
+        return $"{GetBaseString()}: {Type}";
     }
 }
 
@@ -21060,7 +21066,7 @@ public sealed class Dat10SynthPresetVariable : IMetaXmlItem
     }
     public override string ToString()
     {
-        return Name.ToString() + ": " + Value1.ToString() + ", " + Value2.ToString();
+        return $"{Name}: {Value1}, {Value2}";
     }
 }
 
@@ -21096,7 +21102,7 @@ public sealed class Dat10SynthPreset : Dat10RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.WriteItemArray(sb, Variables, indent, "Variables");
     }
     public override void ReadXml(XmlNode node)
@@ -21137,7 +21143,7 @@ public sealed class Dat10SynthVariable : IMetaXmlItem
     }
     public override string ToString()
     {
-        return Name.ToString() + ": " + Value.ToString();
+        return $"{Name}: {Value}";
     }
 }
 
@@ -21219,7 +21225,7 @@ public sealed class Dat10Synth : Dat10RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.WriteItemArray(sb, Variables, indent, "Variables");
 
         var disasm = Disassemble(Bytecode, Constants, Variables, false);
@@ -21386,7 +21392,7 @@ public sealed class Dat10Synth : Dat10RelData
     public sealed class DisassembleResult
     {
         public string Disassembly { get; set; }
-        public List<Instruction> Instructions { get; set; } = new List<Instruction>();
+        public List<Instruction> Instructions { get; set; } = new();
     }
 
     public static DisassembleResult Disassemble(byte[] bytecode, float[] constants, Dat10SynthVariable[] variables, bool includeBytecode)
@@ -21648,7 +21654,7 @@ public sealed class Dat10Synth : Dat10RelData
         public int RegistersCount { get; set; }
         public int StateBlocksCount { get; set; }
         public int VariablesCount { get; set; }
-        public List<float> Constants { get; set; } = new List<float>();
+        public List<float> Constants { get; set; } = new();
     }
 
     public static AssembleResult Assemble(string assembly, Dat10SynthVariable[] variables, Action<string, int> onError = null)
@@ -22606,7 +22612,7 @@ public sealed class Dat10Synth : Dat10RelData
             var stateBlock = Parameters.Cast<Parameter?>().SingleOrDefault(p => p.Value.IsStateBlock);
             var inputsStr = string.Join(", ", Parameters.Where(p => p.IsInput).Select(p => p.ToString(constants, variables)));
             var outputsStr = string.Join(", ", Parameters.Where(p => p.IsOutput).Select(p => p.ToString(constants, variables))) +
-                             (stateBlock.HasValue ? " " + stateBlock.Value.ToString(constants, variables) : "");
+                             (stateBlock.HasValue ? $" {stateBlock.Value.ToString(constants, variables)}" : "");
             return $"{Opcode,-34} {inputsStr,-16} => {outputsStr}";
         }
     }
@@ -22919,7 +22925,7 @@ public class Dat15RelData : RelData
 
     public override string ToString()
     {
-        return GetBaseString() + ": " + Type.ToString();
+        return $"{GetBaseString()}: {Type}";
     }
 }
 
@@ -22977,7 +22983,7 @@ public sealed class Dat15Patch : Dat15RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "FadeIn", FadeIn.ToString());
         RelXml.ValueTag(sb, indent, "FadeOut", FadeOut.ToString());
         RelXml.ValueTag(sb, indent, "PreDelay", FloatUtil.ToString(PreDelay));
@@ -23083,15 +23089,8 @@ public sealed class Dat15PatchItem : IMetaXmlItem
     }
     public override string ToString()
     {
-        return Category.ToString() + ": " +
-               Volume.ToString() + ", " +
-               VolumeInvert.ToString() + ", " +
-               LPFCutoff.ToString() + ", " +
-               HPFCutoff.ToString() + ", " +
-               Pitch.ToString() + ", " +
-               Frequency.ToString() + ", " +
-               PitchInvert.ToString() + ", " +
-               Rolloff.ToString();
+        return
+            $"{Category}: {Volume}, {VolumeInvert}, {LPFCutoff}, {HPFCutoff}, {Pitch}, {Frequency}, {PitchInvert}, {Rolloff}";
     }
 }
 
@@ -23127,7 +23126,7 @@ public sealed class Dat15SceneState : Dat15RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.WriteItemArray(sb, Items, indent, "Items");
     }
     public override void ReadXml(XmlNode node)
@@ -23185,7 +23184,7 @@ public sealed class Dat15Scene : Dat15RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.StringTag(sb, indent, "OnStopScene", RelXml.HashString(OnStopScene));
         RelXml.WriteItemArray(sb, PatchGroups, indent, "PatchGroups");
     }
@@ -23241,7 +23240,7 @@ public sealed class Dat15SceneItem : IMetaXmlItem
     }
     public override string ToString()
     {
-        return Patch.ToString() + ": " + Group.ToString();
+        return $"{Patch}: {Group}";
     }
 }
 
@@ -23273,7 +23272,7 @@ public sealed class Dat15Group : Dat15RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "ReferenceCount", ReferenceCount.ToString());
         RelXml.ValueTag(sb, indent, "FadeTime", FloatUtil.ToString(FadeTime));
         RelXml.StringTag(sb, indent, "Map", RelXml.HashString(Map));
@@ -23323,7 +23322,7 @@ public sealed class Dat15GroupList : Dat15RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.WriteHashItemArray(sb, Groups, indent, "Groups");
     }
     public override void ReadXml(XmlNode node)
@@ -23372,7 +23371,7 @@ public sealed class Dat15DynamicMixModuleSettings : Dat15RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "FadeIn", FadeIn.ToString());
         RelXml.ValueTag(sb, indent, "FadeOut", FadeOut.ToString());
         RelXml.StringTag(sb, indent, "ApplyVariable", RelXml.HashString(ApplyVariable));
@@ -23428,7 +23427,7 @@ public sealed class Dat15SceneVariableModuleSettings : Dat15RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.StringTag(sb, indent, "SceneVariable", RelXml.HashString(SceneVariable));
         RelXml.StringTag(sb, indent, "InputOutputCurve", RelXml.HashString(InputOutputCurve));
         RelXml.ValueTag(sb, indent, "Input", Input.ToString());
@@ -23478,7 +23477,7 @@ public sealed class Dat15SceneTransitionModuleSettings : Dat15RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "Input", Input.ToString());
         RelXml.ValueTag(sb, indent, "Threshold", FloatUtil.ToString(Threshold));
         RelXml.StringTag(sb, indent, "Transition", RelXml.HashString(Transition));
@@ -23517,7 +23516,7 @@ public sealed class Dat15VehicleCollisionModuleSettings : Dat15RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "Input", Input.ToString());
         RelXml.StringTag(sb, indent, "Transition", RelXml.HashString(Transition));
     }
@@ -23565,7 +23564,7 @@ public sealed class Dat15GroupMap : Dat15RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.WriteItemArray(sb, Items, indent, "Items");
     }
     public override void ReadXml(XmlNode node)
@@ -23617,7 +23616,7 @@ public struct Dat151GroupMapItem : IMetaXmlItem
     }
     public override string ToString()
     {
-        return Category.ToString() + ": " + MapToCategory.ToString();
+        return $"{Category}: {MapToCategory}";
     }
 }
 
@@ -23683,7 +23682,7 @@ public class Dat16RelData : RelData
 
     public override string ToString()
     {
-        return GetBaseString() + ": " + Type.ToString();
+        return $"{GetBaseString()}: {Type}";
     }
 }
 
@@ -23715,7 +23714,7 @@ public sealed class Dat16ConstantCurve : Dat16RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "MinInput", FloatUtil.ToString(MinInput));
         RelXml.ValueTag(sb, indent, "MaxInput", FloatUtil.ToString(MaxInput));
         RelXml.ValueTag(sb, indent, "Value", FloatUtil.ToString(Value));
@@ -23766,7 +23765,7 @@ public sealed class Dat16LinearCurve : Dat16RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "MinInput", FloatUtil.ToString(MinInput));
         RelXml.ValueTag(sb, indent, "MaxInput", FloatUtil.ToString(MaxInput));
         RelXml.ValueTag(sb, indent, "LeftHandPairX", FloatUtil.ToString(LeftHandPairX));
@@ -23823,7 +23822,7 @@ public sealed class Dat16LinearDbCurve : Dat16RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "MinInput", FloatUtil.ToString(MinInput));
         RelXml.ValueTag(sb, indent, "MaxInput", FloatUtil.ToString(MaxInput));
         RelXml.ValueTag(sb, indent, "LeftHandPairX", FloatUtil.ToString(LeftHandPairX));
@@ -23882,7 +23881,7 @@ public sealed class Dat16PiecewiseLinearCurve : Dat16RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "MinInput", FloatUtil.ToString(MinInput));
         RelXml.ValueTag(sb, indent, "MaxInput", FloatUtil.ToString(MaxInput));
         RelXml.WriteRawArray(sb, Points, indent, "Points", "", RelXml.FormatVector2, 1);
@@ -23925,7 +23924,7 @@ public sealed class Dat16EqualPowerCurve : Dat16RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "MinInput", FloatUtil.ToString(MinInput));
         RelXml.ValueTag(sb, indent, "MaxInput", FloatUtil.ToString(MaxInput));
         RelXml.ValueTag(sb, indent, "Flip", Flip.ToString());
@@ -23977,7 +23976,7 @@ public sealed class Dat16ValueTableCurve : Dat16RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "MinInput", FloatUtil.ToString(MinInput));
         RelXml.ValueTag(sb, indent, "MaxInput", FloatUtil.ToString(MaxInput));
         RelXml.WriteRawArray(sb, Values, indent, "Values", "", FloatUtil.ToString, 1);
@@ -24023,7 +24022,7 @@ public sealed class Dat16ExponentialCurve : Dat16RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "MinInput", FloatUtil.ToString(MinInput));
         RelXml.ValueTag(sb, indent, "MaxInput", FloatUtil.ToString(MaxInput));
         RelXml.ValueTag(sb, indent, "Flip", Flip.ToString());
@@ -24067,7 +24066,7 @@ public sealed class Dat16DecayingExponentialCurve : Dat16RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "MinInput", FloatUtil.ToString(MinInput));
         RelXml.ValueTag(sb, indent, "MaxInput", FloatUtil.ToString(MaxInput));
         RelXml.ValueTag(sb, indent, "HorizontalScaling", FloatUtil.ToString(HorizontalScaling));
@@ -24109,7 +24108,7 @@ public sealed class Dat16DecayingSquaredExponentialCurve : Dat16RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "MinInput", FloatUtil.ToString(MinInput));
         RelXml.ValueTag(sb, indent, "MaxInput", FloatUtil.ToString(MaxInput));
         RelXml.ValueTag(sb, indent, "HorizontalScaling", FloatUtil.ToString(HorizontalScaling));
@@ -24163,7 +24162,7 @@ public sealed class Dat16SineCurve : Dat16RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "MinInput", FloatUtil.ToString(MinInput));
         RelXml.ValueTag(sb, indent, "MaxInput", FloatUtil.ToString(MaxInput));
         RelXml.ValueTag(sb, indent, "StartPhase", FloatUtil.ToString(StartPhase));
@@ -24213,7 +24212,7 @@ public sealed class Dat16OneOverXSquaredCurve : Dat16RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "MinInput", FloatUtil.ToString(MinInput));
         RelXml.ValueTag(sb, indent, "MaxInput", FloatUtil.ToString(MaxInput));
         RelXml.ValueTag(sb, indent, "HorizontalScaling", FloatUtil.ToString(HorizontalScaling));
@@ -24252,7 +24251,7 @@ public sealed class Dat16DefaultDistanceAttenuationCurve : Dat16RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "MinInput", FloatUtil.ToString(MinInput));
         RelXml.ValueTag(sb, indent, "MaxInput", FloatUtil.ToString(MaxInput));
     }
@@ -24302,7 +24301,7 @@ public sealed class Dat16DistanceAttenuationValueTableCurve : Dat16RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "MinInput", FloatUtil.ToString(MinInput));
         RelXml.ValueTag(sb, indent, "MaxInput", FloatUtil.ToString(MaxInput));
         RelXml.WriteRawArray(sb, Values, indent, "Values", "", FloatUtil.ToString, 1);
@@ -24363,7 +24362,7 @@ public class Dat22RelData : RelData
 
     public override string ToString()
     {
-        return GetBaseString() + ": " + Type.ToString();
+        return $"{GetBaseString()}: {Type}";
     }
 }
 
@@ -24454,7 +24453,7 @@ public sealed class Dat22Category : Dat22RelData
     }
     public override void WriteXml(StringBuilder sb, int indent)
     {
-        RelXml.ValueTag(sb, indent, "Flags", "0x" + Flags.Hex);
+        RelXml.ValueTag(sb, indent, "Flags", $"0x{Flags.Hex}");
         RelXml.ValueTag(sb, indent, "ParentOverrides", ParentOverrides.ToString());
         RelXml.ValueTag(sb, indent, "Volume", Volume.ToString());
         RelXml.ValueTag(sb, indent, "Pitch", Pitch.ToString());
@@ -24537,7 +24536,7 @@ public sealed class RelXml : MetaXmlBase
             int indent = 0;
             int cindent = 1;
             var iindent = 2;
-            var name = "Dat" + ((uint)rel.RelType).ToString();
+            var name = $"Dat{((uint)rel.RelType)}";
 
             OpenTag(sb, indent, name);
 
@@ -24616,43 +24615,43 @@ public sealed class RelXml : MetaXmlBase
         var dat151item = item as Dat151RelData;
         if (dat151item != null)
         {
-            ntoffset = " ntOffset=\"" + dat151item.NameTableOffset.ToString() + "\"";
+            ntoffset = $" ntOffset=\"{dat151item.NameTableOffset}\"";
         }
         var dat4config = item as Dat4ConfigData;
         if (dat4config != null)
         {
-            ntoffset = " ntOffset=\"" + dat4config.NameTableOffset.ToString() + "\"";
+            ntoffset = $" ntOffset=\"{dat4config.NameTableOffset}\"";
         }
         var dat4Speech = item as Dat4SpeechData;
         if (dat4Speech != null)
         {
             if (dat4Speech.Type == Dat4SpeechType.Container)
             {
-                ntoffset = " ntOffset=\"" + dat4Speech.NameTableOffset.ToString() + "\"";
+                ntoffset = $" ntOffset=\"{dat4Speech.NameTableOffset}\"";
             }
         }
         var dat10item = item as Dat10RelData;
         if (dat10item != null)
         {
-            ntoffset = " ntOffset=\"" + dat10item.NameTableOffset.ToString() + "\"";
+            ntoffset = $" ntOffset=\"{dat10item.NameTableOffset}\"";
         }
         var dat15item = item as Dat15RelData;
         if (dat15item != null)
         {
-            ntoffset = " ntOffset=\"" + dat15item.NameTableOffset.ToString() + "\"";
+            ntoffset = $" ntOffset=\"{dat15item.NameTableOffset}\"";
         }
         var dat16item = item as Dat16RelData;
         if (dat16item != null)
         {
-            ntoffset = " ntOffset=\"" + dat16item.NameTableOffset.ToString() + "\"";
+            ntoffset = $" ntOffset=\"{dat16item.NameTableOffset}\"";
         }
         var dat22item = item as Dat22RelData;
         if (dat22item != null)
         {
-            ntoffset = " ntOffset=\"" + dat22item.NameTableOffset.ToString() + "\"";
+            ntoffset = $" ntOffset=\"{dat22item.NameTableOffset}\"";
         }
 
-        OpenTag(sb, iindent, "Item type=\"" + typeid + "\"" + ntoffset);
+        OpenTag(sb, iindent, $"Item type=\"{typeid}\"{ntoffset}");
 
         StringTag(sb, icindent, "Name", item.Name ?? RelXml.HashString(item.NameHash));
 

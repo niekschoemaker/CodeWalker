@@ -42,11 +42,11 @@ public class Gen9Converter
         }
         if (inputFolder.EndsWith("\\") == false)
         {
-            inputFolder = inputFolder + "\\";
+            inputFolder = $"{inputFolder}\\";
         }
         if (outputFolder.EndsWith("\\") == false)
         {
-            outputFolder = outputFolder + "\\";
+            outputFolder = $"{outputFolder}\\";
         }
         if (inputFolder.Equals(outputFolder, StringComparison.InvariantCultureIgnoreCase))
         {
@@ -102,7 +102,7 @@ public class Gen9Converter
         var singleFileProgress = 1.0f / allpaths.Length;
         var curFile = 0;
 
-        Task.Run(new Action(() =>
+        Task.Run(() =>
         {
             StartStop(true);
             Log($"Conversion process started at {DateTime.Now}");
@@ -261,7 +261,7 @@ public class Gen9Converter
 
             Log($"Conversion process completed at {DateTime.Now}");
             StartStop(false);
-        }));
+        });
 
     }
 

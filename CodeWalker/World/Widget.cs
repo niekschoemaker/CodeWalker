@@ -64,10 +64,10 @@ namespace CodeWalker.World
 
     public class TransformWidget : Widget
     {
-        public DefaultWidget DefaultWidget { get; set; } = new DefaultWidget();
-        public PositionWidget PositionWidget { get; set; } = new PositionWidget();
-        public RotationWidget RotationWidget { get; set; } = new RotationWidget();
-        public ScaleWidget ScaleWidget { get; set; } = new ScaleWidget();
+        public DefaultWidget DefaultWidget { get; set; } = new();
+        public PositionWidget PositionWidget { get; set; } = new();
+        public RotationWidget RotationWidget { get; set; } = new();
+        public ScaleWidget ScaleWidget { get; set; } = new();
 
         public bool ObjectSpace
         {

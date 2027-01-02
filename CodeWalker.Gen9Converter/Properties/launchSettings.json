@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "CodeWalker.Gen9Converter": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "CODEWALKER_CHECK_CROSS_THREAD_CALLS": "1"
+      }
+    }
+  }
+}

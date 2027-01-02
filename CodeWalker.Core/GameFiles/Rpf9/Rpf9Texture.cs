@@ -12,12 +12,12 @@ namespace CodeWalker.GameFiles;
 public static class Rpf9Texture
 {
     const ulong P_CPU = 0x50000000, P_GPU = 0x60000000;
-    internal static readonly Dictionary<int, string> PAT = new Dictionary<int, string>
+    internal static readonly Dictionary<int, string> PAT = new()
     {
         { 1, "xxxxyyyyyxyx" }, { 2, "xxxyyyxyxyx" }, { 4, "xxyyyxyxyx" }, { 8, "xyyxxyxyx" }, { 16, "yyxxyxyx" },
     };
     // DXGI format -> (bytes per element, block size)
-    public static readonly Dictionary<int, int[]> FMT =new Dictionary<int, int[]>
+    public static readonly Dictionary<int, int[]> FMT =new()
     {
         { 2, new[] { 16, 1 } }, { 10, new[] { 8, 1 } }, { 11, new[] { 8, 1 } }, { 24, new[] { 4, 1 } }, { 26, new[] { 4, 1 } },
         { 28, new[] { 4, 1 } }, { 29, new[] { 4, 1 } }, { 34, new[] { 4, 1 } }, { 35, new[] { 4, 1 } }, { 41, new[] { 4, 1 } },
@@ -268,12 +268,13 @@ public static class Rpf9Texture
         foreach (var t in infos)
         {
             var lf = LegacyFormat(t.Format);
-            if (!FMT.TryGetValue(t.Format, out var fb) || lf == 0) { notes?.Add(t.Name + ": format " + t.Format + " not supported"); continue; }
-            if (t.Dim == 3) { notes?.Add(t.Name + ": 3D texture not supported"); continue; }
-            if (t.Gpu + t.Size > gpu.Length) { notes?.Add(t.Name + ": GPU data missing"); continue; }
+            if (!FMT.TryGetValue(t.Format, out var fb) || lf == 0) { notes?.Add(
+                $"{t.Name}: format {t.Format} not supported"); continue; }
+            if (t.Dim == 3) { notes?.Add($"{t.Name}: 3D texture not supported"); continue; }
+            if (t.Gpu + t.Size > gpu.Length) { notes?.Add($"{t.Name}: GPU data missing"); continue; }
             int bpe = fb[0], blk = fb[1];
             long one = ChainSize(t.Width, t.Height, t.Mips, bpe, blk);
-            if (one * Math.Max(t.Depth, 1) != t.Size) { notes?.Add(t.Name + ": size mismatch"); continue; }
+            if (one * Math.Max(t.Depth, 1) != t.Size) { notes?.Add($"{t.Name}: size mismatch"); continue; }
             var chain = DecodeChain(gpu, t.Gpu, t.Width, t.Height, t.Mips, bpe, blk);
             list.Add(MakeTexture(t.Name, t.Width, t.Height, t.Format, chain));
         }

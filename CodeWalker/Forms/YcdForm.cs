@@ -66,7 +66,7 @@ namespace CodeWalker.Forms
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show("Error saving file " + path + ":\n" + ex.ToString());
+                        MessageBox.Show($"Error saving file {path}:\n{ex}");
                     }
                 }
             }
@@ -74,7 +74,7 @@ namespace CodeWalker.Forms
 
         private void UpdateFormTitle()
         {
-            Text = fileName + " - Clip Dictionary Inspector - CodeWalker by dexyfex";
+            Text = $"{fileName} - Clip Dictionary Inspector - CodeWalker by dexyfex";
         }
 
         private void UpdateXmlTextBox(string xml)

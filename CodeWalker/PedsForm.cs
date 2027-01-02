@@ -35,13 +35,13 @@ namespace CodeWalker
         volatile bool pauserendering = false;
         //volatile bool initialised = false;
 
-        Stopwatch frametimer = new Stopwatch();
+        Stopwatch frametimer = new();
         Camera camera;
         Timecycle timecycle;
         Weather weather;
         Clouds clouds;
 
-        Entity camEntity = new Entity();
+        Entity camEntity = new();
 
 
         bool MouseLButtonDown = false;
@@ -55,7 +55,7 @@ namespace CodeWalker
         public GameFileCache GameFileCache { get; }
 
 
-        InputManager Input = new InputManager();
+        InputManager Input = new();
 
 
         bool initedOk = false;
@@ -75,7 +75,7 @@ namespace CodeWalker
         Lock gridSyncRoot = new ();
 
 
-        readonly Ped _selectedPed = new Ped();
+        readonly Ped _selectedPed = new();
 
 
         private readonly ComboBox[] _componentComboBoxes; //drawable per component
@@ -512,13 +512,13 @@ namespace CodeWalker
                 var tnc = (parentDrawableNode != null) ? parentDrawableNode.Nodes : ModelsTreeView.Nodes;
 
                 var model = models[mi];
-                string mprefix = prefix + " " + (mi + 1).ToString();
-                var mnode = tnc.Add(mprefix + " " + model.ToString());
+                string mprefix = $"{prefix} {(mi + 1)}";
+                var mnode = tnc.Add($"{mprefix} {model}");
                 mnode.Tag = model;
                 mnode.Checked = check;
 
                 var ttnc = (parentTextureNode != null) ? parentTextureNode.Nodes : TexturesTreeView.Nodes;
-                var tmnode = ttnc.Add(mprefix + " " + model.ToString());
+                var tmnode = ttnc.Add($"{mprefix} {model}");
                 tmnode.Tag = model;
 
                 if (!check)
@@ -556,7 +556,7 @@ namespace CodeWalker
                                 {
                                     tstr = string.Format("{0} ({1}x{2}, embedded)", tex.Name, t.Width, t.Height);
                                 }
-                                var tnode = tgnode.Nodes.Add(hash.ToString().Trim() + ": " + tstr);
+                                var tnode = tgnode.Nodes.Add($"{hash.ToString().Trim()}: {tstr}");
                                 tnode.Tag = tex;
                             }
                         }
@@ -629,7 +629,7 @@ namespace CodeWalker
         {
             if (InvokeRequired)
             {
-                BeginInvoke(new Action(() => { UpdateGlobalPedsUI(); }));
+                BeginInvoke(() => { UpdateGlobalPedsUI(); });
             }
             else
             {

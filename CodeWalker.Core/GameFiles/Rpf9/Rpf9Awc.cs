@@ -25,7 +25,7 @@ public static class Rpf9Awc
     public class AwcStream
     {
         public uint Id;
-        public List<Chunk> Chunks = new List<Chunk>();
+        public List<Chunk> Chunks = new();
         public int Codec = -1, Channels, Rate, Headroom, Loop;
         public uint Samples;
         public Chunk Get(int t) { foreach (var c in Chunks) if (c.Type == t) return c; return null; }
@@ -34,7 +34,7 @@ public static class Rpf9Awc
     public class Container
     {
         public int Version, Flags, DataOffset, Extent;
-        public List<AwcStream> Streams = new List<AwcStream>();
+        public List<AwcStream> Streams = new();
     }
 
     /// <summary>One sound of a streamed bank: a channel of the 0x48 stream-format chunk.</summary>
@@ -42,7 +42,7 @@ public static class Rpf9Awc
     {
         public uint Id, Samples;
         public int Rate, Codec, PacketChannels;
-        public List<byte[]> Packets = new List<byte[]>();
+        public List<byte[]> Packets = new();
         public long Bytes;
     }
 
@@ -60,7 +60,8 @@ public static class Rpf9Awc
         var c = new Container { Version = U16(d, 4), Flags = U16(d, 6) };
         int ns = (int)U32(d, 8);
         c.DataOffset = (int)U32(d, 12);
-        if (c.Version != 1 || ns < 0 || ns > 100000) throw new InvalidDataException("version " + c.Version + ", " + ns + " streams");
+        if (c.Version != 1 || ns < 0 || ns > 100000) throw new InvalidDataException(
+            $"version {c.Version}, {ns} streams");
         int o = 16 + ((c.Flags & 1) != 0 ? 2 * ns : 0) + ((c.Flags & 0x20) != 0 ? 4 * (ns + 1) : 0) + ((c.Flags & 0x40) != 0 ? 4 : 0);
         if (o + 4 * ns > d.Length) throw new InvalidDataException("stream table past the end");
         var ids = new uint[ns];
@@ -366,8 +367,9 @@ public static class Rpf9Awc
             }
             catch (Exception ex) { sb.AppendFormat("streamed: stream {0}: {1}\r\n", Fmt(s.Id), ex.Message); }
         }
-        var codecs = c.Streams.Where(s => s.Codec >= 0).GroupBy(s => s.Codec).Select(g => CodecName(g.Key) + " x" + g.Count());
-        if (codecs.Any()) sb.AppendLine("codecs: " + string.Join(", ", codecs));
+        var codecs = c.Streams.Where(s => s.Codec >= 0).GroupBy(s => s.Codec).Select(g =>
+            $"{CodecName(g.Key)} x{g.Count()}");
+        if (codecs.Any()) sb.AppendLine($"codecs: {string.Join(", ", codecs)}");
         sb.AppendLine();
         sb.AppendLine("stream id          codec   rate  ch     samples   seconds  chunks");
         foreach (var s in c.Streams)
@@ -380,7 +382,7 @@ public static class Rpf9Awc
             }
             else if (codec == OPUS && chn > 0) frames = s.Samples / chn;
             string secs = frames > 0 && rate > 0 ? ((double)frames / rate).ToString("0.00") : "";
-            var chunks = string.Join(" ", s.Chunks.Select(x => ChunkName(x.Type) + ":" + x.Size));
+            var chunks = string.Join(" ", s.Chunks.Select(x => $"{ChunkName(x.Type)}:{x.Size}"));
             string id = Fmt(s.Id);
             sb.AppendFormat("{0,-18} {1,-6} {2,6} {3,3} {4,11} {5,9}  {6}\r\n", id, codec >= 0 ? CodecName(codec).Split(' ')[0] : "-",
                 rate > 0 ? rate.ToString() : "", chn > 0 ? chn.ToString() : "", frames > 0 ? frames.ToString() : "", secs, chunks);
@@ -419,7 +421,7 @@ public static class Rpf9Awc
             if (master.Contains(s.Id))
             {
                 foreach (var x in s.Chunks)
-                    if (x.Type != 0x48 && x.Type != 0x55 && x.Type != 0xA3) WriteChunk(d, x, stem + "." + x.Type.ToString("x2") + ".bin");
+                    if (x.Type != 0x48 && x.Type != 0x55 && x.Type != 0xA3) WriteChunk(d, x, $"{stem}.{x.Type:x2}.bin");
                 continue;
             }
             var dt = s.Get(0x55);
@@ -429,7 +431,7 @@ public static class Rpf9Awc
                 if (s.Get(0x76) == null && streamed.TryGetValue(s.Id, out sc))
                 {
                     codec = sc.Codec; rate = sc.Rate; chn = sc.PacketChannels; frames = sc.Samples / chn;
-                    File.WriteAllBytes(stem + ".opus", OggOpus(sc.Packets, chn, rate > 0 ? rate : 48000, frames, s.Id));
+                    File.WriteAllBytes($"{stem}.opus", OggOpus(sc.Packets, chn, rate > 0 ? rate : 48000, frames, s.Id));
                     ok = ".opus";
                 }
                 else if (codec == OPUS && dt != null)
@@ -438,23 +440,23 @@ public static class Rpf9Awc
                     uint[] seek = null;
                     var sk = s.Get(0xA3);
                     if (sk != null) { seek = new uint[sk.Size / 4]; for (int i = 0; i < seek.Length; i++) seek[i] = U32(d, sk.Offset + 4 * i); }
-                    File.WriteAllBytes(stem + ".opus", OggOpus(OpusPackets(d, dt, seek, chn), Math.Max(1, chn), rate > 0 ? rate : 48000, frames, s.Id));
+                    File.WriteAllBytes($"{stem}.opus", OggOpus(OpusPackets(d, dt, seek, chn), Math.Max(1, chn), rate > 0 ? rate : 48000, frames, s.Id));
                     ok = ".opus";
                 }
                 else if (codec == XMA2 && dt != null && s.Samples > 0 && rate > 0)
                 {
-                    File.WriteAllBytes(stem + ".xma", Xma(d, dt.Offset, dt.Size, Math.Max(1, chn), rate, s.Samples));
+                    File.WriteAllBytes($"{stem}.xma", Xma(d, dt.Offset, dt.Size, Math.Max(1, chn), rate, s.Samples));
                     ok = ".xma";
                 }
                 else if (codec == PCM16 && dt != null && rate > 0)
                 {
                     int n = s.Samples > 0 ? (int)Math.Min(dt.Size, 2L * Math.Max(1, chn) * s.Samples) : dt.Size;
-                    File.WriteAllBytes(stem + ".wav", Wav(d, dt.Offset, n, Math.Max(1, chn), rate));
+                    File.WriteAllBytes($"{stem}.wav", Wav(d, dt.Offset, n, Math.Max(1, chn), rate));
                     ok = ".wav";
                 }
                 else if (codec == F32 && dt != null)
                 {
-                    WriteChunk(d, dt, stem + ".f32");
+                    WriteChunk(d, dt, $"{stem}.f32");
                     ok = ".f32";
                 }
             }
@@ -463,7 +465,7 @@ public static class Rpf9Awc
             {
                 if (ok != null && (x.Type == 0x55 || x.Type == 0x76 || x.Type == 0xA3 || x.Type == 0x36)) continue;
                 bool midi = x.Type == 0x68 && x.Size >= 4 && d[x.Offset] == 'M' && d[x.Offset + 1] == 'T' && d[x.Offset + 2] == 'h' && d[x.Offset + 3] == 'd';
-                WriteChunk(d, x, stem + (midi ? ".mid" : "." + x.Type.ToString("x2") + ".bin"));
+                WriteChunk(d, x, stem + (midi ? ".mid" : $".{x.Type:x2}.bin"));
             }
             idx.AppendFormat("{0:x7}\t{1}\t{2}\t{3}\t{4}\t{5}\t{6}\t{7}\r\n", s.Id, IdName(s.Id) ?? "", codec >= 0 ? CodecName(codec) : "", rate > 0 ? rate.ToString() : "",
                 chn > 0 ? chn.ToString() : "", frames > 0 ? frames.ToString() : "", frames > 0 && rate > 0 ? ((double)frames / rate).ToString("0.00") : "",
@@ -556,7 +558,8 @@ public static class Rpf9Awc
             }
             yield break;
         }
-        if (s.Codec != OPUS) throw new NotSupportedException(CodecName(s.Codec) + " can't be played here (use Export XML)");
+        if (s.Codec != OPUS) throw new NotSupportedException(
+            $"{CodecName(s.Codec)} can't be played here (use Export XML)");
         var packets = s.Packets;
         if (packets == null)
         {

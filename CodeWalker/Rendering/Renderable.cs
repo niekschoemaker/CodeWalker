@@ -925,8 +925,8 @@ namespace CodeWalker.Rendering
         public float RippleBumpiness { get; set; } = 1.0f;
         public Vector4 WindGlobalParams { get; set; } = Vector4.Zero;
         public Vector4 WindOverrideParams { get; set; } = Vector4.One;
-        public Vector4 globalAnimUV0 { get; set; } = new Vector4(1.0f, 0.0f, 0.0f, 0.0f);
-        public Vector4 globalAnimUV1 { get; set; } = new Vector4(0.0f, 1.0f, 0.0f, 0.0f);
+        public Vector4 globalAnimUV0 { get; set; } = new(1.0f, 0.0f, 0.0f, 0.0f);
+        public Vector4 globalAnimUV1 { get; set; } = new(0.0f, 1.0f, 0.0f, 0.0f);
         public Vector4 DirtDecalMask { get; set; } = Vector4.Zero;
         public bool SpecOnly { get; set; } = false;
         public float WaveOffset { get; set; } = 0; //for terrainfoam

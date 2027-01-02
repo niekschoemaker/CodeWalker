@@ -38,7 +38,7 @@ public sealed class YnvBuilder
 
 
 
-    public List<YnvPoly> PolyList = new List<YnvPoly>();
+    public List<YnvPoly> PolyList = new();
     public string VehicleName = string.Empty;
     private SpaceNavGrid NavGrid = null;
     private List<YnvFile> YnvFiles = null;
@@ -391,7 +391,7 @@ public sealed class YnvBuilder
     private YnvFile CreateYnv(SpaceNavGridCell cell)
     {
         var ynv = new YnvFile();
-        ynv.Name = "navmesh[" + cell.FileX.ToString() + "][" + cell.FileY.ToString() + "]";
+        ynv.Name = $"navmesh[{cell.FileX}][{cell.FileY}]";
         ynv.Nav = new NavMesh();
         ynv.Nav.SetDefaults(false);
         ynv.Nav.AABBSize = new Vector3(NavGrid.CellSize, NavGrid.CellSize, 0.0f);
@@ -402,7 +402,7 @@ public sealed class YnvBuilder
         ynv.Polys = new List<YnvPoly>();
         ynv.HasChanged = true;//mark it for the project window
         ynv.RpfFileEntry = new RpfResourceFileEntry();
-        ynv.RpfFileEntry.Name = ynv.Name + ".ynv";
+        ynv.RpfFileEntry.Name = $"{ynv.Name}.ynv";
         ynv.RpfFileEntry.Path = string.Empty;
         YnvFiles.Add(ynv);
         return ynv;
@@ -473,7 +473,7 @@ public sealed class YnvBuilder
         ynv.Polys = new List<YnvPoly>();
         ynv.HasChanged = true;//mark it for the project window
         ynv.RpfFileEntry = new RpfResourceFileEntry();
-        ynv.RpfFileEntry.Name = ynv.Name + ".ynv";
+        ynv.RpfFileEntry.Name = $"{ynv.Name}.ynv";
         ynv.RpfFileEntry.Path = string.Empty;
         YnvFiles.Add(ynv);
 

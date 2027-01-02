@@ -56,10 +56,10 @@ namespace CodeWalker.Forms
                                 if (cdrwbl.Owner is FragDrawable) continue; //it's a copied drawable... eg a wheel
 
                                 var dname = child.GroupName;
-                                AddDrawableModelsTreeNodes(cdrwbl.DrawableModels?.High, dname + " - High Detail");
-                                AddDrawableModelsTreeNodes(cdrwbl.DrawableModels?.Med, dname + " - Medium Detail");
-                                AddDrawableModelsTreeNodes(cdrwbl.DrawableModels?.Low, dname + " - Low Detail");
-                                AddDrawableModelsTreeNodes(cdrwbl.DrawableModels?.VLow, dname + " - Very Low Detail");
+                                AddDrawableModelsTreeNodes(cdrwbl.DrawableModels?.High, $"{dname} - High Detail");
+                                AddDrawableModelsTreeNodes(cdrwbl.DrawableModels?.Med, $"{dname} - Medium Detail");
+                                AddDrawableModelsTreeNodes(cdrwbl.DrawableModels?.Low, $"{dname} - Low Detail");
+                                AddDrawableModelsTreeNodes(cdrwbl.DrawableModels?.VLow, $"{dname} - Very Low Detail");
                             }
                         }
                     }
@@ -75,10 +75,10 @@ namespace CodeWalker.Forms
                             {
                                 var dname = ((fdnames != null) && (i < fdnames.Length)) ? fdnames[i]?.Value : arrd.Name;
                                 if (string.IsNullOrEmpty(dname)) dname = "(No name)";
-                                AddDrawableModelsTreeNodes(arrd.DrawableModels?.High, dname + " - High Detail");
-                                AddDrawableModelsTreeNodes(arrd.DrawableModels?.Med, dname + " - Medium Detail");
-                                AddDrawableModelsTreeNodes(arrd.DrawableModels?.Low, dname + " - Low Detail");
-                                AddDrawableModelsTreeNodes(arrd.DrawableModels?.VLow, dname + " - Very Low Detail");
+                                AddDrawableModelsTreeNodes(arrd.DrawableModels?.High, $"{dname} - High Detail");
+                                AddDrawableModelsTreeNodes(arrd.DrawableModels?.Med, $"{dname} - Medium Detail");
+                                AddDrawableModelsTreeNodes(arrd.DrawableModels?.Low, $"{dname} - Low Detail");
+                                AddDrawableModelsTreeNodes(arrd.DrawableModels?.VLow, $"{dname} - Very Low Detail");
                             }
                         }
                     }
@@ -122,8 +122,8 @@ namespace CodeWalker.Forms
                 var tnc = (parentDrawableNode != null) ? parentDrawableNode.Nodes : ModelsTreeView.Nodes;
 
                 var model = models[mi];
-                string mprefix = prefix + " " + (mi + 1).ToString();
-                var mnode = tnc.Add(mprefix + " " + model.ToString());
+                string mprefix = $"{prefix} {(mi + 1)}";
+                var mnode = tnc.Add($"{mprefix} {model}");
                 mnode.Tag = model;
 
                 if (model.Geometries == null) continue;

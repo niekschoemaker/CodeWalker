@@ -65,7 +65,7 @@ public sealed class ContentThreadProcTests : IDisposable
             GameFileType.Yld => (XmlYld.GetYld("<ClothDictionary />").Save(), e => new YldFile(e), f => ((YldFile)f).ClothDictionary),
             _ => throw new ArgumentOutOfRangeException(nameof(type)),
         };
-        var name = "test." + type.ToString().ToLowerInvariant();
+        var name = $"test.{type.ToString().ToLowerInvariant()}";
         var file = format.Create(AddEntry(name, format.Data));
         cache.TryLoadEnqueue(file);
         Assert.True(file.LoadQueued);

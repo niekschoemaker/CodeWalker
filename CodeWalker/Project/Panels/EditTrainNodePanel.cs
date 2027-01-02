@@ -31,7 +31,7 @@ namespace CodeWalker.Project.Panels
 
         private void UpdateFormTitle()
         {
-            Text = "Train Node " + TrainNode.Index.ToString();
+            Text = $"Train Node {TrainNode.Index}";
         }
 
         public void UpdateTrainTrackNodeUI()

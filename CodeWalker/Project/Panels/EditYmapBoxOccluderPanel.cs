@@ -40,7 +40,7 @@ namespace CodeWalker.Project.Panels
 
         private void UpdateFormTitle()
         {
-            Text = "BoxOccluder: " + (CurrentBoxOccluder?.Index.ToString() ?? "(none)");
+            Text = $"BoxOccluder: {(CurrentBoxOccluder?.Index.ToString() ?? "(none)")}";
         }
 
 

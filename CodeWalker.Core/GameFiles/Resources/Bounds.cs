@@ -187,7 +187,7 @@ public enum BoundsType : byte
     {
         var n = GetName();
         var t = Type.ToString();
-        return t + ": " + n;
+        return $"{t}: {n}";
     }
     public YbnFile GetRootYbn()
     {
@@ -401,14 +401,14 @@ public enum BoundsType : byte
     }
     public virtual void WriteXml(StringBuilder sb, int indent)
     {
-        YbnXml.SelfClosingTag(sb, indent, "BoxMin " + FloatUtil.GetVector3XmlString(BoxMin));
-        YbnXml.SelfClosingTag(sb, indent, "BoxMax " + FloatUtil.GetVector3XmlString(BoxMax));
-        YbnXml.SelfClosingTag(sb, indent, "BoxCenter " + FloatUtil.GetVector3XmlString(BoxCenter));
-        YbnXml.SelfClosingTag(sb, indent, "SphereCenter " + FloatUtil.GetVector3XmlString(SphereCenter));
+        YbnXml.SelfClosingTag(sb, indent, $"BoxMin {FloatUtil.GetVector3XmlString(BoxMin)}");
+        YbnXml.SelfClosingTag(sb, indent, $"BoxMax {FloatUtil.GetVector3XmlString(BoxMax)}");
+        YbnXml.SelfClosingTag(sb, indent, $"BoxCenter {FloatUtil.GetVector3XmlString(BoxCenter)}");
+        YbnXml.SelfClosingTag(sb, indent, $"SphereCenter {FloatUtil.GetVector3XmlString(SphereCenter)}");
         YbnXml.ValueTag(sb, indent, "SphereRadius", FloatUtil.ToString(SphereRadius));
         YbnXml.ValueTag(sb, indent, "Margin", FloatUtil.ToString(Margin));
         YbnXml.ValueTag(sb, indent, "Volume", FloatUtil.ToString(Volume));
-        YbnXml.SelfClosingTag(sb, indent, "Inertia " + FloatUtil.GetVector3XmlString(Unknown_60h));
+        YbnXml.SelfClosingTag(sb, indent, $"Inertia {FloatUtil.GetVector3XmlString(Unknown_60h)}");
         YbnXml.ValueTag(sb, indent, "MaterialIndex", MaterialIndex.ToString());
         YbnXml.ValueTag(sb, indent, "MaterialColourIndex", MaterialColorIndex.ToString());
         YbnXml.ValueTag(sb, indent, "ProceduralID", ProceduralId.ToString());
@@ -463,11 +463,11 @@ public enum BoundsType : byte
     {
         if (b == null)
         {
-            YbnXml.SelfClosingTag(sb, indent, name + " type=\"" + BoundsType.None.ToString() + "\"");
+            YbnXml.SelfClosingTag(sb, indent, $"{name} type=\"{BoundsType.None}\"");
         }
         else
         {
-            YbnXml.OpenTag(sb, indent, name + " type=\"" + b.Type.ToString() + "\"");
+            YbnXml.OpenTag(sb, indent, $"{name} type=\"{b.Type}\"");
             b.WriteXml(sb, indent + 1);
             YbnXml.CloseTag(sb, indent, name);
         }
@@ -1185,7 +1185,7 @@ public enum BoundsType : byte
     {
         base.WriteXml(sb, indent);
 
-        MetaXmlBase.SelfClosingTag(sb, indent, "GeometryCenter " + FloatUtil.GetVector3XmlString(CenterGeom));
+        MetaXmlBase.SelfClosingTag(sb, indent, $"GeometryCenter {FloatUtil.GetVector3XmlString(CenterGeom)}");
         MetaXmlBase.ValueTag(sb, indent, "UnkFloat1", FloatUtil.ToString(Unknown_9Ch));
         MetaXmlBase.ValueTag(sb, indent, "UnkFloat2", FloatUtil.ToString(Unknown_ACh));
 
@@ -1757,14 +1757,14 @@ public enum BoundsType : byte
 
         Vector3[] flipDirection = new Vector3[8]
         {
-            new Vector3(1.0f, 1.0f, 1.0f),
-            new Vector3(-1.0f, 1.0f, 1.0f),
-            new Vector3(1.0f, -1.0f, 1.0f),
-            new Vector3(-1.0f, -1.0f, 1.0f),
-            new Vector3(1.0f, 1.0f, -1.0f),
-            new Vector3(-1.0f, 1.0f, -1.0f),
-            new Vector3(1.0f, -1.0f, -1.0f),
-            new Vector3(-1.0f, -1.0f, -1.0f)
+            new(1.0f, 1.0f, 1.0f),
+            new(-1.0f, 1.0f, 1.0f),
+            new(1.0f, -1.0f, 1.0f),
+            new(-1.0f, -1.0f, 1.0f),
+            new(1.0f, 1.0f, -1.0f),
+            new(-1.0f, 1.0f, -1.0f),
+            new(1.0f, -1.0f, -1.0f),
+            new(-1.0f, -1.0f, -1.0f)
         };
 
         bool isShadowed(Vector3 v1, Vector3 v2, int octant)
@@ -2957,21 +2957,21 @@ public enum BoundsType : byte
     public ulong BVHPointer { get; set; }
 
     // reference data
-    public ResourcePointerArray64<Bounds> Children { get; set; }
-    public Matrix4F_s[] ChildrenTransformation1 { get; set; }
-    public Matrix4F_s[] ChildrenTransformation2 { get; set; }
-    public AABB_s[] ChildrenBoundingBoxes { get; set; }
-    public BoundCompositeChildrenFlags[] ChildrenFlags1 { get; set; }
-    public BoundCompositeChildrenFlags[] ChildrenFlags2 { get; set; }
+    public ResourcePointerArray64<Bounds>? Children { get; set; }
+    public Matrix4F_s[]? ChildrenTransformation1 { get; set; }
+    public Matrix4F_s[]? ChildrenTransformation2 { get; set; }
+    public AABB_s[]? ChildrenBoundingBoxes { get; set; }
+    public BoundCompositeChildrenFlags[]? ChildrenFlags1 { get; set; }
+    public BoundCompositeChildrenFlags[]? ChildrenFlags2 { get; set; }
 
     public BVH? BVH { get; set; }
 
 
-    private ResourceSystemStructBlock<Matrix4F_s> ChildrenTransformation1Block = null;
-    private ResourceSystemStructBlock<Matrix4F_s> ChildrenTransformation2Block = null;
-    private ResourceSystemStructBlock<AABB_s> ChildrenBoundingBoxesBlock = null;
-    private ResourceSystemStructBlock<BoundCompositeChildrenFlags> ChildrenFlags1Block = null;
-    private ResourceSystemStructBlock<BoundCompositeChildrenFlags> ChildrenFlags2Block = null;
+    private ResourceSystemStructBlock<Matrix4F_s>? ChildrenTransformation1Block;
+    private ResourceSystemStructBlock<Matrix4F_s>? ChildrenTransformation2Block;
+    private ResourceSystemStructBlock<AABB_s>? ChildrenBoundingBoxesBlock;
+    private ResourceSystemStructBlock<BoundCompositeChildrenFlags>? ChildrenFlags1Block;
+    private ResourceSystemStructBlock<BoundCompositeChildrenFlags>? ChildrenFlags2Block;
 
 
     public override void Read(ResourceDataReader reader)
@@ -3528,10 +3528,12 @@ public enum BoundPolygonType : byte
     Box = 3,
     Cylinder = 4,
 }
-[TC(typeof(EXP))] public abstract class BoundPolygon : IMetaXmlItem
+
+[TC(typeof(EXP))]
+public abstract class BoundPolygon : IMetaXmlItem
 {
     public BoundPolygonType Type { get; set; }
-    public BoundGeometry Owner { get; set; } //for browsing/editing convenience
+    public BoundGeometry? Owner { get; set; } //for browsing/editing convenience
     public BoundMaterial_s Material
     {
         get
@@ -3539,23 +3541,18 @@ public enum BoundPolygonType : byte
             if (MaterialCustom.HasValue) return MaterialCustom.Value;
             return Owner?.GetMaterial(Index) ?? new BoundMaterial_s();
         }
-        set
-        {
-            MaterialCustom = value;
-        }
+        set => MaterialCustom = value;
     }
     public BoundMaterial_s? MaterialCustom; //for editing, when assigning a new material.
-    public int MaterialIndex
-    {
-        get { return Owner?.GetMaterialIndex(Index) ?? -1; }
-    }
+    public int MaterialIndex => Owner?.GetMaterialIndex(Index) ?? -1;
+
     public Vector3[] VertexPositions
     {
         get
         {
             var inds = VertexIndices;
             var va = new Vector3[inds.Length];
-            if (Owner != null)
+            if (Owner is not null)
             {
                 for (int i = 0; i < inds.Length; i++)
                 {
@@ -3591,13 +3588,8 @@ public enum BoundPolygonType : byte
     public abstract void Write(BinaryWriter bw);
     public abstract void WriteXml(StringBuilder sb, int indent);
     public abstract void ReadXml(XmlNode node);
-    public virtual string Title
-    {
-        get
-        {
-            return Type.ToString() + " " + Index.ToString();
-        }
-    }
+    public virtual string Title => $"{Type} {Index}";
+
     public override string ToString()
     {
         return Type.ToString();
@@ -3850,7 +3842,7 @@ public enum BoundPolygonType : byte
     }
     public override string ToString()
     {
-        return base.ToString() + ": " + vertIndex1.ToString() + ", " + vertIndex2.ToString() + ", " + vertIndex3.ToString();
+        return $"{base.ToString()}: {vertIndex1}, {vertIndex2}, {vertIndex3}";
     }
 }
 [TC(typeof(EXP))] public sealed class BoundPolygonSphere : BoundPolygon
@@ -4127,7 +4119,7 @@ public enum BoundPolygonType : byte
     }
     public override string ToString()
     {
-        return base.ToString() + ": " + capsuleIndex1.ToString() + ", " + capsuleIndex2.ToString() + ", " + capsuleRadius.ToString();
+        return $"{base.ToString()}: {capsuleIndex1}, {capsuleIndex2}, {capsuleRadius}";
     }
 }
 [TC(typeof(EXP))] public sealed class BoundPolygonBox : BoundPolygon
@@ -4329,7 +4321,7 @@ public enum BoundPolygonType : byte
     }
     public override string ToString()
     {
-        return base.ToString() + ": " + boxIndex1.ToString() + ", " + boxIndex2.ToString() + ", " + boxIndex3.ToString() + ", " + boxIndex4.ToString();
+        return $"{base.ToString()}: {boxIndex1}, {boxIndex2}, {boxIndex3}, {boxIndex4}";
     }
 }
 [TC(typeof(EXP))] public sealed class BoundPolygonCylinder : BoundPolygon
@@ -4495,7 +4487,7 @@ public enum BoundPolygonType : byte
     }
     public override string ToString()
     {
-        return base.ToString() + ": " + cylinderIndex1.ToString() + ", " + cylinderIndex2.ToString() + ", " + cylinderRadius.ToString();
+        return $"{base.ToString()}: {cylinderIndex1}, {cylinderIndex2}, {cylinderRadius}";
     }
 }
 
@@ -4536,7 +4528,8 @@ public enum BoundPolygonType : byte
         Distance = dist;
     }
 }
-[TC(typeof(EXP))] public class BoundVertex //class for editing convenience, to hold a reference to a BoundGeometry vertex
+[TC(typeof(EXP))]
+public class BoundVertex //class for editing convenience, to hold a reference to a BoundGeometry vertex
 {
     public BoundGeometry Owner { get; set; }
     public int Index { get; set; }
@@ -4558,13 +4551,7 @@ public enum BoundPolygonType : byte
         Index = index;
     }
 
-    public virtual string Title
-    {
-        get
-        {
-            return "Vertex " + Index.ToString();
-        }
-    }
+    public virtual string Title => $"Vertex {Index}";
 }
 
 [TC(typeof(EXP))] public struct BoundVertex_s
@@ -5203,12 +5190,12 @@ public sealed class BVHBuilderNode
 
     public override string ToString()
     {
-        var fstr = (Children != null) ? (TotalNodes.ToString() + ", 0 - ") : (Items != null) ? ("i, " + TotalItems.ToString() + " - ") : "error!";
-        var cstr = (Children != null) ? (Children.Count.ToString() + " children") : "";
-        var istr = (Items != null) ? (Items.Count.ToString() + " items") : "";
+        var fstr = (Children != null) ? (TotalNodes + ", 0 - ") : (Items != null) ? ("i, " + TotalItems + " - ") : "error!";
+        var cstr = (Children != null) ? (Children.Count + " children") : "";
+        var istr = (Items != null) ? (Items.Count + " items") : "";
         if (string.IsNullOrEmpty(cstr)) return fstr + istr;
         if (string.IsNullOrEmpty(istr)) return fstr + cstr;
-        return cstr + ", " + istr;
+        return $"{cstr}, {istr}";
     }
 }
 public sealed class BVHBuilderItem
@@ -5318,9 +5305,8 @@ public sealed class BVHBuilderItem
 
     public override string ToString()
     {
-        return Data1.ToString() + ", " + Data2.ToString() + ", "
-               + Type.ToString() + ", " + ProceduralId.ToString() + ", " + RoomId.ToString() + ", " + PedDensity.ToString() + ", "
-               + Flags.ToString() + ", " + MaterialColorIndex.ToString() + ", " + Unk4.ToString();
+        return
+            $"{Data1}, {Data2}, {Type}, {ProceduralId}, {RoomId}, {PedDensity}, {Flags}, {MaterialColorIndex}, {Unk4}";
     }
 
 }
@@ -5333,7 +5319,7 @@ public sealed class BVHBuilderItem
     public override string ToString()
     {
         //return Type.ToString() + ", " + Unk0.ToString() + ", " + Unk1.ToString() + ", " + Unk2.ToString();
-        return R.ToString() + ", " + G.ToString() + ", " + B.ToString() + ", " + A.ToString();
+        return $"{R}, {G}, {B}, {A}";
     }
 }
 [TC(typeof(EXP))] public struct BoundsMaterialType

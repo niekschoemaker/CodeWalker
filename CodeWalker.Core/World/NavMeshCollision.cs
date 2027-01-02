@@ -13,16 +13,16 @@ namespace CodeWalker.World;
 public sealed class NavMeshCollision
 {
     /// <summary>Three vertices per triangle, counter clockwise when seen from the solid side.</summary>
-    public List<Vector3> Vertices { get; } = new List<Vector3>();
+    public List<Vector3> Vertices { get; } = new();
     /// <summary>One material per triangle.</summary>
-    public List<BoundMaterial_s> Materials { get; } = new List<BoundMaterial_s>();
+    public List<BoundMaterial_s> Materials { get; } = new();
     /// <summary>One value per triangle, whether it's the surface of water.</summary>
-    public List<bool> Water { get; } = new List<bool>();
+    public List<bool> Water { get; } = new();
 
     public int TriangleCount => Materials.Count;
 
-    private Vector3 areaMin = new Vector3(float.MinValue);
-    private Vector3 areaMax = new Vector3(float.MaxValue);
+    private Vector3 areaMin = new(float.MinValue);
+    private Vector3 areaMax = new(float.MaxValue);
 
     /// <summary>Triangles that are completely outside this box are left out from here on.</summary>
     public void SetArea(Vector3 min, Vector3 max)

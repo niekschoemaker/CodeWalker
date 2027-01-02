@@ -81,7 +81,7 @@ namespace CodeWalker.Project.Panels
 
         private void UpdateFormTitle()
         {
-            Text = "Portal " + (CurrentPortal?.Name ?? "");
+            Text = $"Portal {(CurrentPortal?.Name ?? "")}";
         }
 
         private void UpdateProjectExplorer()

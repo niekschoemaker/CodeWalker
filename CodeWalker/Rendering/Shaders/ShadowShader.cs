@@ -76,7 +76,7 @@ namespace CodeWalker.Rendering
         bool defaultBoneMatricesBound = false;
 
 
-        private Dictionary<VertexType, ID3D11InputLayout> layouts = new Dictionary<VertexType, ID3D11InputLayout>();
+        private Dictionary<VertexType, ID3D11InputLayout> layouts = new();
 
         public ShadowShader(ID3D11Device device)
         {

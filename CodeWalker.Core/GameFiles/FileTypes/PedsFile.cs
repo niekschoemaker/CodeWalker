@@ -302,7 +302,7 @@ public sealed class CPedModelInfo__InitDataList
 
     public override string ToString()
     {
-        return parent + ": " + child;
+        return $"{parent}: {child}";
     }
 }
 
@@ -327,6 +327,6 @@ public sealed class CPedModelInfo__InitDataList
 
     public override string ToString()
     {
-        return parent + ": " + (children?.Length ?? 0).ToString() + " children";
+        return $"{parent}: {(children?.Length ?? 0)} children";
     }
 }

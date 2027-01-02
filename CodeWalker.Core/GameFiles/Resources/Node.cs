@@ -367,7 +367,7 @@ namespace CodeWalker.GameFiles;
         //       PositionX.ToString() + ", " + PositionY.ToString() + ", " + Unk20.ToString() + ", " + Unk21.ToString() + ", " + 
         //       Unk22.ToString() + ", " + Unk24.ToString() + ", " + Unk26.ToString();
 
-        return AreaID.ToString() + ", " + NodeID.ToString() + ", " + StreetName.ToString();// + ", X:" +
+        return $"{AreaID}, {NodeID}, {StreetName}";// + ", X:" +
         //PositionX.ToString() + ", Y:" + PositionY.ToString() + ", " + PositionZ.ToString();// + ", " + 
         //Flags0.ToString() + ", " + Flags1.ToString() + ", Z:" +
         //Flags2.ToString() + ", " + LinkCountFlags.ToString() + ", " + 
@@ -387,7 +387,7 @@ namespace CodeWalker.GameFiles;
         YndXml.ValueTag(sb, indent, "AreaID", AreaID.ToString());
         YndXml.ValueTag(sb, indent, "NodeID", NodeID.ToString());
         YndXml.StringTag(sb, indent, "StreetName", YndXml.HashString(StreetName));
-        YndXml.SelfClosingTag(sb, indent, "Position " + FloatUtil.GetVector3XmlString(p));
+        YndXml.SelfClosingTag(sb, indent, $"Position {FloatUtil.GetVector3XmlString(p)}");
         YndXml.ValueTag(sb, indent, "Flags0", Flags0.Value.ToString());
         YndXml.ValueTag(sb, indent, "Flags1", Flags1.Value.ToString());
         YndXml.ValueTag(sb, indent, "Flags2", Flags2.Value.ToString());
@@ -452,7 +452,7 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return AreaID.ToString() + ", " + NodeID.ToString() + ", " + Flags0.Value.ToString() + ", " + Flags1.Value.ToString() + ", " + Flags2.Value.ToString() + ", " + LinkLength.Value.ToString();
+        return $"{AreaID}, {NodeID}, {Flags0.Value}, {Flags1.Value}, {Flags2.Value}, {LinkLength.Value}";
     }
 
     public void WriteXml(StringBuilder sb, int indent)
@@ -487,7 +487,7 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return PositionX.ToString() + ", " + PositionY.ToString() + ": " + MinZ.ToString() + ", " + MaxZ.ToString() + ": " + HeightmapDimX.ToString() + " x " + HeightmapDimY.ToString();
+        return $"{PositionX}, {PositionY}: {MinZ}, {MaxZ}: {HeightmapDimX} x {HeightmapDimY}";
     }
 
     public void WriteXml(StringBuilder sb, int indent, byte[] allHeightmapData)
@@ -498,7 +498,7 @@ namespace CodeWalker.GameFiles;
         float minz = MinZ / 32.0f;
         float maxz = MaxZ / 32.0f;
 
-        YndXml.SelfClosingTag(sb, indent, "Position " + FloatUtil.GetVector2XmlString(p));
+        YndXml.SelfClosingTag(sb, indent, $"Position {FloatUtil.GetVector2XmlString(p)}");
         YndXml.ValueTag(sb, indent, "MinZ", FloatUtil.ToString(minz));
         YndXml.ValueTag(sb, indent, "MaxZ", FloatUtil.ToString(maxz));
         YndXml.ValueTag(sb, indent, "SizeX", HeightmapDimX.ToString());
@@ -545,7 +545,7 @@ namespace CodeWalker.GameFiles;
 
     public override string ToString()
     {
-        return AreaID.ToString() + ", " + NodeID.ToString() + ", " + JunctionID.ToString();
+        return $"{AreaID}, {NodeID}, {JunctionID}";
     }
 
     public void WriteXml(StringBuilder sb, int indent)

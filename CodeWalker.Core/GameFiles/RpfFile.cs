@@ -497,7 +497,7 @@ public sealed class RpfFile
                             decr = GTACrypto.DecryptAES(tbytes);
 
                             //special case! probable duplicate pilot_school.ysc
-                            ofpath = outputfolder + "\\" + Name + "___" + resentry.Name;
+                            ofpath = $"{outputfolder}\\{Name}___{resentry.Name}";
                         }
                         else
                         {
@@ -803,8 +803,8 @@ public sealed class RpfFile
         data = ResourceBuilder.Decompress(data, resentry.SystemSize + resentry.GraphicsSize);
 
         file.Load(data, resentry);
-
     }
+
     public static RpfResourceFileEntry CreateResourceFileEntry(ref byte[] data, uint ver)
     {
         var resentry = new RpfResourceFileEntry();
@@ -1340,7 +1340,7 @@ public sealed class RpfFile
         {
             if (ParentFileEntry == null)
             {
-                throw new Exception("Can't grow archive " + Path + ": ParentFileEntry was null!");
+                throw new Exception($"Can't grow archive {Path}: ParentFileEntry was null!");
             }
 
 
@@ -1362,7 +1362,7 @@ public sealed class RpfFile
         uint nend = newblock + flen;
         if ((nend > fbeg) && (newblock < fend))//can't move to somewhere within itself!
         {
-            throw new Exception("Unable to relocate file " + f.Path + ": new position was inside the original!");
+            throw new Exception($"Unable to relocate file {f.Path}: new position was inside the original!");
         }
 
         var stream = bw.BaseStream;
@@ -1507,7 +1507,7 @@ public sealed class RpfFile
         }
         foreach (var subdir in dir.Directories)
         {
-            subdir.Path = dir.Path + "\\" + subdir.NameLower;
+            subdir.Path = $"{dir.Path}\\{subdir.NameLower}";
             UpdatePaths(subdir);
         }
     }
@@ -1605,7 +1605,7 @@ public sealed class RpfFile
         //this will assume that the folder the file is going into already exists!
 
         string fpath = gtafolder;
-        fpath = fpath.EndsWith('\\') ? fpath : fpath + "\\";
+        fpath = fpath.EndsWith('\\') ? fpath : $"{fpath}\\";
         fpath = relpath.Contains(':') ? relpath : fpath + relpath;
 
         if (File.Exists(fpath))
@@ -1632,11 +1632,11 @@ public sealed class RpfFile
         string namel = name.ToLowerInvariant();
         RpfFile parent = dir.File;
         string fpath = parent.GetPhysicalFilePath();
-        string rpath = dir.Path + "\\" + namel;
+        string rpath = $"{dir.Path}\\{namel}";
 
         if (!File.Exists(fpath))
         {
-            throw new Exception("Root RPF file " + fpath + " does not exist!");
+            throw new Exception($"Root RPF file {fpath} does not exist!");
         }
 
 
@@ -1685,11 +1685,11 @@ public sealed class RpfFile
         RpfFile parent = dir.File;
         string namel = name.ToLowerInvariant();
         string fpath = parent.GetPhysicalFilePath();
-        string rpath = dir.Path + "\\" + namel;
+        string rpath = $"{dir.Path}\\{namel}";
 
         if (!File.Exists(fpath))
         {
-            throw new Exception("Root RPF file " + fpath + " does not exist!");
+            throw new Exception($"Root RPF file {fpath} does not exist!");
         }
 
         RpfDirectoryEntry entry = new RpfDirectoryEntry();
@@ -1704,7 +1704,7 @@ public sealed class RpfFile
         {
             if (exdir.NameLower == entry.NameLower)
             {
-                throw new Exception("RPF Directory \"" + entry.Name + "\" already exists!");
+                throw new Exception($"RPF Directory \"{entry.Name}\" already exists!");
             }
         }
 
@@ -1744,10 +1744,10 @@ public sealed class RpfFile
 
         RpfFile parent = dir.File;
         string fpath = parent.GetPhysicalFilePath();
-        string rpath = dir.Path + "\\" + namel;
+        string rpath = $"{dir.Path}\\{namel}";
         if (!File.Exists(fpath))
         {
-            throw new Exception("Root RPF file " + fpath + " does not exist!");
+            throw new Exception($"Root RPF file {fpath} does not exist!");
         }
 
 
@@ -1826,7 +1826,7 @@ public sealed class RpfFile
         {
             if (exfile.NameLower == entry.NameLower)
             {
-                throw new Exception("File \"" + entry.Name + "\" already exists!");
+                throw new Exception($"File \"{entry.Name}\" already exists!");
             }
         }
 
@@ -1934,7 +1934,7 @@ public sealed class RpfFile
         string fpath = parent.GetPhysicalFilePath();
         if (!File.Exists(fpath))
         {
-            throw new Exception("Root RPF file " + fpath + " does not exist!");
+            throw new Exception($"Root RPF file {fpath} does not exist!");
         }
 
         RpfDirectoryEntry entryasdir = entry as RpfDirectoryEntry;
@@ -2141,7 +2141,7 @@ public sealed class RpfFile
                 {
                     var entry = allfiles[i];
                     float prog = (float)i / allfiles.Count;
-                    string txt = "Relocating " + entry.Name + "...";
+                    string txt = $"Relocating {entry.Name}...";
                     progress?.Invoke(txt, prog);
 
                     var sourceblock = entry.FileOffset;
@@ -2211,7 +2211,7 @@ public sealed class RpfFile
         }
         if (!dirpath.EndsWith("\\"))
         {
-            dirpath = dirpath + "\\";
+            dirpath = $"{dirpath}\\";
         }
         return dirpath;
     }
@@ -2419,7 +2419,7 @@ public class RpfBinaryFileEntry : RpfFileEntry
     }
     public override string ToString()
     {
-        return "Binary file: " + Path;
+        return $"Binary file: {Path}";
     }
 
     public override long GetFileSize()
@@ -2811,7 +2811,7 @@ public sealed class RpfResourceFileEntry : RpfFileEntry
     }
     public override string ToString()
     {
-        return "Resource file: " + Path;
+        return $"Resource file: {Path}";
     }
 
     public override long GetFileSize()

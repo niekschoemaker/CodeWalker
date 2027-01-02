@@ -75,12 +75,12 @@ namespace CodeWalker.Tools
             }
             if (!Directory.Exists(FolderTextBox.Text))
             {
-                MessageBox.Show("Folder doesn't exist: " + FolderTextBox.Text);
+                MessageBox.Show($"Folder doesn't exist: {FolderTextBox.Text}");
                 return;
             }
             if (!Directory.Exists(OutputFolderTextBox.Text))
             {
-                MessageBox.Show("Folder doesn't exist: " + OutputFolderTextBox.Text);
+                MessageBox.Show($"Folder doesn't exist: {OutputFolderTextBox.Text}");
                 return;
             }
             //if (Directory.GetFiles(OutputFolderTextBox.Text, "*.ysc", SearchOption.AllDirectories).Length > 0)
@@ -96,7 +96,7 @@ namespace CodeWalker.Tools
 
             string searchpath = FolderTextBox.Text;
             string outputpath = OutputFolderTextBox.Text;
-            string replpath = searchpath + "\\";
+            string replpath = $"{searchpath}\\";
             bool gen9 = GTAFolder.IsGen9Folder(searchpath);
 
             bool cso = CsoCheckBox.Checked;
@@ -134,7 +134,7 @@ namespace CodeWalker.Tools
                                 FxcFile fxc = rpfman.GetFile<FxcFile>(entry);
                                 if (fxc == null) throw new Exception("Couldn't load file.");
 
-                                string basepath = outputpath + "\\" + rpf.Name.Replace(".rpf", "");
+                                string basepath = $"{outputpath}\\{rpf.Name.Replace(".rpf", "")}";
 
 
                                 if (!Directory.Exists(basepath))
@@ -151,19 +151,19 @@ namespace CodeWalker.Tools
                                     Directory.CreateDirectory(opath);
                                 }
 
-                                string obase = opath + "\\" + entry.Name;
+                                string obase = $"{opath}\\{entry.Name}";
 
                                 foreach (var shader in fxc.Shaders)
                                 {
-                                    string filebase = obase + "_" + shader.Name;
+                                    string filebase = $"{obase}_{shader.Name}";
                                     if (cso)
                                     {
-                                        string csofile = filebase + ".cso";
+                                        string csofile = $"{filebase}.cso";
                                         File.WriteAllBytes(csofile, shader.ByteCode);
                                     }
                                     if (asm)
                                     {
-                                        string asmfile = filebase + ".hlsl";
+                                        string asmfile = $"{filebase}.hlsl";
                                         FxcParser.ParseShader(shader);
                                         File.WriteAllText(asmfile, shader.Disassembly);
                                     }
@@ -171,7 +171,7 @@ namespace CodeWalker.Tools
 
                                 if (meta)
                                 {
-                                    string metafile = obase + ".meta.txt";
+                                    string metafile = $"{obase}.meta.txt";
                                     string metastr = fxc.GetMetaString();
                                     File.WriteAllText(metafile, metastr);
                                 }
@@ -180,7 +180,7 @@ namespace CodeWalker.Tools
                         }
                         catch (Exception ex)
                         {
-                            string err = entry.Name + ": " + ex.Message;
+                            string err = $"{entry.Name}: {ex.Message}";
                             UpdateExtractStatus(err);
                             errsb.AppendLine(err);
                         }
@@ -188,7 +188,7 @@ namespace CodeWalker.Tools
                     }
                 }
 
-                File.WriteAllText(outputpath + "\\_errors.txt", errsb.ToString());
+                File.WriteAllText($"{outputpath}\\_errors.txt", errsb.ToString());
 
                 UpdateExtractStatus("Complete.");
                 InProgress = false;
@@ -206,7 +206,7 @@ namespace CodeWalker.Tools
             {
                 if (InvokeRequired)
                 {
-                    Invoke(new Action(() => { UpdateExtractStatus(text); }));
+                    Invoke(() => { UpdateExtractStatus(text); });
                 }
                 else
                 {

@@ -260,7 +260,7 @@ namespace CodeWalker
         private static void SaveDocument(XmlDocument doc, string path)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path));
-            var temp = path + ".tmp";
+            var temp = $"{path}.tmp";
             var xmlSettings = new XmlWriterSettings { Indent = true, IndentChars = "    " };
             using (var writer = XmlWriter.Create(temp, xmlSettings))
             {

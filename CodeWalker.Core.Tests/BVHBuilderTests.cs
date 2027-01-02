@@ -437,6 +437,6 @@ public class BVHBuilderTests
                 $"{kind}: {list.Count} BVHs, {list.Count(s => s.Identical)} identical to the game's, median cost {ratios[ratios.Count / 2]:F2}x the game's");
             Assert.InRange(ratios[ratios.Count / 2], 0, 1.15); // Splitting without regard for box sizes gives over 2 for geometry.
         }
-        Assert.True(errors.Count == 0, $"{errors.Count} problems:\n" + string.Join("\n", errors.Take(20)));
+        Assert.True(errors.Count == 0, $"{errors.Count} problems:\n{string.Join("\n", errors.Take(20))}");
     }
 }

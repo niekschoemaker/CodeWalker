@@ -12,7 +12,7 @@ namespace CodeWalker.GameFiles;
 public static class MetaNames
 {
     // Concurrent because GameFileCache loads metas (e.g. vehicles and peds) on several threads at once.
-    public static readonly ConcurrentDictionary<uint, string?> Names = new ConcurrentDictionary<uint, string?>();
+    public static readonly ConcurrentDictionary<uint, string?> Names = new();
 
     public static bool TryGetString(uint h, out string str)
     {

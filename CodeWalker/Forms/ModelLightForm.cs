@@ -94,7 +94,7 @@ namespace CodeWalker.Forms
             {
                 var tnc = LightsTreeView.Nodes;
                 var light = lights[mi];
-                string mprefix = "Light" + (mi + 1).ToString() + " : " + light.Type.ToString();
+                string mprefix = $"Light{(mi + 1)} : {light.Type}";
                 var mnode = parent == null ? tnc.Add(mprefix) : parent.Nodes.Add(mprefix);
                 mnode.Tag = light;
                 mnode.Expand();
@@ -567,7 +567,7 @@ namespace CodeWalker.Forms
             var lnode = LightsTreeView.SelectedNode;
             if (lnode.Index >= 0)
             {
-                lnode.Text = "Light" + (lnode.Index + 1).ToString() + " : " + selectedLight.Type.ToString();
+                lnode.Text = $"Light{(lnode.Index + 1)} : {selectedLight.Type}";
             }
         }
 

@@ -70,7 +70,7 @@ namespace CodeWalker.Tools
             {
                 if (InvokeRequired)
                 {
-                    Invoke(new Action(() => { UpdateExtractStatus(text); }));
+                    Invoke(() => { UpdateExtractStatus(text); });
                 }
                 else
                 {
@@ -91,12 +91,12 @@ namespace CodeWalker.Tools
             }
             if (!Directory.Exists(FolderTextBox.Text))
             {
-                MessageBox.Show("Folder doesn't exist: " + FolderTextBox.Text);
+                MessageBox.Show($"Folder doesn't exist: {FolderTextBox.Text}");
                 return;
             }
             if (!Directory.Exists(OutputFolderTextBox.Text))
             {
-                MessageBox.Show("Folder doesn't exist: " + OutputFolderTextBox.Text);
+                MessageBox.Show($"Folder doesn't exist: {OutputFolderTextBox.Text}");
                 return;
             }
             //if (Directory.GetFiles(OutputFolderTextBox.Text, "*.ysc", SearchOption.AllDirectories).Length > 0)
@@ -112,7 +112,7 @@ namespace CodeWalker.Tools
 
             string searchpath = FolderTextBox.Text;
             string outputpath = OutputFolderTextBox.Text;
-            string replpath = searchpath + "\\";
+            string replpath = $"{searchpath}\\";
             bool bytd = YtdChecBox.Checked;
             bool bydr = YdrCheckBox.Checked;
             bool bydd = YddCheckBox.Checked;
@@ -223,7 +223,7 @@ namespace CodeWalker.Tools
                         }
                         catch (Exception ex)
                         {
-                            string err = entry.Name + ": " + ex.Message;
+                            string err = $"{entry.Name}: {ex.Message}";
                             UpdateExtractStatus(err);
                             errsb.AppendLine(err);
                         }
@@ -231,7 +231,7 @@ namespace CodeWalker.Tools
                     }
                 }
 
-                File.WriteAllText(outputpath + "\\_errors.txt", errsb.ToString());
+                File.WriteAllText($"{outputpath}\\_errors.txt", errsb.ToString());
 
                 UpdateExtractStatus("Complete.");
                 InProgress = false;
@@ -245,12 +245,12 @@ namespace CodeWalker.Tools
 
             byte[] dds = DDSIO.GetDDSFile(tex);
 
-            string bpath = folder + "\\" + entry.Name + "_" + tex.Name;
-            string fpath = bpath + ".dds";
+            string bpath = $"{folder}\\{entry.Name}_{tex.Name}";
+            string fpath = $"{bpath}.dds";
             int c = 1;
             while (File.Exists(fpath))
             {
-                fpath = bpath + "_Copy" + c.ToString() + ".dds";
+                fpath = $"{bpath}_Copy{c}.dds";
                 c++;
             }
 
